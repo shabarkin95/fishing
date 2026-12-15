@@ -121,6 +121,7 @@ function changed(previous: Game['phase']) {
       ready = true
       if (!failed) {
         render()
+        if (s.plan!.catch.rarity >= 2) void audio.celebrate()
         open('catch')
       }
     })

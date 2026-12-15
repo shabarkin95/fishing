@@ -12,6 +12,9 @@ export class PondAudio {
   drops: AudioBuffer[] = []
   previous = 0
   constructor(private get: () => Game) {}
+  private joy?: Promise<AudioBuffer | null>
+  private voice?: GainNode
+  private celebrating = false
   private coughSample?: AudioBuffer
   private paused = true
   private splashes = new Set<AudioBufferSourceNode>()
@@ -49,6 +52,12 @@ export class PondAudio {
       const out = (this.master = a.createGain())
       out.gain.value = 0
       const compressor = a.createDynamicsCompressor()
+      this.voice = a.createGain()
+      this.voice.connect(compressor)
+      this.joy = fetch('./assets/audio/joy.mp3')
+        .then((response) => response.arrayBuffer())
+        .then((data) => a.decodeAudioData(data))
+        .catch(() => null)
       out.connect(compressor)
       compressor.connect(a.destination)
       this.resume(a)
@@ -89,13 +98,33 @@ export class PondAudio {
   }
   volume() {
     const s = this.get().settings
-    if (this.master)
-      this.master.gain.setTargetAtTime(s.mute ? 0 : s.master / 100, this.ctx!.currentTime, 0.04)
+    const level = s.mute ? 0 : s.master / 100
+    if (!this.ctx) return
+    this.master?.gain.setTargetAtTime(this.paused ? 0 : level, this.ctx.currentTime, 0.015)
+    this.voice?.gain.setTargetAtTime((level * s.ui) / 100, this.ctx.currentTime, 0.015)
   }
   pause() {
     this.paused = true
     this.stopInhale()
-    void this.ctx?.suspend().catch(() => {})
+    this.volume()
+    if (!this.celebrating) void this.ctx?.suspend().catch(() => {})
+  }
+  async celebrate() {
+    const a = this.ctx,
+      voice = this.voice
+    if (!a || !voice || this.celebrating) return
+    this.celebrating = true
+    const finish = () => {
+      this.celebrating = false
+      if (this.paused) this.pause()
+    }
+    const clip = await this.joy
+    if (!clip || this.ctx !== a) return finish()
+    const source = a.createBufferSource()
+    source.buffer = clip
+    source.connect(voice)
+    source.onended = finish
+    source.start(a.currentTime + 0.12)
   }
   sound(ch: Channel, freq: number, end: number, len: number, amp: number, noise = false, delay = 0) {
     const a = this.ctx

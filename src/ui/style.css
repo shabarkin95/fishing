@@ -523,19 +523,51 @@ article button {
   filter: drop-shadow(0 8px 5px #4f573e33);
 }
 .catch {
+  --rank: #566473;
+  --rim: #9aa7b2;
   background: radial-gradient(#fffdf1, #e1ebdd);
-  border: 3px solid #91bfc2;
+  border: 3px solid var(--rim);
   border-radius: 17px;
-  padding: 14px 6px;
+  padding: 8px 6px 14px;
 }
 .r1 {
-  border-color: #41a8d7;
+  --rank: #075fae;
+  --rim: #41a8d7;
 }
 .r2 {
-  border-color: #a479c1;
+  --rank: #7e31aa;
+  --rim: #af70da;
 }
 .r3 {
-  border-color: #eba820;
+  --rank: #926000;
+  --rim: #f1b527;
+}
+.rank {
+  position: relative;
+  display: grid;
+  place-items: center;
+  color: var(--rank);
+  min-height: 34px;
+  font-size: 18px;
+}
+.rank span {
+  position: absolute;
+  left: 2px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--rank);
+  box-shadow:
+    0 2px 3px #1234,
+    inset 0 0 0 2px var(--rim);
+}
+.rank svg {
+  width: 19px;
+  height: 19px;
+  color: #fffbe6;
+  fill: var(--rim);
 }
 .metrics {
   justify-content: center;

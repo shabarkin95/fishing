@@ -1,5 +1,8 @@
 import {
   createElement,
+  Circle,
+  Diamond,
+  Crown,
   MapPin,
   Sun,
   Maximize,
@@ -204,7 +207,7 @@ export function panel(id: string, s: Game, tab: Tab, current: Snap, pending?: Sn
         v = value(c)
       return page(
         'Ваш улов',
-        `<div class="catch r${c.rarity}"><b>${rarities[c.rarity]}${s.record ? ' · Личный рекорд!' : ''}</b>${card(c)}</div>${canSell(c.fish) ? '<p>Продать за одну валюту</p><div class="grid">' + btn('coins/' + c.id, coins(v), undefined, 'gold') + btn('starCents/' + c.id, stars(v)) + '</div>' : ''}${btn('release/' + c.id, 'Отпустить', Fish, 'wide')}<button data-id="export">Экспорт улова и профиля</button><small>Тестовая экономика · Размеры условные</small>`,
+        `<div class="catch r${c.rarity}"><div class="rank"><span>${ic([Circle, Diamond, Star, Crown][c.rarity])}</span><b>${rarities[c.rarity]}</b></div>${s.record ? '<small>Личный рекорд!</small>' : ''}${card(c)}</div>${canSell(c.fish) ? '<p>Продать за одну валюту</p><div class="grid">' + btn('coins/' + c.id, coins(v), undefined, 'gold') + btn('starCents/' + c.id, stars(v)) + '</div>' : ''}${btn('release/' + c.id, 'Отпустить', Fish, 'wide')}<button data-id="export">Экспорт улова и профиля</button><small>Тестовая экономика · Размеры условные</small>`,
         true,
       )
     }
