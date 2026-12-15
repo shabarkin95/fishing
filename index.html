@@ -7,12 +7,67 @@
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="apple-touch-icon" href="./assets/icons/180.png" />
     <link rel="icon" href="./assets/icons/192.png" />
+    <link rel="preload" href="./assets/angler.webp" as="image" fetchpriority="high" />
+    <style>
+      #intro {
+        position: fixed;
+        inset: 0;
+        z-index: 10000;
+        background: #0e4358;
+        display: grid;
+        grid-template-rows: minmax(0, 1fr) auto;
+        justify-items: center;
+        padding: max(2vh, env(safe-area-inset-top)) 0 max(6vh, env(safe-area-inset-bottom));
+        animation: enter-game 2s step-end forwards;
+        touch-action: none;
+      }
+      #intro img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        mask-image: linear-gradient(transparent, black 2%, black 93%, transparent);
+      }
+      #intro span {
+        display: flex;
+        gap: clamp(6px, 1.8vmin, 12px);
+      }
+      #intro i {
+        width: clamp(14px, 4vmin, 24px);
+        aspect-ratio: 1;
+        border-radius: 22%;
+        background: #1c6076;
+        box-shadow:
+          inset 0 0 0 2px #73bccb,
+          0 3px #073248;
+        animation: fill-cell 100ms ease-out calc(var(--n) * 260ms + 100ms) forwards;
+      }
+      @keyframes fill-cell {
+        to {
+          background: #ffbc32;
+          box-shadow:
+            inset 0 0 0 2px #ffe598,
+            0 3px #b76916;
+        }
+      }
+      @keyframes enter-game {
+        to {
+          visibility: hidden;
+        }
+      }
+    </style>
     <title>Рыбалка · Деревенский пруд</title>
     <script type="module" crossorigin src="./assets/index-CuqiWn4W.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/phaser-DFK5Ua9d.js">
     <link rel="stylesheet" crossorigin href="./assets/index-DCixXawH.css">
   </head>
   <body>
+    <div id="intro" role="status" aria-label="Загрузка игры">
+      <img src="./assets/angler.webp" alt="" fetchpriority="high" />
+      <span aria-hidden="true">
+        <i style="--n: 0"></i><i style="--n: 1"></i><i style="--n: 2"></i><i style="--n: 3"></i>
+        <i style="--n: 4"></i><i style="--n: 5"></i><i style="--n: 6"></i>
+      </span>
+    </div>
     <main id="lake" aria-label="Водоём"></main>
     <section id="hud"></section>
     <div id="toast" role="status" popover="manual"></div>
