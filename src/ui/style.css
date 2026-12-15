@@ -522,6 +522,24 @@ article button {
   margin: 10px auto;
   filter: drop-shadow(0 8px 5px #4f573e33);
 }
+.catch + .grid {
+  margin: 15px 0 6px;
+}
+.body button.return-fish {
+  color: #205e69;
+  border: 1.5px solid #83b9b7;
+  background: linear-gradient(#f3fcf5, #d2ede6);
+  box-shadow: inset 0 1px white, 0 2px #a2c8be;
+  gap: 10px;
+}
+.return-fish svg {
+  transform: rotate(-15deg);
+  fill: #92d6c9;
+}
+.body button.return-fish:active {
+  background: #c1e6df;
+  box-shadow: inset 0 2px 4px #27615e26;
+}
 .catch {
   --rank: #566473;
   --rim: #9aa7b2;

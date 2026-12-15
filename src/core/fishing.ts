@@ -23,13 +23,28 @@ export function weights(s: Game) {
     return ((base * a) / 100) * zone * bottom * (b === 'free' ? 0.5 : 1)
   })
 }
+// The percentile is uniform within the species' available weight range.
+// Centering its square keeps the average probabilities in economy.json.
+export function rarityOdds(percentile: number) {
+  const shift = clamp(percentile) ** 2 - 1 / 3
+  const [common, rare, epic, legendary] = eco.rarityProbabilities
+  return [
+    common - 0.24 * shift,
+    rare + 0.105 * shift,
+    epic + 0.1275 * shift,
+    legendary + 0.0075 * shift,
+  ]
+}
 export function plan(s: Game) {
   const w = weights(s),
     sum = w.reduce((x, y) => x + y),
     f = fish[pick(s, w)],
-    r = pick(s, eco.rarityProbabilities)
+    band = pick(s, eco.weightBandProbabilities)
   const bounds = [0, 0.35, 0.65, 0.88, 1],
-    t = bounds[r] + (bounds[r + 1] - bounds[r]) * random(s) ** 2
+    within = random(s),
+    t = bounds[band] + (bounds[band + 1] - bounds[band]) * within ** 2,
+    bands = eco.weightBandProbabilities,
+    percentile = bands.slice(0, band).reduce((sum, p) => sum + p, 0) + bands[band] * within
   let kg = f.minWeightKg + (f.maxWeightKg - f.minWeightKg) * t
   if (f.id === 'fish_021' && s.gear.bait !== 'bait_23') kg = 0.3 + 1.2 * t
   const g = Math.round(kg * 1000),
@@ -60,7 +75,8 @@ export function plan(s: Game) {
       id: s.stats.casts,
       g,
       cm,
-      rarity: f.id === 'fish_021' && s.gear.bait !== 'bait_23' ? 0 : r,
+      // Keep the bite timing and fight RNG unchanged for the same cast.
+      rarity: pick({ seed: s.seed ^ 0x4d83ab39 }, rarityOdds(percentile)),
     },
     wait: wait < 0 ? -1 : Math.max(1, 6 * Math.tanh(wait / 6)),
     window:

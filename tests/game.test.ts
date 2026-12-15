@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { aim, cast, hook, cancel, plan, tick, weights } from '../src/core/fishing'
+import { aim, cast, hook, cancel, plan, rarityOdds, tick, weights } from '../src/core/fishing'
 import { hazard, risk } from '../src/core/physics'
 import { initial, dt, type Game } from '../src/core/model'
 import { value, buy, repair, repairCost, settle, equip, rescue } from '../src/core/economy'
@@ -52,6 +52,20 @@ describe('Пруд', () => {
   })
   it('одинаковое зерно сохраняет прогноз', () => {
     expect(plan(initial(123))).toEqual(plan(initial(123)))
+  })
+  it('даже маленькая рыба имеет все статусы, а шанс двух высших не превышает 15%', () => {
+    for (let n = 0; n <= 100; n++) {
+      const odds = rarityOdds(n / 100)
+      expect(Math.min(...odds)).toBeGreaterThan(0)
+      expect(odds.reduce((sum, p) => sum + p, 0)).toBeCloseTo(1)
+      expect(odds[2] + odds[3]).toBeLessThanOrEqual(0.15)
+    }
+    for (const f of fish) {
+      const rewards = [0, 1, 2, 3].map((rarity) =>
+        value({ fish: f.id, g: Math.round(f.minWeightKg * 1000), cm: 1, id: 1, rarity }),
+      )
+      expect(rewards.slice(1).every((v, i) => v > rewards[i])).toBe(true)
+    }
   })
   it('100 000 прогнозов согласуются с весами места и наживки', () => {
     const s = initial(1234),

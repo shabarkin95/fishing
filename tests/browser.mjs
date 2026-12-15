@@ -214,6 +214,8 @@ try {
   }
   await p.keyboard.up('Space')
   await p.waitForSelector('[data-id^="coins/"]')
+  assert.equal(await p.getByText('Продать за одну валюту').count(), 0)
+  await p.locator('.return-fish').waitFor()
   await shot('catch')
   const download = p.waitForEvent('download')
   await click('export')

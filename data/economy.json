@@ -4,6 +4,7 @@
   "starCentsPerStar": 100,
   "starterCoins": 50,
   "starterBaitQty": 10,
+  "weightBandProbabilities": [0.75, 0.2, 0.047, 0.003],
   "rarityProbabilities": [
     0.75,
     0.2,
