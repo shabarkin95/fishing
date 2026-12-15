@@ -89,6 +89,7 @@ try {
   }
   await p.goto(base)
   await p.waitForSelector('.loaded canvas')
+  await p.locator('#intro').waitFor({ state: 'hidden' })
   await phase('AIM')
   for (const [w, h] of [
     [320, 568],
@@ -218,6 +219,7 @@ try {
   assert.equal(save.payload.stock.bait_03, 19)
   await p.reload()
   await p.waitForSelector('.loaded canvas')
+  await p.locator('#intro').waitFor({ state: 'hidden' })
   await click('coins/1')
   await phase('AIM')
   await click('menu')
@@ -246,6 +248,7 @@ try {
     await ctx.setOffline(true)
     await p.reload()
     await p.waitForSelector('.loaded canvas')
+    await p.locator('#intro').waitFor({ state: 'hidden' })
     await click('close')
     await phase('AIM')
     await click('shop')
