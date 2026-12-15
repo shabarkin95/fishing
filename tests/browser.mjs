@@ -161,7 +161,11 @@ try {
   await sound()
   await size(390, 844)
   await btn('hide').tap()
-  assert.equal(await p.locator('#hud button:visible').count(), 2)
+  assert.deepEqual(
+    await p.locator('#hud button:visible').evaluateAll((bs) => bs.map((b) => b.dataset.id).sort()),
+    ['bait', 'cast', 'pull', 'smoke'],
+  )
+  await shot('quiet')
   await p.touchscreen.tap(304, 85)
   await btn('menu').waitFor()
   console.log(name, 'touch audio, resume, saved cast and quiet mode passed')

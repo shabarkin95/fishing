@@ -830,7 +830,8 @@ li {
 #hud:is([data-phase='BITE'], [data-phase='FIGHT'], [data-phase='SNAGGED']) :is(.gear, .bait) {
   display: none;
 }
-#hud.quiet > :not(nav):not(.fight) {
+#hud.quiet > header,
+#hud.quiet .gear > :not([data-id='smoke']) {
   display: none;
 }
 #hud.quiet {

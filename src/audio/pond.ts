@@ -12,6 +12,7 @@ export class PondAudio {
   drops: AudioBuffer[] = []
   previous = 0
   constructor(private get: () => Game) {}
+  private coughSample?: AudioBuffer
   private paused = true
   private splashes = new Set<AudioBufferSourceNode>()
   private inhale?: { src: AudioBufferSourceNode; gain: GainNode }
@@ -36,6 +37,15 @@ export class PondAudio {
         return
       }
       this.drops = []
+      void fetch('./assets/audio/cough.wav')
+        .then((response) => response.arrayBuffer())
+        .then((data) => a.decodeAudioData(data))
+        .then((buffer) => {
+          if (this.ctx === a) this.coughSample = buffer
+        })
+        .catch(() => {
+          /* Use the synthesized fallback if decoding fails. */
+        })
       const out = (this.master = a.createGain())
       out.gain.value = 0
       const compressor = a.createDynamicsCompressor()
@@ -188,13 +198,17 @@ export class PondAudio {
   cough() {
     const a = this.ctx
     if (!a || !this.master || this.paused) return
-    const voice = makeCough(a.sampleRate, Math.floor(Math.random() * 65535))
-    const sample = a.createBuffer(1, voice.length, a.sampleRate)
-    sample.getChannelData(0).set(voice)
+    let sample = this.coughSample
+    if (!sample) {
+      const voice = makeCough(a.sampleRate, Math.floor(Math.random() * 65535))
+      sample = a.createBuffer(1, voice.length, a.sampleRate)
+      sample.getChannelData(0).set(voice)
+    }
     const src = a.createBufferSource(),
       gain = a.createGain()
     gain.gain.value = this.get().settings.gear / 100
     src.buffer = sample
+    if (this.coughSample) src.playbackRate.value = 0.94 + Math.random() * 0.04
     src.connect(gain).connect(this.master)
     src.start(a.currentTime + 0.03)
   }
