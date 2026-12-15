@@ -1,0 +1,272 @@
+[
+  {
+    "id": "bait_01",
+    "name": "Хлеб",
+    "group": "plant",
+    "packQty": 10,
+    "packPrice": 5,
+    "unitPrice": 0.5,
+    "visualBrief": "Отдельная реалистично стилизованная иконка: Хлеб"
+  },
+  {
+    "id": "bait_02",
+    "name": "Тесто",
+    "group": "plant",
+    "packQty": 10,
+    "packPrice": 8,
+    "unitPrice": 0.8,
+    "visualBrief": "Отдельная реалистично стилизованная иконка: Тесто"
+  },
+  {
+    "id": "bait_03",
+    "name": "Земляной червь",
+    "group": "worm",
+    "packQty": 10,
+    "packPrice": 10,
+    "unitPrice": 1.0,
+    "visualBrief": "Отдельная реалистично стилизованная иконка: Земляной червь"
+  },
+  {
+    "id": "bait_04",
+    "name": "Манная болтушка",
+    "group": "plant",
+    "packQty": 10,
+    "packPrice": 12,
+    "unitPrice": 1.2,
+    "visualBrief": "Отдельная реалистично стилизованная иконка: Манная болтушка"
+  },
+  {
+    "id": "bait_05",
+    "name": "Перловка",
+    "group": "plant",
+    "packQty": 10,
+    "packPrice": 15,
+    "unitPrice": 1.5,
+    "visualBrief": "Отдельная реалистично стилизованная иконка: Перловка"
+  },
+  {
+    "id": "bait_06",
+    "name": "Мотыль",
+    "group": "larva",
+    "packQty": 10,
+    "packPrice": 15,
+    "unitPrice": 1.5,
+    "visualBrief": "Отдельная реалистично стилизованная иконка: Мотыль"
+  },
+  {
+    "id": "bait_07",
+    "name": "Пшеница",
+    "group": "plant",
+    "packQty": 10,
+    "packPrice": 20,
+    "unitPrice": 2.0,
+    "visualBrief": "Отдельная реалистично стилизованная иконка: Пшеница"
+  },
+  {
+    "id": "bait_08",
+    "name": "Опарыш",
+    "group": "larva",
+    "packQty": 10,
+    "packPrice": 25,
+    "unitPrice": 2.5,
+    "visualBrief": "Отдельная реалистично стилизованная иконка: Опарыш"
+  },
+  {
+    "id": "bait_09",
+    "name": "Навозный червь",
+    "group": "worm",
+    "packQty": 10,
+    "packPrice": 30,
+    "unitPrice": 3.0,
+    "visualBrief": "Отдельная реалистично стилизованная иконка: Навозный червь"
+  },
+  {
+    "id": "bait_10",
+    "name": "Кукуруза",
+    "group": "plant",
+    "packQty": 10,
+    "packPrice": 35,
+    "unitPrice": 3.5,
+    "visualBrief": "Отдельная реалистично стилизованная иконка: Кукуруза"
+  },
+  {
+    "id": "bait_11",
+    "name": "Горох",
+    "group": "plant",
+    "packQty": 10,
+    "packPrice": 45,
+    "unitPrice": 4.5,
+    "visualBrief": "Отдельная реалистично стилизованная иконка: Горох"
+  },
+  {
+    "id": "bait_12",
+    "name": "Картофель",
+    "group": "plant",
+    "packQty": 10,
+    "packPrice": 50,
+    "unitPrice": 5.0,
+    "visualBrief": "Отдельная реалистично стилизованная иконка: Картофель"
+  },
+  {
+    "id": "bait_13",
+    "name": "Червь-выползок",
+    "group": "worm",
+    "packQty": 5,
+    "packPrice": 40,
+    "unitPrice": 8.0,
+    "visualBrief": "Отдельная реалистично стилизованная иконка: Червь-выползок"
+  },
+  {
+    "id": "bait_14",
+    "name": "Муха",
+    "group": "insect",
+    "packQty": 5,
+    "packPrice": 45,
+    "unitPrice": 9.0,
+    "visualBrief": "Отдельная реалистично стилизованная иконка: Муха"
+  },
+  {
+    "id": "bait_15",
+    "name": "Кузнечик",
+    "group": "insect",
+    "packQty": 5,
+    "packPrice": 50,
+    "unitPrice": 10.0,
+    "visualBrief": "Отдельная реалистично стилизованная иконка: Кузнечик"
+  },
+  {
+    "id": "bait_16",
+    "name": "Ручейник",
+    "group": "insect",
+    "packQty": 5,
+    "packPrice": 60,
+    "unitPrice": 12.0,
+    "visualBrief": "Отдельная реалистично стилизованная иконка: Ручейник"
+  },
+  {
+    "id": "bait_17",
+    "name": "Личинка подёнки",
+    "group": "insect",
+    "packQty": 5,
+    "packPrice": 75,
+    "unitPrice": 15.0,
+    "visualBrief": "Отдельная реалистично стилизованная иконка: Личинка подёнки"
+  },
+  {
+    "id": "bait_18",
+    "name": "Фруктовые бойлы",
+    "group": "plant",
+    "packQty": 5,
+    "packPrice": 90,
+    "unitPrice": 18.0,
+    "visualBrief": "Отдельная реалистично стилизованная иконка: Фруктовые бойлы"
+  },
+  {
+    "id": "bait_19",
+    "name": "Рыболовный пеллетс",
+    "group": "plant",
+    "packQty": 5,
+    "packPrice": 100,
+    "unitPrice": 20.0,
+    "visualBrief": "Отдельная реалистично стилизованная иконка: Рыболовный пеллетс"
+  },
+  {
+    "id": "bait_20",
+    "name": "Пиявка",
+    "group": "worm",
+    "packQty": 3,
+    "packPrice": 75,
+    "unitPrice": 25.0,
+    "visualBrief": "Отдельная реалистично стилизованная иконка: Пиявка"
+  },
+  {
+    "id": "bait_21",
+    "name": "Куриная печень",
+    "group": "animal",
+    "packQty": 3,
+    "packPrice": 90,
+    "unitPrice": 30.0,
+    "visualBrief": "Отдельная реалистично стилизованная иконка: Куриная печень"
+  },
+  {
+    "id": "bait_22",
+    "name": "Рыбная нарезка",
+    "group": "fish",
+    "packQty": 3,
+    "packPrice": 150,
+    "unitPrice": 50.0,
+    "visualBrief": "Отдельная реалистично стилизованная иконка: Рыбная нарезка"
+  },
+  {
+    "id": "bait_23",
+    "name": "Мелкий живец",
+    "group": "fish",
+    "packQty": 1,
+    "packPrice": 100,
+    "unitPrice": 100.0,
+    "visualBrief": "Отдельная реалистично стилизованная иконка: Мелкий живец"
+  },
+  {
+    "id": "bait_24",
+    "name": "Мясо мидии",
+    "group": "marine",
+    "packQty": 3,
+    "packPrice": 330,
+    "unitPrice": 110.0,
+    "visualBrief": "Отдельная реалистично стилизованная иконка: Мясо мидии"
+  },
+  {
+    "id": "bait_25",
+    "name": "Средний живец",
+    "group": "fish",
+    "packQty": 1,
+    "packPrice": 180,
+    "unitPrice": 180.0,
+    "visualBrief": "Отдельная реалистично стилизованная иконка: Средний живец"
+  },
+  {
+    "id": "bait_26",
+    "name": "Морской червь (нереис)",
+    "group": "marine",
+    "packQty": 3,
+    "packPrice": 600,
+    "unitPrice": 200.0,
+    "visualBrief": "Отдельная реалистично стилизованная иконка: Морской червь (нереис)"
+  },
+  {
+    "id": "bait_27",
+    "name": "Креветка",
+    "group": "marine",
+    "packQty": 3,
+    "packPrice": 750,
+    "unitPrice": 250.0,
+    "visualBrief": "Отдельная реалистично стилизованная иконка: Креветка"
+  },
+  {
+    "id": "bait_28",
+    "name": "Крупный живец",
+    "group": "fish",
+    "packQty": 1,
+    "packPrice": 400,
+    "unitPrice": 400.0,
+    "visualBrief": "Отдельная реалистично стилизованная иконка: Крупный живец"
+  },
+  {
+    "id": "bait_29",
+    "name": "Кальмар",
+    "group": "marine",
+    "packQty": 1,
+    "packPrice": 750,
+    "unitPrice": 750.0,
+    "visualBrief": "Отдельная реалистично стилизованная иконка: Кальмар"
+  },
+  {
+    "id": "bait_30",
+    "name": "Крупная морская наживка",
+    "group": "marine",
+    "packQty": 1,
+    "packPrice": 2000,
+    "unitPrice": 2000.0,
+    "visualBrief": "Отдельная реалистично стилизованная иконка: Крупная морская наживка"
+  }
+]

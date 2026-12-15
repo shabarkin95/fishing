@@ -1,0 +1,36 @@
+{
+  "name": "fishing-pond",
+  "version": "0.1.5",
+  "description": "",
+  "scripts": {
+    "dev": "vite",
+    "build": "python3 tools/validate_data.py && tsc --noEmit && vite build && node scripts/sw.mjs",
+    "release": "node scripts/release.mjs && npm run build",
+    "test": "vitest run",
+    "test:e2e": "node tests/browser.mjs",
+    "simulate": "tsx scripts/simulate.ts",
+    "duel": "tsx scripts/duel.ts",
+    "art": "node scripts/art.mjs",
+    "preview": "vite preview"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "module",
+  "dependencies": {
+    "@fontsource-variable/nunito": "5.3.1",
+    "lucide": "0.577.0",
+    "phaser": "3.90.0",
+    "zod": "4.6.7"
+  },
+  "private": true,
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "playwright": "1.58.2",
+    "prettier": "3.10.3",
+    "sharp": "0.35.6",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3",
+    "vite": "7.3.8",
+    "vitest": "4.1.12"
+  }
+}

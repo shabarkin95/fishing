@@ -1,0 +1,207 @@
+import { z } from 'zod'
+import { item, kinds, species } from '../data/catalog'
+import { type Game, initial, water } from '../core/model'
+import { valid } from '../core/fishing'
+const uint = z.int().nonnegative(),
+  positive = z.number().nonnegative(),
+  frac = positive.max(1)
+const specimen = z.object({
+  id: uint,
+  fish: z.string().refine((id) => !!species(id)),
+  g: uint.positive().max(25000),
+  cm: uint.positive().max(150),
+  rarity: uint.max(3),
+})
+const template = initial(1)
+const exact = <T>(t: Record<string, unknown>, schema: z.ZodType<T>) =>
+  z.strictObject(Object.fromEntries(Object.keys(t).map((k) => [k, schema])))
+const options = z.strictObject(
+  Object.fromEntries(
+    Object.entries(template.settings).map(([k, v]) => [
+      k,
+      typeof v === 'boolean' ? z.boolean() : uint.max(100),
+    ]),
+  ),
+)
+const payload = z.strictObject({
+  seed: uint.max(4294967295),
+  phase: z.enum(['AIM', 'CASTING', 'WAIT', 'NIBBLE', 'BITE', 'FIGHT', 'SNAGGED', 'CAUGHT']),
+  timer: positive,
+  time: positive,
+  rig: z.strictObject({
+    x: z.number(),
+    y: positive,
+    z: positive.max(5),
+    vx: z.number().min(-20).max(20),
+    vy: z.number().min(-20).max(20),
+    angle: z.number(),
+    burst: positive.max(2.2),
+    next: z.number(),
+    fatigue: frac,
+    tension: positive.max(100),
+    line: positive.max(44),
+    slack: positive,
+    elapsed: positive,
+    spin: z.number(),
+    last: z.boolean(),
+    snag: z.boolean(),
+    weak: z.enum(kinds),
+  }),
+  plan: z
+    .object({
+      catch: specimen,
+      wait: z.number().min(-1).max(300),
+      window: positive.max(6),
+      nibble: positive.max(3),
+      fake: z.boolean(),
+    })
+    .nullable(),
+  message: z.string().max(100),
+  record: z.boolean(),
+  coins: uint,
+  starCents: uint,
+  cigarettes: uint.default(0),
+  puffs: uint.max(4).default(0),
+  gear: exact(template.gear, z.string()),
+  stock: exact(template.stock, uint),
+  health: exact(template.health, frac),
+  stats: exact(template.stats, uint),
+  records: z.record(z.string(), specimen.extend({ count: uint.positive() })),
+  ledger: z.array(z.string().max(60)).max(128),
+  settings: options,
+})
+export function validate(data: unknown) {
+  const s = payload.parse(data) as Game
+  const bad = () => {
+    throw Error('Недопустимые данные сохранения')
+  }
+  if (!water(s.rig) || (s.phase === 'AIM') !== !s.plan || (s.phase === 'AIM' && !valid(s, s.rig))) bad()
+  for (const k of kinds) {
+    const id = s.gear[k]
+    if (item(id)?.type !== k || !s.stock[id] || s.health[id] === 0) bad()
+  }
+  const count = Object.entries(s.records).reduce((n, [id, c]) => {
+    if (id !== c.fish) bad()
+    return n + c.count
+  }, 0)
+  if (count !== s.stats.caught || s.stats.caught > s.stats.hooks || s.stats.hooks > s.stats.casts) bad()
+  if (s.plan) {
+    const c = s.plan.catch,
+      f = species(c.fish)
+    if (
+      c.id !== s.stats.casts ||
+      c.g < f.minWeightKg * 1000 ||
+      c.g > f.maxWeightKg * 1000 ||
+      s.ledger.includes('done/' + c.id)
+    )
+      bad()
+    if (s.phase === 'CAUGHT' && (!s.records[c.fish] || !s.ledger.includes('catch/' + c.id))) bad()
+  }
+  return s
+}
+const canonical = (obj: unknown): string =>
+  obj && typeof obj === 'object'
+    ? Array.isArray(obj)
+      ? '[' + obj.map(canonical).join(',') + ']'
+      : '{' +
+        Object.keys(obj)
+          .sort()
+          .map((k) => JSON.stringify(k) + ':' + canonical((obj as Record<string, unknown>)[k]))
+          .join(',') +
+        '}'
+    : JSON.stringify(obj)
+async function checksum(s: unknown) {
+  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(canonical(s)))
+  return [...new Uint8Array(hash)].map((x) => x.toString(16).padStart(2, '0')).join('')
+}
+export type Snap = { profileId: string; savedAt: string; revision: number; payload: Game }
+export async function pack(s: Snap) {
+  return JSON.stringify({
+    ...s,
+    schemaVersion: 1,
+    gameVersion: '0.1.5',
+    checksum: await checksum(s.payload),
+  })
+}
+export async function unpack(file: Blob): Promise<Snap> {
+  if (file.size > 5e6) throw Error('Файл больше 5 МБ')
+  const e = z
+    .object({
+      profileId: z.uuid(),
+      savedAt: z.iso.datetime(),
+      revision: uint,
+      schemaVersion: z.literal(1),
+      gameVersion: z.string(),
+      payload: z.unknown(),
+      checksum: z.string(),
+    })
+    .parse(JSON.parse(await file.text()))
+  const s = validate(e.payload)
+  if ((await checksum(e.payload)) !== e.checksum) throw Error('Контрольная сумма не совпала')
+  return { profileId: e.profileId, revision: e.revision, payload: s, savedAt: e.savedAt }
+}
+export class Profile {
+  db!: IDBDatabase
+  current: Snap = {
+    profileId: crypto.randomUUID(),
+    savedAt: new Date().toISOString(),
+    revision: 0,
+    payload: initial(crypto.getRandomValues(new Uint32Array(1))[0]),
+  }
+  async open() {
+    this.db = await new Promise<IDBDatabase>((ok, fail) => {
+      const req = indexedDB.open('pond:' + location.pathname.replace(/index.html$/, ''), 1)
+      req.onupgradeneeded = () => req.result.createObjectStore('snap')
+      req.onsuccess = () => ok(req.result)
+      req.onerror = () => fail(req.error)
+    })
+    let s = await this.read('main')
+    if (s) {
+      try {
+        s.payload = validate(s.payload)
+      } catch {
+        const backup = await this.read('previous')
+        if (!backup) throw Error('Нет резервной копии')
+        backup.payload = validate(backup.payload)
+        s = { ...backup, revision: s.revision }
+      }
+      this.current = s
+    }
+    return this.current.payload
+  }
+  read(key: string) {
+    return new Promise<Snap | undefined>((ok, fail) => {
+      const r = this.db.transaction('snap').objectStore('snap').get(key)
+      r.onsuccess = () => ok(r.result)
+      r.onerror = () => fail(r.error)
+    })
+  }
+  save(s: Game, imported?: Snap) {
+    const prev = this.current
+    const next = {
+      profileId: imported?.profileId ?? prev.profileId,
+      revision: prev.revision + 1,
+      savedAt: new Date().toISOString(),
+      payload: structuredClone(s),
+    }
+    this.current = next
+    return new Promise<void>((ok, fail) => {
+      const t = this.db.transaction('snap', 'readwrite'),
+        store = t.objectStore('snap'),
+        r = store.get('main')
+      r.onsuccess = () => {
+        if ((r.result?.revision ?? 0) !== prev.revision) {
+          t.abort()
+          return
+        }
+        if (r.result) {
+          store.put(r.result, 'previous')
+          if (imported) store.put(r.result, 'backup')
+        }
+        store.put(next, 'main')
+      }
+      t.oncomplete = () => ok()
+      t.onabort = () => fail(Error('Сохранение недоступно или изменено в другой вкладке'))
+    })
+  }
+}

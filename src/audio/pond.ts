@@ -1,0 +1,212 @@
+import { makeCough } from './cough'
+import type { Game } from '../core/model'
+import { makeSplash } from './splash'
+type Channel = 'water' | 'nature' | 'insects' | 'gear' | 'ui'
+export class PondAudio {
+  ctx?: AudioContext
+  master?: GainNode
+  noise?: AudioBuffer
+  water?: GainNode
+  bird = 2
+  bug = 9
+  drops: AudioBuffer[] = []
+  previous = 0
+  constructor(private get: () => Game) {}
+  private paused = true
+  private splashes = new Set<AudioBufferSourceNode>()
+  private inhale?: { src: AudioBufferSourceNode; gain: GainNode }
+  unlock() {
+    const AC =
+      window.AudioContext ||
+      (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+    if (!AC) return
+    this.paused = false
+    if (!this.ctx || this.ctx.state === 'closed') {
+      // iOS uses the ambient audio session by default and may mute Web Audio.
+      const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession
+      try {
+        if (session) session.type = 'playback'
+      } catch {
+        /* Older WebKit. */
+      }
+      let a: AudioContext
+      try {
+        a = this.ctx = new AC()
+      } catch {
+        return
+      }
+      this.drops = []
+      const out = (this.master = a.createGain())
+      out.gain.value = 0
+      const compressor = a.createDynamicsCompressor()
+      out.connect(compressor)
+      compressor.connect(a.destination)
+      this.resume(a)
+      a.onstatechange = () => {
+        if (!this.paused && !document.hidden && (a.state as string) === 'interrupted')
+          void a.resume().catch(() => {})
+      }
+      const buf = (this.noise = a.createBuffer(1, a.sampleRate * 5, a.sampleRate)),
+        d = buf.getChannelData(0)
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1
+      for (let i = 0; i < 2; i++) {
+        const samples = makeSplash(a.sampleRate, 420 + i)
+        const sample = a.createBuffer(1, samples.length, a.sampleRate)
+        sample.getChannelData(0).set(samples)
+        this.drops.push(sample)
+      }
+      const src = a.createBufferSource(),
+        filter = a.createBiquadFilter(),
+        gain = (this.water = a.createGain())
+      gain.gain.value = 0
+      src.buffer = buf
+      src.loop = true
+      filter.type = 'lowpass'
+      filter.frequency.value = 740
+      src.connect(filter).connect(gain).connect(out)
+      src.start()
+    } else if (this.ctx.state !== 'running') this.resume(this.ctx)
+    this.volume()
+  }
+  // Start the source synchronously in the trusted gesture, including touchend.
+  private resume(a: AudioContext) {
+    void a.resume().catch(() => {})
+    const kick = a.createBufferSource()
+    kick.buffer = a.createBuffer(1, 1, a.sampleRate)
+    kick.connect(a.destination)
+    kick.onended = () => kick.disconnect()
+    kick.start(0)
+  }
+  volume() {
+    const s = this.get().settings
+    if (this.master)
+      this.master.gain.setTargetAtTime(s.mute ? 0 : s.master / 100, this.ctx!.currentTime, 0.04)
+  }
+  pause() {
+    this.paused = true
+    this.stopInhale()
+    void this.ctx?.suspend().catch(() => {})
+  }
+  sound(ch: Channel, freq: number, end: number, len: number, amp: number, noise = false, delay = 0) {
+    const a = this.ctx
+    if (!a || !this.master || this.paused) return
+    const t = a.currentTime + delay,
+      g = a.createGain(),
+      filter = a.createBiquadFilter()
+    const src = noise ? a.createBufferSource() : a.createOscillator()
+    if ('buffer' in src) {
+      src.buffer = this.noise!
+      filter.type = 'bandpass'
+      filter.Q.value = 0.72
+    }
+    const hz = 'frequency' in src ? src.frequency : filter.frequency
+    hz.setValueAtTime(freq, t)
+    hz.exponentialRampToValueAtTime(end, t + len)
+    g.gain.setValueAtTime(0, t)
+    g.gain.linearRampToValueAtTime((amp * this.get().settings[ch]) / 100, t + len * 0.095)
+    g.gain.exponentialRampToValueAtTime(0.00001, t + len)
+    if (noise) src.connect(filter).connect(g)
+    else src.connect(g)
+    g.connect(this.master)
+    src.start(t)
+    src.stop(t + len)
+  }
+  step() {
+    const s = this.get(),
+      t = s.time
+    if (!this.ctx || !this.water) return
+    this.water.gain.setTargetAtTime(
+      ((0.07 + 0.025 * Math.sin(t * 2.7) + 0.018 * Math.cos(t * 4.3)) * s.settings.water) / 100,
+      this.ctx.currentTime,
+      0.12,
+    )
+    if (t > this.bird) {
+      this.bird = t + 9 + 37 * Math.random()
+      for (let i = 0; i < 3; i++)
+        this.sound('nature', 2200 + i * 211, 3400 - i * 270, 0.19, 0.075, false, i * 0.235)
+    }
+    if (t > this.bug) {
+      this.bug = t + 20 + 70 * Math.random()
+      for (let i = 0; i < 6; i++) this.sound('insects', 5400, 5200, 0.08, 0.04, false, i * 0.12)
+    }
+    if (s.phase === 'FIGHT' && Math.abs(s.rig.spin - this.previous) > 0.46) {
+      this.previous = s.rig.spin
+      this.sound('gear', s.gear.reel === 'reel_01' ? 1800 : 2400, 680, 0.058, 0.27, true)
+    }
+  }
+  splash(level = 1) {
+    const a = this.ctx
+    if (!a || !this.master || this.paused) return
+    const src = a.createBufferSource(),
+      gain = a.createGain()
+    this.splashes.add(src)
+    src.onended = () => this.splashes.delete(src)
+    src.buffer = this.drops[level === 1 ? 0 : 1]
+    src.playbackRate.value = 0.93 + Math.random() * 0.15
+    gain.gain.value = (1.22 * level * this.get().settings.water) / 100
+    src.connect(gain).connect(this.master)
+    src.start()
+  }
+  beginInhale() {
+    this.stopInhale()
+    const a = this.ctx
+    if (!a || !this.master || !this.noise || this.paused) return
+    const src = a.createBufferSource(),
+      gain = a.createGain(),
+      filter = a.createBiquadFilter()
+    const t = a.currentTime,
+      level = this.get().settings.gear / 100
+    src.buffer = this.noise
+    src.loop = true
+    filter.type = 'bandpass'
+    filter.Q.value = 1.6
+    filter.frequency.setValueAtTime(980, t)
+    filter.frequency.exponentialRampToValueAtTime(2750, t + 1.9)
+    filter.frequency.exponentialRampToValueAtTime(1850, t + 4)
+    gain.gain.setValueAtTime(0, t)
+    gain.gain.linearRampToValueAtTime(level * 0.47, t + 0.18)
+    gain.gain.linearRampToValueAtTime(level * 0.69, t + 2.7)
+    gain.gain.linearRampToValueAtTime(level * 0.17, t + 5)
+    src.connect(filter).connect(gain).connect(this.master)
+    src.start()
+    this.inhale = { src, gain }
+  }
+  stopInhale() {
+    if (!this.inhale || !this.ctx) return
+    const t = this.ctx.currentTime,
+      { src, gain } = this.inhale
+    gain.gain.cancelScheduledValues(t)
+    gain.gain.setTargetAtTime(0, t, 0.018)
+    src.stop(t + 0.075)
+    this.inhale = undefined
+  }
+  exhale(force: number, cough: boolean) {
+    const len = 0.9 + force * 1.95
+    this.sound('gear', 1150, 420, len, 0.61 + force * 0.44, true, 1)
+    this.sound('gear', 2400, 920, len * 0.87, 0.2 + force * 0.16, true, 1.05)
+    const a = this.ctx
+    if (!cough || !a || !this.master || this.paused) return
+    const voice = makeCough(a.sampleRate, Math.floor(Math.random() * 65535))
+    const sample = a.createBuffer(1, voice.length, a.sampleRate)
+    sample.getChannelData(0).set(voice)
+    const src = a.createBufferSource(),
+      gain = a.createGain()
+    gain.gain.value = this.get().settings.gear / 100
+    src.buffer = sample
+    src.connect(gain).connect(this.master)
+    src.start(a.currentTime + 1.14)
+  }
+  event(phase: string, previous: string) {
+    if (phase === 'CAUGHT' || previous === 'CAUGHT') {
+      for (const src of this.splashes) src.stop()
+      this.splashes.clear()
+      return
+    }
+    if (phase === 'CASTING') this.sound('gear', 2700, 850, 0.33, 0.23, true)
+    if (phase === 'WAIT' && previous === 'CASTING') this.splash()
+    if (phase === 'BITE') this.splash(0.55)
+    if (phase === 'FIGHT') this.sound('gear', 600, 1800, 0.13, 0.58, true)
+    if (phase === 'AIM' && this.get().message.match(/Обрыв|сломалась/))
+      this.sound('gear', 4500, 160, 0.2, 0.9, true)
+  }
+}

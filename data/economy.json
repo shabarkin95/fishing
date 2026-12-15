@@ -1,0 +1,158 @@
+{
+  "version": 1,
+  "status": "initial_hypothesis",
+  "starCentsPerStar": 100,
+  "starterCoins": 50,
+  "starterBaitQty": 10,
+  "rarityProbabilities": [
+    0.75,
+    0.2,
+    0.047,
+    0.003
+  ],
+  "rarityMultipliers": [
+    1,
+    1.5,
+    2.2,
+    4
+  ],
+  "weightExponent": 0.65,
+  "biteScenarios": [
+    {
+      "p": 5,
+      "minSec": 1,
+      "maxSec": 3
+    },
+    {
+      "p": 15,
+      "minSec": 4,
+      "maxSec": 10
+    },
+    {
+      "p": 25,
+      "minSec": 10,
+      "maxSec": 20
+    },
+    {
+      "p": 30,
+      "minSec": 20,
+      "maxSec": 40
+    },
+    {
+      "p": 15,
+      "minSec": 40,
+      "maxSec": 65
+    },
+    {
+      "p": 7,
+      "minSec": 65,
+      "maxSec": 120
+    },
+    {
+      "p": 3,
+      "minSec": null,
+      "maxSec": null
+    }
+  ],
+  "quest": {
+    "active": 3,
+    "target": 5,
+    "rewards": [
+      {
+        "p": 50,
+        "currency": "coins",
+        "min": 10,
+        "max": 20
+      },
+      {
+        "p": 20,
+        "currency": "coins",
+        "min": 21,
+        "max": 35
+      },
+      {
+        "p": 20,
+        "currency": "starCents",
+        "min": 20,
+        "max": 35
+      },
+      {
+        "p": 10,
+        "currency": "starCents",
+        "min": 36,
+        "max": 60
+      }
+    ]
+  },
+  "wheel": {
+    "spinsPerUtcDay": 3,
+    "rewards": [
+      {
+        "p": 30,
+        "type": "coins",
+        "amount": 15
+      },
+      {
+        "p": 20,
+        "type": "coins",
+        "amount": 35
+      },
+      {
+        "p": 7,
+        "type": "coins",
+        "amount": 90
+      },
+      {
+        "p": 2,
+        "type": "coins",
+        "amount": 220
+      },
+      {
+        "p": 22,
+        "type": "starCents",
+        "amount": 20
+      },
+      {
+        "p": 10,
+        "type": "starCents",
+        "amount": 50
+      },
+      {
+        "p": 3,
+        "type": "starCents",
+        "amount": 150
+      },
+      {
+        "p": 5,
+        "type": "repairKit",
+        "amount": 1
+      },
+      {
+        "p": 1,
+        "type": "coupon10pctCap100",
+        "amount": 1
+      }
+    ]
+  },
+  "repairFraction": 0.2,
+  "catchZoneM": 1.5,
+  "dayLengthSec": 2400,
+  "initialPondWeights": {
+    "fish_010": 34,
+    "fish_006": 21,
+    "fish_001": 15,
+    "fish_004": 12,
+    "fish_002": 9,
+    "fish_013": 5,
+    "fish_021": 1,
+    "fish_012": 3
+  },
+  "tierTargetGrossCoins": [
+    25,
+    110,
+    280,
+    650,
+    1800,
+    4500
+  ]
+}

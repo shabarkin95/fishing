@@ -1,0 +1,402 @@
+[
+  {
+    "id": "rod_01",
+    "type": "rod",
+    "name": "Бамбуковая",
+    "priceCoins": 0,
+    "nominalKg": 0.5,
+    "visualBrief": "бамбук, простая ручка",
+    "starter": true,
+    "castM": 20
+  },
+  {
+    "id": "rod_02",
+    "type": "rod",
+    "name": "Лесная",
+    "priceCoins": 900,
+    "nominalKg": 2,
+    "visualBrief": "тонкая зелёная, пробка",
+    "starter": false,
+    "castM": 25
+  },
+  {
+    "id": "rod_03",
+    "type": "rod",
+    "name": "Речная",
+    "priceCoins": 3500,
+    "nominalKg": 5,
+    "visualBrief": "синий телескоп, кольца",
+    "starter": false,
+    "castM": 35
+  },
+  {
+    "id": "rod_04",
+    "type": "rod",
+    "name": "Озёрная",
+    "priceCoins": 12000,
+    "nominalKg": 10,
+    "visualBrief": "оранжевый композит",
+    "starter": false,
+    "castM": 45
+  },
+  {
+    "id": "rod_05",
+    "type": "rod",
+    "name": "Карповая",
+    "priceCoins": 35000,
+    "nominalKg": 20,
+    "visualBrief": "карповый гибкий бланк",
+    "starter": false,
+    "castM": 50
+  },
+  {
+    "id": "rod_06",
+    "type": "rod",
+    "name": "Сибирская",
+    "priceCoins": 90000,
+    "nominalKg": 40,
+    "visualBrief": "серый карбон, усиленная ручка",
+    "starter": false,
+    "castM": 55
+  },
+  {
+    "id": "rod_07",
+    "type": "rod",
+    "name": "Тайфун",
+    "priceCoins": 220000,
+    "nominalKg": 80,
+    "visualBrief": "красный тяжёлый бланк",
+    "starter": false,
+    "castM": 60
+  },
+  {
+    "id": "rod_08",
+    "type": "rod",
+    "name": "Океан",
+    "priceCoins": 550000,
+    "nominalKg": 150,
+    "visualBrief": "синяя морская, короткая",
+    "starter": false,
+    "castM": 65
+  },
+  {
+    "id": "rod_09",
+    "type": "rod",
+    "name": "Левиафан",
+    "priceCoins": 1250000,
+    "nominalKg": 300,
+    "visualBrief": "фиолетовая мощная",
+    "starter": false,
+    "castM": 75
+  },
+  {
+    "id": "rod_10",
+    "type": "rod",
+    "name": "Посейдон",
+    "priceCoins": 3000000,
+    "nominalKg": 600,
+    "visualBrief": "золотистая толстая морская",
+    "starter": false,
+    "castM": 80
+  },
+  {
+    "id": "reel_01",
+    "type": "reel",
+    "name": "Старт",
+    "priceCoins": 0,
+    "nominalKg": 0.5,
+    "visualBrief": "простая инерционная",
+    "starter": true,
+    "castM": 20,
+    "reelSpeedMps": 0.6
+  },
+  {
+    "id": "reel_02",
+    "type": "reel",
+    "name": "Лайт",
+    "priceCoins": 600,
+    "nominalKg": 2,
+    "visualBrief": "малая безынерционная",
+    "starter": false,
+    "castM": 25,
+    "reelSpeedMps": 0.8
+  },
+  {
+    "id": "reel_03",
+    "type": "reel",
+    "name": "Баланс",
+    "priceCoins": 2500,
+    "nominalKg": 5,
+    "visualBrief": "средняя металлическая",
+    "starter": false,
+    "castM": 35,
+    "reelSpeedMps": 1
+  },
+  {
+    "id": "reel_04",
+    "type": "reel",
+    "name": "Спорт",
+    "priceCoins": 8000,
+    "nominalKg": 10,
+    "visualBrief": "скоростная спортивная",
+    "starter": false,
+    "castM": 45,
+    "reelSpeedMps": 1.3
+  },
+  {
+    "id": "reel_05",
+    "type": "reel",
+    "name": "Карп",
+    "priceCoins": 24000,
+    "nominalKg": 20,
+    "visualBrief": "карповая большая шпуля",
+    "starter": false,
+    "castM": 50,
+    "reelSpeedMps": 1.5
+  },
+  {
+    "id": "reel_06",
+    "type": "reel",
+    "name": "Сибирь",
+    "priceCoins": 65000,
+    "nominalKg": 40,
+    "visualBrief": "защищённая карбоновая",
+    "starter": false,
+    "castM": 55,
+    "reelSpeedMps": 1.7
+  },
+  {
+    "id": "reel_07",
+    "type": "reel",
+    "name": "Шторм",
+    "priceCoins": 160000,
+    "nominalKg": 80,
+    "visualBrief": "усиленный фрикцион",
+    "starter": false,
+    "castM": 60,
+    "reelSpeedMps": 1.9
+  },
+  {
+    "id": "reel_08",
+    "type": "reel",
+    "name": "Атлант",
+    "priceCoins": 400000,
+    "nominalKg": 150,
+    "visualBrief": "морской мультипликатор",
+    "starter": false,
+    "castM": 65,
+    "reelSpeedMps": 2.1
+  },
+  {
+    "id": "reel_09",
+    "type": "reel",
+    "name": "Титан",
+    "priceCoins": 950000,
+    "nominalKg": 300,
+    "visualBrief": "тяжёлый титановый корпус",
+    "starter": false,
+    "castM": 75,
+    "reelSpeedMps": 2.4
+  },
+  {
+    "id": "reel_10",
+    "type": "reel",
+    "name": "Магнум",
+    "priceCoins": 2200000,
+    "nominalKg": 600,
+    "visualBrief": "крупная морская двойная ручка",
+    "starter": false,
+    "castM": 80,
+    "reelSpeedMps": 2.7
+  },
+  {
+    "id": "line_01",
+    "type": "line",
+    "name": "Моно Лайт",
+    "priceCoins": 25,
+    "nominalKg": 0.5,
+    "visualBrief": "тонкая моно шпуля",
+    "starter": true
+  },
+  {
+    "id": "line_02",
+    "type": "line",
+    "name": "Моно Стандарт",
+    "priceCoins": 90,
+    "nominalKg": 2,
+    "visualBrief": "светлая моно",
+    "starter": false
+  },
+  {
+    "id": "line_03",
+    "type": "line",
+    "name": "Моно Плюс",
+    "priceCoins": 350,
+    "nominalKg": 5,
+    "visualBrief": "синяя моно",
+    "starter": false
+  },
+  {
+    "id": "line_04",
+    "type": "line",
+    "name": "Флюор",
+    "priceCoins": 1000,
+    "nominalKg": 10,
+    "visualBrief": "прозрачный флюор",
+    "starter": false
+  },
+  {
+    "id": "line_05",
+    "type": "line",
+    "name": "Карп Про",
+    "priceCoins": 2800,
+    "nominalKg": 20,
+    "visualBrief": "карповая упаковка",
+    "starter": false
+  },
+  {
+    "id": "line_06",
+    "type": "line",
+    "name": "Плетёнка X4",
+    "priceCoins": 7000,
+    "nominalKg": 40,
+    "visualBrief": "плетёнка 4 жилы",
+    "starter": false
+  },
+  {
+    "id": "line_07",
+    "type": "line",
+    "name": "Плетёнка X8",
+    "priceCoins": 18000,
+    "nominalKg": 80,
+    "visualBrief": "плетёнка 8 жил",
+    "starter": false
+  },
+  {
+    "id": "line_08",
+    "type": "line",
+    "name": "Морская",
+    "priceCoins": 45000,
+    "nominalKg": 150,
+    "visualBrief": "морская катушка лески",
+    "starter": false
+  },
+  {
+    "id": "line_09",
+    "type": "line",
+    "name": "Deep Sea",
+    "priceCoins": 110000,
+    "nominalKg": 300,
+    "visualBrief": "толстая морская",
+    "starter": false
+  },
+  {
+    "id": "line_10",
+    "type": "line",
+    "name": "Ultra Titan",
+    "priceCoins": 250000,
+    "nominalKg": 600,
+    "visualBrief": "тяжёлая трофейная",
+    "starter": false
+  },
+  {
+    "id": "float_01",
+    "type": "float",
+    "name": "Классик",
+    "priceCoins": 0,
+    "nominalKg": null,
+    "visualBrief": "красно-белый овал",
+    "starter": true,
+    "sensitivity": 0.7
+  },
+  {
+    "id": "float_02",
+    "type": "float",
+    "name": "Перо",
+    "priceCoins": 120,
+    "nominalKg": null,
+    "visualBrief": "тонкое перо",
+    "starter": false,
+    "sensitivity": 1.1
+  },
+  {
+    "id": "float_03",
+    "type": "float",
+    "name": "Капля",
+    "priceCoins": 250,
+    "nominalKg": null,
+    "visualBrief": "каплевидный",
+    "starter": false,
+    "sensitivity": 1
+  },
+  {
+    "id": "float_04",
+    "type": "float",
+    "name": "Спорт",
+    "priceCoins": 500,
+    "nominalKg": null,
+    "visualBrief": "тонкая спортивная антенна",
+    "starter": false,
+    "sensitivity": 0.95
+  },
+  {
+    "id": "float_05",
+    "type": "float",
+    "name": "Озёрный",
+    "priceCoins": 900,
+    "nominalKg": null,
+    "visualBrief": "крупный озёрный",
+    "starter": false,
+    "sensitivity": 0.9
+  },
+  {
+    "id": "float_06",
+    "type": "float",
+    "name": "Речной",
+    "priceCoins": 1500,
+    "nominalKg": null,
+    "visualBrief": "устойчивый речной",
+    "starter": false,
+    "sensitivity": 0.85
+  },
+  {
+    "id": "float_07",
+    "type": "float",
+    "name": "Дальний",
+    "priceCoins": 2500,
+    "nominalKg": null,
+    "visualBrief": "яркая высокая антенна",
+    "starter": false,
+    "sensitivity": 1
+  },
+  {
+    "id": "float_08",
+    "type": "float",
+    "name": "Ночной",
+    "priceCoins": 4500,
+    "nominalKg": null,
+    "visualBrief": "светящаяся вершинка",
+    "starter": false,
+    "sensitivity": 0.9
+  },
+  {
+    "id": "float_09",
+    "type": "float",
+    "name": "Морской",
+    "priceCoins": 8000,
+    "nominalKg": null,
+    "visualBrief": "широкий морской",
+    "starter": false,
+    "sensitivity": 0.8
+  },
+  {
+    "id": "float_10",
+    "type": "float",
+    "name": "Трофей",
+    "priceCoins": 15000,
+    "nominalKg": null,
+    "visualBrief": "фиолетовый трофейный",
+    "starter": false,
+    "sensitivity": 1.05
+  }
+]

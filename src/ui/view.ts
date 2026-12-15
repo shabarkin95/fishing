@@ -1,0 +1,267 @@
+import {
+  createElement,
+  MapPin,
+  Sun,
+  Maximize,
+  Pause,
+  Backpack,
+  ShoppingBasket,
+  UserRound,
+  Settings,
+  BookOpen,
+  FishingRod,
+  EyeOff,
+  Cigarette,
+  RefreshCcw,
+  RotateCw,
+  X,
+  Play,
+  ArrowLeft,
+  Download,
+  Upload,
+  Fish,
+  TriangleAlert,
+  Clock3,
+  HelpCircle,
+  Check,
+  Star,
+  Moon,
+  type IconNode,
+} from 'lucide'
+import { type Game, type Catch, distance } from '../core/model'
+import { labels, kinds, item, items, species, fish, rarities, canSell } from '../data/catalog'
+import { value, repairCost, canSmoke, packPrice, packSize, drawsPerStick } from '../core/economy'
+import { range } from '../core/fishing'
+import type { Snap } from '../storage/profile'
+import { updateReady, standalone } from '../pwa/install'
+export const ic = (i: IconNode) =>
+  createElement(i, {
+    'aria-hidden': 'true',
+    class: i === Star ? 'lucide-star' : '',
+    'stroke-width': 2.35,
+  }).outerHTML
+const money = (n: number) => n.toLocaleString('ru-RU')
+export const coins = (n: number) => '<i class="coin"></i>' + money(n)
+const stars = (n: number) => ic(Star) + (n / 100).toFixed(2).replace('.', ',')
+const gram = (g: number) => (g >= 1000 ? (g / 1000).toFixed(3).replace('.', ',') + ' кг' : g + ' г')
+export const btn = (id: string, label: string, icon?: IconNode, css = '', disabled = false) =>
+  `<button data-id="${id}" class="${css}" ${disabled ? 'disabled' : ''}>${icon ? ic(icon) : ''}${label}</button>`
+const circle = (id: string, label: string, icon: IconNode) =>
+  `<button aria-label="${label}" title="${label}" data-id="${id}" class="round">${ic(icon)}</button>`
+const art = (id: string) =>
+  `<img class="specimen" src="./assets/fish/${id}.webp" alt="${species(id).name}">`
+const balances = (s: Game) =>
+  `<div class="balances"><span>${coins(s.coins)}</span><span>${stars(s.starCents)}</span></div>`
+const thumbnail = (id: string) =>
+  '<img class="thumb ' +
+  id +
+  '" alt="" src="./assets/equipment/' +
+  (id === 'free' ? 'bait_01' : id.replace(/^(float|reel|line)_02$/, '$1_01')) +
+  '.webp">'
+
+export function hud(s: Game) {
+  const p = s.phase,
+    aim = p === 'AIM',
+    fight = ['BITE', 'FIGHT', 'SNAGGED'].includes(p),
+    bite = p === 'BITE',
+    b = s.gear.bait
+  return `<header><button class="place" data-id="pond">${ic(MapPin)}<span>Деревенский пруд<small id="clock"></small></span></button>${balances(s)}${circle('full', 'Полный экран', Maximize)}${circle('menu', 'Пауза', Pause)}${circle('hide', 'Скрыть интерфейс · Коснитесь неба, чтобы вернуть', EyeOff)}</header>
+ ${fight ? `<aside class="fight"><div>Натяжение <b id="load"></b></div><div class="track"><i></i></div><div><span id="tired"></span><span id="dist"></span></div><progress max="1"></progress></aside>` : ''}
+ <div class="gear">${canSmoke(s) ? `<button data-id="smoke" aria-label="Сигареты" title="Сигареты · Удерживайте для затяжки" style="--left:${(s.puffs / drawsPerStick) * 100}%">${ic(Cigarette)}<small>${s.cigarettes || s.puffs ? s.cigarettes : '+'}</small></button>` : ''}${circle('inventory', 'Рюкзак', Backpack)}${circle('shop', 'Магазин', ShoppingBasket)}</div>
+ <button class="bait" data-id="bait" aria-label="Наживка · ${item(b).name}"><i>${thumbnail(b)}</i><span>${b === 'free' ? '∞' : s.stock[b]}</span></button>
+ <nav>${btn('cast', 'Заброс', FishingRod, aim ? 'gold' : '', !['AIM', 'WAIT', 'NIBBLE'].includes(p))}${btn('pull', 'Тянуть', RotateCw, bite || fight ? 'gold' : '', !bite && p !== 'FIGHT')}</nav>`
+}
+export function live(s: Game) {
+  const hour = ((s.time / 2400 + 0.33) % 1) * 24
+  const clock = document.querySelector<HTMLElement>('#clock')!
+  if (clock.dataset.minute !== String(Math.floor(hour * 60))) {
+    clock.dataset.minute = String(Math.floor(hour * 60))
+    clock.innerHTML =
+      ic(hour < 6 || hour >= 21 ? Moon : Sun) +
+      [Math.floor(hour), Math.floor(hour * 60) % 60].map((x) => String(x).padStart(2, '0')).join(':') +
+      ' · ' +
+      (hour < 6 || hour >= 21 ? 'Ночь' : hour < 11 ? 'Утро' : hour < 17 ? 'День' : 'Вечер')
+  }
+  if (!['BITE', 'FIGHT', 'SNAGGED'].includes(s.phase)) return
+  const r = s.rig,
+    pct = (v: number) => Math.round(v * 100) + '%'
+  const reel = document.querySelector<HTMLElement>('[data-id="pull"]')!
+  reel.classList.toggle('strain', r.tension >= 0.78)
+  reel.classList.toggle('critical', r.tension >= 0.9)
+  document.querySelector('#load')!.textContent =
+    (s.phase === 'SNAGGED' ? 'Зацеп' : pct(r.tension)) +
+    ' · ' +
+    { rod: 'удочка', reel: 'катушка', line: 'леска', float: '', bait: '' }[r.weak]
+  document.querySelector<HTMLElement>('.track i')!.style.left = pct(Math.min(1, r.tension))
+  document.querySelector('#dist')!.textContent = distance(r).toFixed(1) + ' м'
+  document.querySelector('#tired')!.textContent = 'Усталость ' + pct(r.fatigue)
+  document.querySelector('progress')!.value = r.fatigue
+}
+export const tabs = [...kinds, 'repair', 'extras'] as const
+export type Tab = (typeof tabs)[number]
+function goods(s: Game, tab: Tab, shop: boolean) {
+  const sale = tab === 'repair'
+  return `${balances(s)}<div class="tabs">${tabs.map((t) => btn('tab/' + t, t === 'extras' ? 'Прочее' : labels[t], undefined, t === tab ? 'active' : '')).join('')}</div>
+ ${tab === 'extras' ? `<article><i class="product pack"><b>20</b></i><section><strong>Сигареты</strong><small>Пачка × ${packSize} · В запасе ${s.cigarettes}</small><small>Осталось затяжек в начатой сигарете — ${s.puffs}</small></section>${shop ? btn('pack', coins(packPrice), undefined, 'gold', s.coins < packPrice || !canSmoke(s)) : ''}</article><p>Удерживайте кнопку с сигаретой на берегу или во время ожидания. Отпустите для выдоха. В одной сигарете ${drawsPerStick} затяжек.</p>` : ''}
+ ${s.phase !== 'AIM' && tab !== 'extras' ? '<p>Смена снастей и покупки доступны между забросами.</p>' : ''}
+ ${items
+   .filter((i) =>
+     sale
+       ? ['rod', 'reel'].includes(i.type) && s.stock[i.id]
+       : i.type === tab && (shop ? i.priceCoins > 0 : s.stock[i.id]),
+   )
+   .map((i) => {
+     const id = i.id,
+       on = s.gear[i.type] === id,
+       owned = s.stock[id],
+       hp = s.health[id],
+       price = sale ? repairCost(s, id) : i.priceCoins
+
+     const status = on ? 'Выбрано' : owned ? 'В рюкзаке' : ''
+     const disabled =
+       s.phase !== 'AIM' ||
+       (sale
+         ? hp === 1 || price > s.coins
+         : shop
+           ? price > s.coins || (!!owned && !['bait', 'line'].includes(i.type))
+           : on || hp === 0)
+     const stat = (j: typeof i) =>
+       j.castM
+         ? j.nominalKg +
+           ' кг · ' +
+           j.castM +
+           ' м' +
+           (j.reelSpeedMps ? ' · ' + j.reelSpeedMps + ' м/с' : '')
+         : j.sensitivity
+           ? 'Чувствительность ' + j.sensitivity
+           : j.nominalKg
+             ? j.nominalKg + ' кг'
+             : j.id === 'free'
+               ? 'Без ограничений'
+               : 'Упаковка × ' + j.qty
+     return `<article><i class="product ${i.type}">${thumbnail(id)}</i><section><strong>${i.name}</strong><small>${stat(i)}</small>${!sale && !on && tab !== 'bait' ? '<small>Сейчас ' + stat(item(s.gear[i.type])) + '</small>' : ''}<small>${hp != null ? 'Состояние ' + Math.floor(hp * 100) + '%' : id === 'free' ? '' : 'В наличии ' + owned}</small></section>
+ ${btn((sale ? 'fix' : shop ? 'buy' : 'equip') + '/' + id, sale ? (hp === 1 ? 'Исправно' : price ? coins(price) : 'Починить') : shop ? (owned && !['line', 'bait'].includes(i.type) ? status : coins(price)) : on ? 'Выбрано' : 'Выбрать', undefined, 'gold', disabled)}</article>`
+   })
+   .join('')}
+ ${btn(shop ? 'inventory' : 'shop', shop ? 'Открыть рюкзак' : 'В магазин', shop ? Backpack : ShoppingBasket, 'wide')}`
+}
+const date = (v: string) => new Date(v).toLocaleString('ru')
+const short = (e: Snap) =>
+  `<small>${e.profileId.slice(0, 8)} · ${date(e.savedAt)}</small>${e.payload.stats.caught} рыб · ${e.payload.coins} мон. · ${(e.payload.starCents / 100).toFixed(2)} ★`
+const volumes = {
+  master: 'Общая громкость',
+  water: 'Вода',
+  nature: 'Птицы',
+  insects: 'Насекомые',
+  gear: 'Снасти',
+  ui: 'Интерфейс',
+}
+const toggles = {
+  mute: 'Без звука',
+  assist: 'Время на реакцию +50%',
+  vibration: 'Вибрация',
+  reduce: 'Меньше движения',
+  eco: 'Экономичный режим · 30 FPS',
+  immersive: 'Скрыть интерфейс · Возврат касанием неба',
+}
+export function panel(id: string, s: Game, tab: Tab, current: Snap, pending?: Snap) {
+  const st = s.stats,
+    best = Object.values(s.records).sort((a, b) => b.g - a.g)[0]
+  const card = (c: Catch) =>
+    `${art(c.fish)}<h3>${species(c.fish).name}</h3><div class="metrics">${gram(c.g)} · ${c.cm} см</div>`
+  const materials = document.querySelector('meta[name="review"]')
+    ? '<a class="review" target="_blank" rel="noopener" href="./review/">Скачать проект и скриншоты</a>'
+    : ''
+  const page = (name: string, html: string, locked = false) =>
+    `<div class="heading">${['menu', 'resume', 'catch'].includes(id) ? '' : circle('menu', 'Меню', ArrowLeft)}<h2>${name}</h2>${locked ? '' : circle('close', 'Закрыть', X)}</div><section class="body">${html}</section>`
+  switch (id) {
+    case 'menu':
+      return page(
+        'Рыбалка',
+        `<div class="cover">Деревенский пруд</div>${btn('close', 'Продолжить', Play, 'gold wide')}${['FIGHT', 'SNAGGED'].includes(s.phase) ? btn('giveup', 'Отпустить рыбу', Fish, 'wide') : ''}<div class="grid">${btn('shop', 'Магазин', ShoppingBasket)}${btn('inventory', 'Рюкзак', Backpack)}${btn('profile', 'Профиль', UserRound)}${btn('pond', 'Водоём', BookOpen)}${btn('settings', 'Настройки', Settings)}${btn('help', 'Как играть', HelpCircle)}</div><small>Версия 0.1.5 · Тестовая сборка</small>${materials}`,
+      )
+    case 'resume':
+      return page(
+        'На паузе',
+        btn('close', 'Продолжить', Play, 'wide gold') + btn('menu', 'Меню', Settings, 'wide'),
+        true,
+      )
+    case 'giveup':
+      return page(
+        'Отпустить рыбу?',
+        `<p>Рыба уйдёт, наживка будет потрачена.</p>${btn('lose', 'Отпустить', undefined, 'wide')}${btn('close', 'Вернуться', undefined, 'gold wide')}`,
+      )
+    case 'pond':
+      return page(
+        'Деревенский пруд',
+        `<div class="cover">Рыбы пруда</div><p>Вымышленный водоём · Дальность снасти ${range(s)} м. Состав и размеры рыб — игровые допущения.</p>${fish.map((f) => `<article>${art(f.id)}<section><b>${f.name}</b><small>${s.records[f.id] ? 'Поймано ' + s.records[f.id].count + ' · ' + gram(s.records[f.id].g) : 'Пока без улова'}</small></section></article>`).join('')}`,
+      )
+    case 'shop':
+    case 'inventory':
+      return page(id === 'shop' ? 'Магазин' : 'Рюкзак', goods(s, tab, id === 'shop'))
+    case 'catch': {
+      const c = s.plan!.catch,
+        v = value(c)
+      return page(
+        'Ваш улов',
+        `<div class="catch r${c.rarity}"><b>${rarities[c.rarity]}${s.record ? ' · Личный рекорд!' : ''}</b>${card(c)}</div>${canSell(c.fish) ? '<p>Продать за одну валюту</p><div class="grid">' + btn('coins/' + c.id, coins(v), undefined, 'gold') + btn('starCents/' + c.id, stars(v)) + '</div>' : ''}${btn('release/' + c.id, 'Отпустить', Fish, 'wide')}<button data-id="export">Экспорт улова и профиля</button><small>Тестовая экономика · Размеры условные</small>`,
+        true,
+      )
+    }
+    case 'profile':
+      return page(
+        'Профиль',
+        `${balances(s)}${best ? '<small>Самая крупная рыба · Деревенский пруд</small>' + card(best) : ''}<dl>${Object.entries(
+          {
+            'Поймано рыб': st.caught,
+            'Общий вес': gram(st.g),
+            Видов: Object.keys(s.records).length + ' / 8',
+            'Монеты от продажи': st.coins,
+            'Звёзды от продажи': (st.starCents / 100).toFixed(2),
+            Забросы: st.casts,
+            'Рыб на крючке': st.hooks,
+            'Сходы и промахи': st.lost,
+            'Поломки и обрывы': st.breaks,
+            'Минут на воде': Math.floor(s.time / 60),
+          },
+        )
+          .map(([k, v]) => '<dt>' + k + '</dt><dd>' + v + '</dd>')
+          .join(
+            '',
+          )}</dl><small>На устройстве · ${date(current.savedAt)}</small><div class="grid">${btn('export', 'Экспорт', Download)}${btn('import', 'Импорт', Upload)}</div>${btn('backup', 'Резервная копия', Clock3, 'wide')}`,
+      )
+    case 'confirm':
+      return page(
+        'Замена профиля',
+        `<p>Сейчас</p>${short(current)}<p>После замены</p>${short(pending!)}<p>Сохраним резервную копию текущего профиля.</p>${btn('replace', 'Заменить профиль', TriangleAlert, 'wide gold')}${btn('profile', 'Отмена', undefined, 'wide')}`,
+      )
+    case 'settings':
+      return page(
+        'Настройки',
+        `${Object.entries(toggles)
+          .map(
+            ([k, v]) =>
+              `<label>${v}<input data-opt="${k}" type="checkbox" ${s.settings[k as keyof typeof toggles] ? 'checked' : ''}></label>`,
+          )
+          .join('')}${Object.entries(volumes)
+          .map(
+            ([k, v]) =>
+              `<label>${v}<input type="range" min="0" max="100" data-opt="${k}" value="${s.settings[k as keyof typeof volumes]}"></label>`,
+          )
+          .join(
+            '',
+          )}${btn('full', 'Полный экран', Maximize, 'wide')}${btn('install', standalone() ? 'Открыто как приложение' : 'Установить', Download, 'wide', !!standalone())}${updateReady() ? btn('update', 'Обновление готово', RefreshCcw, 'gold wide', s.phase !== 'AIM') : ''}<small>Плеск воды — Michel Baradari, CC BY 3.0 · Остальные звуки синтезированы</small>`,
+      )
+    case 'install':
+      return page(
+        'На домашний экран',
+        '<p>В Safari откройте «Поделиться» → «На экран Домой». В Chrome или Яндекс Браузере выберите установку приложения в меню, если она доступна.</p><p>Можно продолжить в обычном окне. Перед переносом экспортируйте профиль.</p>',
+      )
+    default:
+      return page(
+        'Как играть',
+        '<ol><li>Выберите воду и нажмите «Заброс» или Enter. Во время ожидания можно выбрать новую точку или повторить заброс.</li><li>Когда поплавок нырнёт, зажмите «Тянуть», пробел или R. Рыба зацепится сразу.</li><li>Тяните в зелёной зоне. При оранжевой или красной подсветке отпустите кнопку и дождитесь снижения натяжения. Долгая слабина даёт рыбе уйти.</li><li>При зацепе ослабьте леску. Подведите рыбу к берегу и выберите награду.</li></ol><p>Кнопка с перечёркнутым глазом скрывает интерфейс. Коснитесь неба, чтобы вернуть его. Клавиша H переключает режим.</p><p>Стрелки — прицел, I — рюкзак, Esc — пауза. В настройках можно увеличить время на реакцию.</p>' +
+          btn('close', 'На рыбалку', Check, 'wide gold'),
+      )
+  }
+}

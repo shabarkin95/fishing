@@ -1,0 +1,812 @@
+[
+  {
+    "id": "audio_01",
+    "locationId": "loc_01",
+    "layers": [
+      "small_lap",
+      "reeds",
+      "frogs",
+      "mosquito",
+      "songbirds"
+    ],
+    "uniqueMixBrief": "Деревенский пруд: берёзки, камыш, деревенский мостик; отдельный микс, уточнить локальные виды птиц и сезон",
+    "waterGain": 0.25,
+    "windGain": 0.14,
+    "birdIntervalSec": [
+      9,
+      46
+    ],
+    "insectIntervalSec": [
+      20,
+      90
+    ],
+    "splashIntervalSec": [
+      30,
+      120
+    ],
+    "music": false,
+    "status": "brief_only"
+  },
+  {
+    "id": "audio_02",
+    "locationId": "loc_02",
+    "layers": [
+      "small_lap",
+      "reeds",
+      "frogs",
+      "mosquito",
+      "songbirds"
+    ],
+    "uniqueMixBrief": "Лесной пруд: лесная заводь, кувшинки; отдельный микс, уточнить локальные виды птиц и сезон",
+    "waterGain": 0.28,
+    "windGain": 0.18,
+    "birdIntervalSec": [
+      10,
+      47
+    ],
+    "insectIntervalSec": [
+      20,
+      90
+    ],
+    "splashIntervalSec": [
+      30,
+      120
+    ],
+    "music": false,
+    "status": "brief_only"
+  },
+  {
+    "id": "audio_03",
+    "locationId": "loc_03",
+    "layers": [
+      "current",
+      "water_over_stones",
+      "wind",
+      "river_birds"
+    ],
+    "uniqueMixBrief": "Река Ока: песчаная коса, течение; отдельный микс, уточнить локальные виды птиц и сезон",
+    "waterGain": 0.31,
+    "windGain": 0.22,
+    "birdIntervalSec": [
+      11,
+      48
+    ],
+    "insectIntervalSec": [
+      20,
+      90
+    ],
+    "splashIntervalSec": [
+      30,
+      120
+    ],
+    "music": false,
+    "status": "brief_only"
+  },
+  {
+    "id": "audio_04",
+    "locationId": "loc_04",
+    "layers": [
+      "gentle_lap",
+      "wind",
+      "forest_birds",
+      "distant_splash"
+    ],
+    "uniqueMixBrief": "Озеро Селигер: лесные островки и заливы; отдельный микс, уточнить локальные виды птиц и сезон",
+    "waterGain": 0.34,
+    "windGain": 0.1,
+    "birdIntervalSec": [
+      12,
+      49
+    ],
+    "insectIntervalSec": [
+      20,
+      90
+    ],
+    "splashIntervalSec": [
+      30,
+      120
+    ],
+    "music": false,
+    "status": "brief_only"
+  },
+  {
+    "id": "audio_05",
+    "locationId": "loc_05",
+    "layers": [
+      "current",
+      "water_over_stones",
+      "wind",
+      "river_birds"
+    ],
+    "uniqueMixBrief": "Река Дон: широкая река, степные берега; отдельный микс, уточнить локальные виды птиц и сезон",
+    "waterGain": 0.22,
+    "windGain": 0.14,
+    "birdIntervalSec": [
+      13,
+      50
+    ],
+    "insectIntervalSec": [
+      20,
+      90
+    ],
+    "splashIntervalSec": [
+      30,
+      120
+    ],
+    "music": false,
+    "status": "brief_only"
+  },
+  {
+    "id": "audio_06",
+    "locationId": "loc_06",
+    "layers": [
+      "broad_lap",
+      "wind",
+      "gulls_or_local_birds"
+    ],
+    "uniqueMixBrief": "Иваньковское водохранилище: тихие заливы, широкий горизонт; отдельный микс, уточнить локальные виды птиц и сезон",
+    "waterGain": 0.25,
+    "windGain": 0.18,
+    "birdIntervalSec": [
+      14,
+      51
+    ],
+    "insectIntervalSec": [
+      20,
+      90
+    ],
+    "splashIntervalSec": [
+      30,
+      120
+    ],
+    "music": false,
+    "status": "brief_only"
+  },
+  {
+    "id": "audio_07",
+    "locationId": "loc_07",
+    "layers": [
+      "gentle_lap",
+      "wind",
+      "forest_birds",
+      "distant_splash"
+    ],
+    "uniqueMixBrief": "Озеро Ильмень: низкий берег, просторная вода; отдельный микс, уточнить локальные виды птиц и сезон",
+    "waterGain": 0.28,
+    "windGain": 0.22,
+    "birdIntervalSec": [
+      15,
+      52
+    ],
+    "insectIntervalSec": [
+      20,
+      90
+    ],
+    "splashIntervalSec": [
+      30,
+      120
+    ],
+    "music": false,
+    "status": "brief_only"
+  },
+  {
+    "id": "audio_08",
+    "locationId": "loc_08",
+    "layers": [
+      "gentle_lap",
+      "wind",
+      "forest_birds",
+      "distant_splash"
+    ],
+    "uniqueMixBrief": "Плещеево озеро: круглый горизонт, зелёный берег; отдельный микс, уточнить локальные виды птиц и сезон",
+    "waterGain": 0.31,
+    "windGain": 0.1,
+    "birdIntervalSec": [
+      8,
+      53
+    ],
+    "insectIntervalSec": [
+      20,
+      90
+    ],
+    "splashIntervalSec": [
+      30,
+      120
+    ],
+    "music": false,
+    "status": "brief_only"
+  },
+  {
+    "id": "audio_09",
+    "locationId": "loc_09",
+    "layers": [
+      "broad_lap",
+      "wind",
+      "gulls_or_local_birds"
+    ],
+    "uniqueMixBrief": "Рыбинское водохранилище: большие волны, затопленные деревья; отдельный микс, уточнить локальные виды птиц и сезон",
+    "waterGain": 0.34,
+    "windGain": 0.14,
+    "birdIntervalSec": [
+      9,
+      54
+    ],
+    "insectIntervalSec": [
+      20,
+      90
+    ],
+    "splashIntervalSec": [
+      30,
+      120
+    ],
+    "music": false,
+    "status": "brief_only"
+  },
+  {
+    "id": "audio_10",
+    "locationId": "loc_10",
+    "layers": [
+      "current",
+      "water_over_stones",
+      "wind",
+      "river_birds"
+    ],
+    "uniqueMixBrief": "Река Волга: панорамная река, острова; отдельный микс, уточнить локальные виды птиц и сезон",
+    "waterGain": 0.22,
+    "windGain": 0.18,
+    "birdIntervalSec": [
+      10,
+      55
+    ],
+    "insectIntervalSec": [
+      20,
+      90
+    ],
+    "splashIntervalSec": [
+      30,
+      120
+    ],
+    "music": false,
+    "status": "brief_only"
+  },
+  {
+    "id": "audio_11",
+    "locationId": "loc_11",
+    "layers": [
+      "gentle_lap",
+      "wind",
+      "forest_birds",
+      "distant_splash"
+    ],
+    "uniqueMixBrief": "Озеро Чаны: степь, низкие берега; отдельный микс, уточнить локальные виды птиц и сезон",
+    "waterGain": 0.25,
+    "windGain": 0.22,
+    "birdIntervalSec": [
+      11,
+      45
+    ],
+    "insectIntervalSec": [
+      20,
+      90
+    ],
+    "splashIntervalSec": [
+      30,
+      120
+    ],
+    "music": false,
+    "status": "brief_only"
+  },
+  {
+    "id": "audio_12",
+    "locationId": "loc_12",
+    "layers": [
+      "gentle_lap",
+      "wind",
+      "forest_birds",
+      "distant_splash"
+    ],
+    "uniqueMixBrief": "Ладожское озеро: скалистые острова, сосны; отдельный микс, уточнить локальные виды птиц и сезон",
+    "waterGain": 0.28,
+    "windGain": 0.1,
+    "birdIntervalSec": [
+      12,
+      46
+    ],
+    "insectIntervalSec": [
+      20,
+      90
+    ],
+    "splashIntervalSec": [
+      30,
+      120
+    ],
+    "music": false,
+    "status": "brief_only"
+  },
+  {
+    "id": "audio_13",
+    "locationId": "loc_13",
+    "layers": [
+      "gentle_lap",
+      "wind",
+      "forest_birds",
+      "distant_splash"
+    ],
+    "uniqueMixBrief": "Онежское озеро: скалы, северный лес; отдельный микс, уточнить локальные виды птиц и сезон",
+    "waterGain": 0.31,
+    "windGain": 0.14,
+    "birdIntervalSec": [
+      13,
+      47
+    ],
+    "insectIntervalSec": [
+      20,
+      90
+    ],
+    "splashIntervalSec": [
+      30,
+      120
+    ],
+    "music": false,
+    "status": "brief_only"
+  },
+  {
+    "id": "audio_14",
+    "locationId": "loc_14",
+    "layers": [
+      "gentle_lap",
+      "wind",
+      "forest_birds",
+      "distant_splash"
+    ],
+    "uniqueMixBrief": "Озеро Тургояк: прозрачная вода, уральские скалы; отдельный микс, уточнить локальные виды птиц и сезон",
+    "waterGain": 0.34,
+    "windGain": 0.18,
+    "birdIntervalSec": [
+      14,
+      48
+    ],
+    "insectIntervalSec": [
+      20,
+      90
+    ],
+    "splashIntervalSec": [
+      30,
+      120
+    ],
+    "music": false,
+    "status": "brief_only"
+  },
+  {
+    "id": "audio_15",
+    "locationId": "loc_15",
+    "layers": [
+      "current",
+      "water_over_stones",
+      "wind",
+      "river_birds"
+    ],
+    "uniqueMixBrief": "Река Кама: широкая река и лесные склоны; отдельный микс, уточнить локальные виды птиц и сезон",
+    "waterGain": 0.22,
+    "windGain": 0.22,
+    "birdIntervalSec": [
+      15,
+      49
+    ],
+    "insectIntervalSec": [
+      20,
+      90
+    ],
+    "splashIntervalSec": [
+      30,
+      120
+    ],
+    "music": false,
+    "status": "brief_only"
+  },
+  {
+    "id": "audio_16",
+    "locationId": "loc_16",
+    "layers": [
+      "gentle_lap",
+      "wind",
+      "forest_birds",
+      "distant_splash"
+    ],
+    "uniqueMixBrief": "Телецкое озеро: крутые горы, хвойный лес; отдельный микс, уточнить локальные виды птиц и сезон",
+    "waterGain": 0.25,
+    "windGain": 0.1,
+    "birdIntervalSec": [
+      8,
+      50
+    ],
+    "insectIntervalSec": [
+      20,
+      90
+    ],
+    "splashIntervalSec": [
+      30,
+      120
+    ],
+    "music": false,
+    "status": "brief_only"
+  },
+  {
+    "id": "audio_17",
+    "locationId": "loc_17",
+    "layers": [
+      "current",
+      "water_over_stones",
+      "wind",
+      "river_birds"
+    ],
+    "uniqueMixBrief": "Река Обь: широкая тайга, течение; отдельный микс, уточнить локальные виды птиц и сезон",
+    "waterGain": 0.28,
+    "windGain": 0.14,
+    "birdIntervalSec": [
+      9,
+      51
+    ],
+    "insectIntervalSec": [
+      20,
+      90
+    ],
+    "splashIntervalSec": [
+      30,
+      120
+    ],
+    "music": false,
+    "status": "brief_only"
+  },
+  {
+    "id": "audio_18",
+    "locationId": "loc_18",
+    "layers": [
+      "current",
+      "water_over_stones",
+      "wind",
+      "river_birds"
+    ],
+    "uniqueMixBrief": "Река Енисей: мощная река, скалы; отдельный микс, уточнить локальные виды птиц и сезон",
+    "waterGain": 0.31,
+    "windGain": 0.18,
+    "birdIntervalSec": [
+      10,
+      52
+    ],
+    "insectIntervalSec": [
+      20,
+      90
+    ],
+    "splashIntervalSec": [
+      30,
+      120
+    ],
+    "music": false,
+    "status": "brief_only"
+  },
+  {
+    "id": "audio_19",
+    "locationId": "loc_19",
+    "layers": [
+      "current",
+      "water_over_stones",
+      "wind",
+      "river_birds"
+    ],
+    "uniqueMixBrief": "Река Лена: северные скалы, тайга; отдельный микс, уточнить локальные виды птиц и сезон",
+    "waterGain": 0.34,
+    "windGain": 0.22,
+    "birdIntervalSec": [
+      11,
+      53
+    ],
+    "insectIntervalSec": [
+      20,
+      90
+    ],
+    "splashIntervalSec": [
+      30,
+      120
+    ],
+    "music": false,
+    "status": "brief_only"
+  },
+  {
+    "id": "audio_20",
+    "locationId": "loc_20",
+    "layers": [
+      "gentle_lap",
+      "wind",
+      "forest_birds",
+      "distant_splash"
+    ],
+    "uniqueMixBrief": "Озеро Байкал: прозрачная вода, горы, камни; отдельный микс, уточнить локальные виды птиц и сезон",
+    "waterGain": 0.22,
+    "windGain": 0.1,
+    "birdIntervalSec": [
+      12,
+      54
+    ],
+    "insectIntervalSec": [
+      20,
+      90
+    ],
+    "splashIntervalSec": [
+      30,
+      120
+    ],
+    "music": false,
+    "status": "brief_only"
+  },
+  {
+    "id": "audio_21",
+    "locationId": "loc_21",
+    "layers": [
+      "gentle_lap",
+      "wind",
+      "forest_birds",
+      "distant_splash"
+    ],
+    "uniqueMixBrief": "Озеро Ханка: дальневосточные заросли и заливы; отдельный микс, уточнить локальные виды птиц и сезон",
+    "waterGain": 0.25,
+    "windGain": 0.14,
+    "birdIntervalSec": [
+      13,
+      55
+    ],
+    "insectIntervalSec": [
+      20,
+      90
+    ],
+    "splashIntervalSec": [
+      30,
+      120
+    ],
+    "music": false,
+    "status": "brief_only"
+  },
+  {
+    "id": "audio_22",
+    "locationId": "loc_22",
+    "layers": [
+      "current",
+      "water_over_stones",
+      "wind",
+      "river_birds"
+    ],
+    "uniqueMixBrief": "Река Амур: широкая река, песок, сопки; отдельный микс, уточнить локальные виды птиц и сезон",
+    "waterGain": 0.28,
+    "windGain": 0.18,
+    "birdIntervalSec": [
+      14,
+      45
+    ],
+    "insectIntervalSec": [
+      20,
+      90
+    ],
+    "splashIntervalSec": [
+      30,
+      120
+    ],
+    "music": false,
+    "status": "brief_only"
+  },
+  {
+    "id": "audio_23",
+    "locationId": "loc_23",
+    "layers": [
+      "surf",
+      "wind",
+      "seabirds",
+      "dock_creak"
+    ],
+    "uniqueMixBrief": "Азовское море: мелководье, песчаный берег; отдельный микс, уточнить локальные виды птиц и сезон",
+    "waterGain": 0.31,
+    "windGain": 0.22,
+    "birdIntervalSec": [
+      15,
+      46
+    ],
+    "insectIntervalSec": [
+      20,
+      90
+    ],
+    "splashIntervalSec": [
+      30,
+      120
+    ],
+    "music": false,
+    "status": "brief_only"
+  },
+  {
+    "id": "audio_24",
+    "locationId": "loc_24",
+    "layers": [
+      "surf",
+      "wind",
+      "seabirds",
+      "dock_creak"
+    ],
+    "uniqueMixBrief": "Чёрное море: галечный пляж, скалы, прибой; отдельный микс, уточнить локальные виды птиц и сезон",
+    "waterGain": 0.34,
+    "windGain": 0.1,
+    "birdIntervalSec": [
+      8,
+      47
+    ],
+    "insectIntervalSec": [
+      20,
+      90
+    ],
+    "splashIntervalSec": [
+      30,
+      120
+    ],
+    "music": false,
+    "status": "brief_only"
+  },
+  {
+    "id": "audio_25",
+    "locationId": "loc_25",
+    "layers": [
+      "surf",
+      "wind",
+      "seabirds",
+      "dock_creak"
+    ],
+    "uniqueMixBrief": "Каспийское море: солоноватая вода, сухой берег; отдельный микс, уточнить локальные виды птиц и сезон",
+    "waterGain": 0.22,
+    "windGain": 0.14,
+    "birdIntervalSec": [
+      9,
+      48
+    ],
+    "insectIntervalSec": [
+      20,
+      90
+    ],
+    "splashIntervalSec": [
+      30,
+      120
+    ],
+    "music": false,
+    "status": "brief_only"
+  },
+  {
+    "id": "audio_26",
+    "locationId": "loc_26",
+    "layers": [
+      "surf",
+      "wind",
+      "seabirds",
+      "dock_creak"
+    ],
+    "uniqueMixBrief": "Балтийское море: дюны, прохладный прибой; отдельный микс, уточнить локальные виды птиц и сезон",
+    "waterGain": 0.25,
+    "windGain": 0.18,
+    "birdIntervalSec": [
+      10,
+      49
+    ],
+    "insectIntervalSec": [
+      20,
+      90
+    ],
+    "splashIntervalSec": [
+      30,
+      120
+    ],
+    "music": false,
+    "status": "brief_only"
+  },
+  {
+    "id": "audio_27",
+    "locationId": "loc_27",
+    "layers": [
+      "surf",
+      "wind",
+      "seabirds",
+      "dock_creak"
+    ],
+    "uniqueMixBrief": "Белое море: северный причал, камни; отдельный микс, уточнить локальные виды птиц и сезон",
+    "waterGain": 0.28,
+    "windGain": 0.22,
+    "birdIntervalSec": [
+      11,
+      50
+    ],
+    "insectIntervalSec": [
+      20,
+      90
+    ],
+    "splashIntervalSec": [
+      30,
+      120
+    ],
+    "music": false,
+    "status": "brief_only"
+  },
+  {
+    "id": "audio_28",
+    "locationId": "loc_28",
+    "layers": [
+      "surf",
+      "wind",
+      "seabirds",
+      "dock_creak"
+    ],
+    "uniqueMixBrief": "Японское море: скалистая бухта, сопки; отдельный микс, уточнить локальные виды птиц и сезон",
+    "waterGain": 0.31,
+    "windGain": 0.1,
+    "birdIntervalSec": [
+      12,
+      51
+    ],
+    "insectIntervalSec": [
+      20,
+      90
+    ],
+    "splashIntervalSec": [
+      30,
+      120
+    ],
+    "music": false,
+    "status": "brief_only"
+  },
+  {
+    "id": "audio_29",
+    "locationId": "loc_29",
+    "layers": [
+      "surf",
+      "wind",
+      "seabirds",
+      "dock_creak"
+    ],
+    "uniqueMixBrief": "Охотское море: холодные волны, туман; отдельный микс, уточнить локальные виды птиц и сезон",
+    "waterGain": 0.34,
+    "windGain": 0.14,
+    "birdIntervalSec": [
+      13,
+      52
+    ],
+    "insectIntervalSec": [
+      20,
+      90
+    ],
+    "splashIntervalSec": [
+      30,
+      120
+    ],
+    "music": false,
+    "status": "brief_only"
+  },
+  {
+    "id": "audio_30",
+    "locationId": "loc_30",
+    "layers": [
+      "surf",
+      "wind",
+      "seabirds",
+      "dock_creak"
+    ],
+    "uniqueMixBrief": "Баренцево море: северные скалы, глубокие воды; отдельный микс, уточнить локальные виды птиц и сезон",
+    "waterGain": 0.22,
+    "windGain": 0.18,
+    "birdIntervalSec": [
+      14,
+      53
+    ],
+    "insectIntervalSec": [
+      20,
+      90
+    ],
+    "splashIntervalSec": [
+      30,
+      120
+    ],
+    "music": false,
+    "status": "brief_only"
+  }
+]
