@@ -102,7 +102,7 @@ describe('Пруд 0.1.2', () => {
     expect(buyPack(s)).toBe(false)
     expect([s.cigarettes, s.puffs]).toEqual([19, 4])
   })
-  it('длина выдоха зависит от удержания, кашель возможен строго после 3 секунд', () => {
+  it('длина выдоха зависит от удержания, кашель возможен строго после 2 секунд', () => {
     const s = initial(7),
       audio = new PondAudio(() => s),
       out = vi.spyOn(audio, 'exhale')
@@ -110,7 +110,7 @@ describe('Пруд 0.1.2', () => {
     try {
       const puff = new Breath(audio, () => 0.1)
       buyPack(s)
-      for (const delay of [400, 3000, 3500]) {
+      for (const delay of [400, 2000, 2001]) {
         time.mockReturnValue(0)
         expect(puff.begin(s, 1)).toBe(true)
         expect(puff.begin(s, 2)).toBe(false)
@@ -118,16 +118,43 @@ describe('Пруд 0.1.2', () => {
         expect(puff.finish(s, 2)).toBe(false)
         expect(puff.finish(s, 1)).toBe(true)
       }
-      expect(out.mock.calls).toEqual([
-        [0.14, false],
-        [0.75, false],
-        [0.875, true],
-      ])
+      expect(out.mock.calls).toEqual([[0.14], [0.5]])
       expect([s.cigarettes, s.puffs]).toEqual([19, 2])
       expect(puff.begin(s, 1)).toBe(true)
       expect(puff.finish(s, 1, false)).toBe(true)
       expect(puff.active).toBe(false)
-      expect(out).toHaveBeenCalledTimes(3)
+      expect(out).toHaveBeenCalledTimes(2)
+    } finally {
+      time.mockRestore()
+    }
+  })
+  it.each([0.4999, 0.5])('одна проверка за затяжку, бросок %s', (value) => {
+    const s = initial(7),
+      audio = new PondAudio(() => s)
+    const roll = vi.fn(() => value),
+      puff = new Breath(audio, roll)
+    const cough = vi.spyOn(audio, 'cough'),
+      out = vi.spyOn(audio, 'exhale')
+    const time = vi.spyOn(performance, 'now').mockReturnValue(0)
+    const draw = () => puff.draw({} as CanvasRenderingContext2D, s, 390, 844)
+    try {
+      buyPack(s)
+      puff.begin(s, 1)
+      time.mockReturnValue(2000)
+      draw()
+      expect(roll).not.toHaveBeenCalled()
+      time.mockReturnValue(2100)
+      draw()
+      draw()
+      expect(cough).toHaveBeenCalledTimes(value < 0.5 ? 1 : 0)
+      puff.finish(s, 1)
+      expect(roll).toHaveBeenCalledTimes(1)
+      expect(out).toHaveBeenCalledTimes(value < 0.5 ? 0 : 1)
+      expect([s.cigarettes, s.puffs]).toEqual([19, 4])
+      if (value < 0.5) {
+        s.time += 2
+        draw()
+      }
     } finally {
       time.mockRestore()
     }

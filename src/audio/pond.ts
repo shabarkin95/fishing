@@ -180,12 +180,14 @@ export class PondAudio {
     src.stop(t + 0.075)
     this.inhale = undefined
   }
-  exhale(force: number, cough: boolean) {
+  exhale(force: number) {
     const len = 0.9 + force * 1.95
     this.sound('gear', 1150, 420, len, 0.61 + force * 0.44, true, 1)
     this.sound('gear', 2400, 920, len * 0.87, 0.2 + force * 0.16, true, 1.05)
+  }
+  cough() {
     const a = this.ctx
-    if (!cough || !a || !this.master || this.paused) return
+    if (!a || !this.master || this.paused) return
     const voice = makeCough(a.sampleRate, Math.floor(Math.random() * 65535))
     const sample = a.createBuffer(1, voice.length, a.sampleRate)
     sample.getChannelData(0).set(voice)
@@ -194,7 +196,7 @@ export class PondAudio {
     gain.gain.value = this.get().settings.gear / 100
     src.buffer = sample
     src.connect(gain).connect(this.master)
-    src.start(a.currentTime + 1.14)
+    src.start(a.currentTime + 0.03)
   }
   event(phase: string, previous: string) {
     if (phase === 'CAUGHT' || previous === 'CAUGHT') {
