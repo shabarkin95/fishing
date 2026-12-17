@@ -1,6 +1,6 @@
 import { z } from 'zod'
-import { item, kinds, species } from '../data/catalog'
-import { type Game, initial, water } from '../core/model'
+import { lakes, item, kinds, species } from '../data/catalog'
+import { type Game, journal, initial, water } from '../core/model'
 import { valid } from '../core/fishing'
 const uint = z.int().nonnegative(),
   positive = z.number().nonnegative(),
@@ -23,7 +23,38 @@ const options = z.strictObject(
     ]),
   ),
 )
+const place = z.string().refine((id) => lakes.some((l) => l.id === id))
+const book = z.strictObject({
+  seed: uint.max(4294967295),
+  place,
+  open: z.array(place).min(1).max(lakes.length),
+  last: uint,
+  completed: uint,
+  reward: z
+    .string()
+    .max(100)
+    .regex(/^[^<>&]*$/),
+  day: uint,
+  spins: uint.max(3),
+  prize: z.int().min(-1).max(8),
+  kits: uint,
+  coupons: uint,
+  tasks: z
+    .array(z.object({ fish: z.string().refine((id) => !!species(id)), count: uint.max(4) }))
+    .length(3),
+  trophies: z.record(
+    z.string(),
+    specimen.extend({
+      rarity: uint.min(2).max(3),
+      date: uint.max(8640000000000000),
+      seconds: uint,
+      place,
+      gear: exact(template.gear, z.string()),
+    }),
+  ),
+})
 const payload = z.strictObject({
+  journal: book.optional(),
   seed: uint.max(4294967295),
   phase: z.enum(['AIM', 'CASTING', 'WAIT', 'NIBBLE', 'BITE', 'FIGHT', 'SNAGGED', 'CAUGHT']),
   timer: positive,
@@ -63,10 +94,29 @@ const payload = z.strictObject({
   cigarettes: uint.default(0),
   puffs: uint.max(4).default(0),
   gear: exact(template.gear, z.string()),
-  stock: exact(template.stock, uint),
-  health: exact(template.health, frac),
+  stock: z.preprocess(
+    (v) =>
+      v && typeof v === 'object' && !Array.isArray(v)
+        ? {
+            ...Object.fromEntries(
+              Object.keys(template.stock)
+                .filter((id) => /^(rod|reel|float|line)_0[34]$|^bait_(02|05|08|09|10)$/.test(id))
+                .map((id) => [id, 0]),
+            ),
+            ...v,
+          }
+        : v,
+    exact(template.stock, uint),
+  ),
+  health: z.preprocess(
+    (v) =>
+      v && typeof v === 'object' && !Array.isArray(v)
+        ? { rod_03: 1, rod_04: 1, reel_03: 1, reel_04: 1, ...v }
+        : v,
+    exact(template.health, frac),
+  ),
   stats: exact(template.stats, uint),
-  records: z.record(z.string(), specimen.extend({ count: uint.positive() })),
+  records: z.record(z.string(), specimen.extend({ count: uint.positive(), place: place.optional() })),
   ledger: z.array(z.string().max(60)).max(128),
   settings: options,
 })
@@ -75,6 +125,19 @@ export function validate(data: unknown) {
   const bad = () => {
     throw Error('Недопустимые данные сохранения')
   }
+  s.journal ??= journal(s.seed)
+  const j = s.journal
+  if (
+    !j.open.includes('loc_01') ||
+    !j.open.includes(j.place) ||
+    new Set(j.open).size !== j.open.length ||
+    new Set(j.tasks.map((t) => t.fish)).size !== 3 ||
+    j.tasks.some((t) => !lakes.some((l) => j.open.includes(l.id) && l.speciesIds.includes(t.fish)))
+  )
+    bad()
+  for (const [id, t] of Object.entries(j.trophies))
+    if (t.fish !== id || !j.open.includes(t.place) || kinds.some((k) => item(t.gear[k])?.type !== k))
+      bad()
   if (!water(s.rig) || (s.phase === 'AIM') !== !s.plan || (s.phase === 'AIM' && !valid(s, s.rig))) bad()
   for (const k of kinds) {
     const id = s.gear[k]
@@ -119,7 +182,7 @@ export async function pack(s: Snap) {
   return JSON.stringify({
     ...s,
     schemaVersion: 1,
-    gameVersion: '0.1.5',
+    gameVersion: '0.2.0-beta.1',
     checksum: await checksum(s.payload),
   })
 }

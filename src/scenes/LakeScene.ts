@@ -1,4 +1,6 @@
+import { weather, atmosphere } from './weather'
 import Phaser from 'phaser'
+import { scenery } from '../data/catalog'
 import { Surface } from './water'
 import { type Game, clamp } from '../core/model'
 import { projection, horizonAt, pixelRatio } from './projection'
@@ -13,6 +15,7 @@ export function startLake(
 ) {
   const host = document.getElementById('lake')!
   class Lake extends Phaser.Scene {
+    slow = 0
     dpr = 0
     w = 0
     h = 0
@@ -23,7 +26,21 @@ export function startLake(
     landedAt = -1
     previous = -1
     preload() {
-      for (const id of ['shore', 'water', 'bank', 'grip', 'crank'])
+      for (const id of [
+        'shore',
+        'forest',
+        'forest-water',
+        'oka',
+        'oka-water',
+        'seliger',
+        'seliger-water',
+        'don',
+        'don-water',
+        'water',
+        'bank',
+        'grip',
+        'crank',
+      ])
         this.load.image(
           id,
           './assets/' +
@@ -55,6 +72,7 @@ export function startLake(
         this.scale.resize(Math.round(w * dpr), Math.round(h * dpr))
       }
       const delta = Math.min(0.1, (now - this.last) / 1000)
+      this.slow = clamp(this.slow + (delta > 0.025 ? 1 : -0.25), 0, 60)
       this.last = now
       if (s.phase === 'WAIT' && s.stats.casts !== this.previous) {
         this.previous = s.stats.casts
@@ -73,36 +91,46 @@ export function startLake(
       const width = Math.max(w + 6, (horizon * 1672) / 371),
         left = Math.min(0, Math.max(w - width, (w - width) * (0.27 + 0.23 * clamp(w / h - 1))))
       const height = (width * 371) / 1672
-      c.drawImage(img('shore'), left, horizon - height - 0.1, width, height + 1)
-      const water = img('water'),
+      const water = img(s.journal.place === 'loc_01' ? 'water' : scenery[s.journal.place] + '-water'),
         H = h - horizon
       // Preserve the short reflections next to the bank, opening up the foreground.
+      const { wind } = weather(s.time)
+      const river = s.journal.place === 'loc_03' || s.journal.place === 'loc_05'
       const reflected = Math.min(H * 0.61, width * 0.223)
+      // Copy from immutable images. Copying a canvas for every strip can
+      // force a full surface readback in WebKit.
+      c.drawImage(img(scenery[s.journal.place]), left, horizon - height - 0.1, width, height + 1)
       c.drawImage(water, 0, 0, 1672, 330, left, horizon, width, reflected + 1)
       c.drawImage(water, 0, 330, 1672, 240, left, horizon + reflected, width, H - reflected)
       if (!s.settings.reduce) {
-        for (let y = 1; y < reflected - 2; y += 2) {
+        const stride = this.slow > 20 || s.settings.eco ? 6 : 2
+        const srcWidth = ((w + 6) * 1672) / width
+        c.imageSmoothingQuality = 'low'
+        for (let y = 1; y < reflected - stride; y += stride) {
           const dx =
-            (Math.sin(y * 0.19 + t * 1.6) + Math.sin(y * 0.61 - t * 1.23)) * Math.min(1, y / 20) * 1.45
+            (Math.sin(y * 0.19 + t * 1.6) + Math.sin(y * 0.61 - t * 1.23)) *
+            Math.min(1, y / 20) *
+            (1.45 + wind * 1.35)
           c.drawImage(
             water,
-            0,
+            Math.max(0, ((-left - 3) * 1672) / width),
             (y / reflected) * 330,
-            1672,
-            (2.2 * 330) / reflected,
-            left + dx,
+            srcWidth,
+            ((stride + 0.2) * 330) / reflected,
+            Math.max(left, -3) + dx,
             horizon + y,
-            width,
-            2.2,
+            w + 6,
+            stride + 0.2,
           )
         }
+        c.imageSmoothingQuality = 'high'
       }
       // Crisp, tapered glints at several scales move independently of the panorama.
-      for (let i = 1; i <= 240; i++) {
+      for (let i = 1; i <= (this.slow > 20 || s.settings.eco ? 96 : 240); i++) {
         const u = (i * 0.618033989) % 1,
           y = (i * i * 0.347712 + i * 0.454) % 1
         const pulse = Math.sin(i * 13.7 + t * (0.65 + u))
-        const x = u * w + Math.sin(t * 0.8 + i * 12) * 8,
+        const x = ((u * w + (river ? t * 14 : 0)) % w) + Math.sin(t * 0.8 + i * 12) * (8 + wind * 10),
           v = horizon + H * y + Math.sin(i + t) * 1.6
         const l = (1 + y * 7) * (1.2 + 0.65 * pulse)
         c.fillStyle =
@@ -129,6 +157,7 @@ export function startLake(
         c.lineWidth = 1.6
         c.stroke()
       }
+      atmosphere(c, w, h, horizon, s.time, s.settings.reduce)
       const p = project(s.rig)
       const b = img('bank'),
         bw = Math.min(w * 0.53, h * 0.66),

@@ -30,7 +30,14 @@ function gradient(c: C, x: number, y: number, u: number, v: number, colors: stri
 }
 const steel = ['#203848', '#abc4d3', '#fff', '#94acc1', '#37495d', '#152134'],
   dark = '#101d2a'
-function reel(c: C, a: number, crankAngle: number, light: boolean) {
+function reel(c: C, a: number, crankAngle: number, model: string) {
+  const light = model !== 'reel_01'
+  const enamel =
+    model === 'reel_03'
+      ? ['#173786', '#539dff', '#102b69']
+      : model === 'reel_04'
+        ? ['#822039', '#ff6363', '#7c0925']
+        : ['#146053', '#50ecd8', '#115577']
   c.save()
   c.translate(37, 13)
   c.rotate(-0.25)
@@ -45,7 +52,7 @@ function reel(c: C, a: number, crankAngle: number, light: boolean) {
   if (light) {
     c.fillStyle = chrome
     c.fillRect(-18, -45, 36, 36)
-    c.fillStyle = '#22afa8'
+    c.fillStyle = enamel[1]
     c.fillRect(-17, -41, 34, 25)
     disc(c, 0, -45, 21, 5, chrome, dark, 2)
   }
@@ -66,9 +73,7 @@ function reel(c: C, a: number, crankAngle: number, light: boolean) {
       0,
       26,
       0,
-      light
-        ? ['#146053', '#50ecd8', '#115577']
-        : ['#94461c', '#ffbe32', '#ffec93', '#d96a16', '#6e2b14'],
+      light ? enamel : ['#94461c', '#ffbe32', '#ffec93', '#d96a16', '#6e2b14'],
     ),
   )
   for (const radius of [22.8, 24.5]) disc(c, 0, 0, radius, radius, '#0000', '#673c226e', 0.7)
@@ -257,7 +262,14 @@ export function tackle(
   c.lineWidth = 3
   c.stroke()
   c.lineWidth = s.gear.line === 'line_01' ? 1.35 : 1.9
-  c.strokeStyle = s.gear.line === 'line_01' ? '#fffeee' : '#a7ffff'
+  c.strokeStyle =
+    s.gear.line === 'line_04'
+      ? '#ffaced'
+      : s.gear.line === 'line_03'
+        ? '#8ecaff'
+        : s.gear.line === 'line_01'
+          ? '#fffeee'
+          : '#a7ffff'
   c.stroke()
   c.restore()
   c.save()
@@ -279,11 +291,25 @@ export function tackle(
   c.fillRect(-1.65, -24, 3.3, 2.6)
   c.fillStyle = '#fff7e2'
   c.fillRect(-1.65, -19, 3.3, 2)
-  c.scale(feather ? 0.48 : 1, feather ? 1.45 : 1)
+  c.scale(
+    feather ? 0.48 : s.gear.float === 'float_03' ? 1.18 : s.gear.float === 'float_04' ? 0.7 : 1,
+    feather ? 1.45 : 1,
+  )
   disc(c, 0, -5, 8, 12, gradient(c, -7, 0, 8, 0, ['#abc1ce', '#fff', '#e7e4d3', '#638389']), dark, 1.15)
   c.beginPath()
   c.ellipse(0, -5, 8, 12, 0, Math.PI, tau)
-  c.fillStyle = gradient(c, -7, 0, 8, 0, ['#b12611', '#ff5e30', '#fc2916', '#a20d06'])
+  c.fillStyle = gradient(
+    c,
+    -7,
+    0,
+    8,
+    0,
+    s.gear.float === 'float_04'
+      ? ['#929606', '#ffff45', '#ebff17', '#759707']
+      : s.gear.float === 'float_03'
+        ? ['#e16708', '#ffc43b', '#ff9708', '#ac4403']
+        : ['#b12611', '#ff5e30', '#fc2916', '#a20d06'],
+  )
   c.fill()
   disc(c, 0, -5, 8, 1.4, dark)
   disc(c, 0, -5.7, 7.85, 0.68, '#ffbc33')
@@ -293,9 +319,14 @@ export function tackle(
   c.lineCap = 'round'
   const forest = s.gear.rod === 'rod_02'
   // Continuous longitudinal bands along the tapered blank.
-  const colors = forest
-    ? ['#172e33', '#1d6659', '#9ce98a', '#47ac65', '#27805c', '#124642', dark]
-    : [dark, '#a5471a', '#ffe2a0', '#ffbe55', '#ff8a24', '#af410d', dark]
+  const colors =
+    s.gear.rod === 'rod_03'
+      ? [dark, '#122c76', '#c5f6ff', '#71bdf7', '#1762c4', '#103571', dark]
+      : s.gear.rod === 'rod_04'
+        ? [dark, '#8e101a', '#ffdada', '#ff7d60', '#ca1b22', '#771a2f', dark]
+        : forest
+          ? ['#172e33', '#1d6659', '#9ce98a', '#47ac65', '#27805c', '#124642', dark]
+          : [dark, '#a5471a', '#ffe2a0', '#ffbe55', '#ff8a24', '#af410d', dark]
   for (let j = 0; j < colors.length; j++) {
     const path = (u: number, offset: number) => {
       const a = rod(u),
@@ -345,7 +376,7 @@ export function tackle(
     c.fillStyle = gradient(c, -12, 0, 12, 0, ['#916031', '#ffdc99', '#975022'])
     c.fillRect(-12, 20, 24, 29)
   }
-  const pin = reel(c, r.spin + (flying ? s.timer * 23 : 0), winding.angle, s.gear.reel === 'reel_02')
+  const pin = reel(c, r.spin + (flying ? s.timer * 23 : 0), winding.angle, s.gear.reel)
   c.restore()
   // The axis returned by getTransform is in device pixels.
   const axis = c.getTransform().inverse().transformPoint(pin)

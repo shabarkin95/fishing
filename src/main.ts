@@ -1,3 +1,4 @@
+import { travel, spin, left } from './core/progress'
 import '@fontsource-variable/nunito'
 import './ui/style.css'
 import { dt, type Game } from './core/model'
@@ -95,7 +96,16 @@ function open(id: string) {
     return
   }
   modal.innerHTML = panel(id, s, tab, save.current, pending)
-  if (!modal.open) modal.showModal()
+  if (!modal.open) {
+    const intro = get('#intro')
+    if (getComputedStyle(intro).visibility === 'hidden') modal.showModal()
+    else
+      intro.addEventListener('animationend', function reveal(event) {
+        if (event.target !== intro) return
+        intro.removeEventListener('animationend', reveal)
+        if (current && !modal.open && !failed) modal.showModal()
+      })
+  }
   modal.scrollTop = 0
   audio.pause()
 }
@@ -430,6 +440,39 @@ async function action(command: string) {
         open(s.phase === 'CAUGHT' ? 'catch' : 'resume')
       }
       return
+    case 'catalog':
+      open(command)
+      return
+    case 'travel':
+      if (s.journal.place !== key) {
+        if (!travel(s, key)) return
+        ready = false
+        await commit()
+        ready = true
+      }
+      open('')
+      return
+    case 'spin': {
+      const previous = s.journal.prize
+      if (current !== 'wheel' || modal.querySelector('.rolling') || !spin(s)) return
+      ready = false
+      await commit()
+      ready = true
+      if (current !== 'wheel' || failed) return
+      open('wheel')
+      const body = modal.querySelector<HTMLElement>('.body')!
+      if (!s.settings.reduce) {
+        body.style.setProperty('--from', (previous < 0 ? 0 : -previous * 40 - 20) + 'deg')
+        body.classList.add('rolling')
+        const button = body.querySelector<HTMLButtonElement>('[data-id=spin]')!
+        button.disabled = true
+        setTimeout(() => {
+          body.classList.remove('rolling')
+          button.disabled = !left(s)
+        }, 1800)
+      }
+      return
+    }
     case 'full':
       await pwa.full(() => open('install'))
       return
@@ -459,8 +502,8 @@ async function start() {
   try {
     s = await save.open()
     render()
-    if (s.phase === 'CAUGHT') open('catch')
-    else if (save.current.revision) open('resume')
+    const entry = s.phase === 'CAUGHT' ? 'catch' : s.phase === 'AIM' ? 'menu' : 'resume'
+    open(entry)
     pwa.register()
     startLake(
       () => s,
@@ -486,3 +529,20 @@ if (navigator.locks)
     await new Promise(() => {})
   })
 else void start()
+
+modal.addEventListener('input', () => {
+  const field = (id: string) => modal.querySelector<HTMLInputElement>('#' + id)?.value ?? ''
+  if (!modal.querySelector('#query')) return
+  const normalize = (text: string) => text.toLowerCase().replaceAll('ё', 'е')
+  let visible = 0
+  modal.querySelectorAll<HTMLElement>('.entry').forEach((el) => {
+    const d = el.dataset
+    el.hidden =
+      !normalize(d.name!).includes(normalize(field('query').trim())) ||
+      !d.water!.includes(field('waters')) ||
+      (!!field('known') && d.known !== field('known')) ||
+      (!!field('grade') && d.grade !== field('grade'))
+    if (!el.hidden) visible++
+  })
+  modal.querySelector<HTMLElement>('#none')!.hidden = visible > 0
+})

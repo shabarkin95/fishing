@@ -1,5 +1,6 @@
 import { clamp, depth, distance, dt, pick, random, rig, water, type Game, type Point } from './model'
-import { eco, item, fish, strengths, lengths } from '../data/catalog'
+import { lakes, eco, item, fish, strengths, lengths } from '../data/catalog'
+import { registerCatch } from './progress'
 import { log, rescue } from './economy'
 import { fight, takeBait } from './physics'
 export const waitScale = 0.25
@@ -12,11 +13,34 @@ export function aim(s: Game, p: Point) {
   s.message = ''
   return true
 }
+const forest: Record<string, number> = {
+  fish_001: 9,
+  fish_003: 12,
+  fish_004: 5,
+  fish_006: 15,
+  fish_007: 16,
+  fish_010: 10,
+  fish_011: 13,
+  fish_012: 8,
+  fish_013: 5,
+  fish_021: 2,
+  fish_064: 5,
+}
+const populations: Record<string, Record<string, number>> = {
+  loc_01: eco.initialPondWeights,
+  loc_02: forest,
+}
+for (const lake of lakes.slice(2)) {
+  const pool = fish.filter((f) => lake.speciesIds.includes(f.id))
+  const raw = pool.map((f) => 1 / Math.sqrt(f.maxWeightKg))
+  const total = raw.reduce((n, v) => n + v, 0)
+  populations[lake.id] = Object.fromEntries(pool.map((f, i) => [f.id, (100 * raw[i]) / total]))
+}
 export function weights(s: Game) {
   const p = s.rig,
     b = s.gear.bait
   return fish.map((f) => {
-    const base = (eco.initialPondWeights as Record<string, number>)[f.id],
+    const base = populations[s.journal.place][f.id] ?? 0,
       a = strengths[f.id][b === 'free' ? 'bait_01' : b]
     const zone = Math.abs(p.x) > 7 ? (f.behavior === 'bursts' ? 1.5 : 0.92) : 1
     const bottom = clamp(1 + (depth(p) - 1.2) * (f.behavior === 'short' ? -0.24 : 0.12), 0.45, 1.4)
@@ -117,13 +141,17 @@ function finish(
   if (outcome === 'rod') s.health[s.gear.rod] = 0
   if (outcome === 'reel') s.health[s.gear.reel] = 0
   if (outcome === 'rod' || outcome === 'line' || outcome === 'reel') s.stats.breaks++
+  if (outcome === 'caught') registerCatch(s, c)
   rescue(s)
   if (outcome === 'caught') {
     s.stats.caught++
     s.stats.g += c.g
     const prev = s.records[c.fish]
     s.record = !prev || prev.g < c.g
-    s.records[c.fish] = { ...(s.record ? c : prev), count: (prev?.count || 0) + 1 }
+    s.records[c.fish] = {
+      ...(s.record ? { ...c, place: s.journal.place } : prev),
+      count: (prev?.count || 0) + 1,
+    }
     s.phase = 'CAUGHT'
     return
   }

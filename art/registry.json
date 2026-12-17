@@ -42,6 +42,62 @@
     "status": "review"
   },
   {
+    "id": "fish/fish_003",
+    "file": "fish/fish_003.webp",
+    "source": "ImageGen / forestFish.png",
+    "width": 720,
+    "height": 340,
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "version": 1,
+    "license": "Original project artwork",
+    "status": "review"
+  },
+  {
+    "id": "fish/fish_007",
+    "file": "fish/fish_007.webp",
+    "source": "ImageGen / forestFish.png",
+    "width": 720,
+    "height": 328,
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "version": 1,
+    "license": "Original project artwork",
+    "status": "review"
+  },
+  {
+    "id": "fish/fish_011",
+    "file": "fish/fish_011.webp",
+    "source": "ImageGen / forestFish.png",
+    "width": 720,
+    "height": 442,
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "version": 1,
+    "license": "Original project artwork",
+    "status": "review"
+  },
+  {
+    "id": "fish/fish_064",
+    "file": "fish/fish_064.webp",
+    "source": "ImageGen / forestFish.png",
+    "width": 720,
+    "height": 160,
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "version": 1,
+    "license": "Original project artwork",
+    "status": "review"
+  },
+  {
     "id": "fish/fish_001",
     "file": "fish/fish_001.webp",
     "source": "ImageGen / sample.png",
@@ -344,6 +400,558 @@
     "pivot": [
       0.05741626794258373,
       0.2862838915470494
+    ],
+    "version": 1,
+    "license": "Original project artwork",
+    "status": "review"
+  },
+  {
+    "id": "environments/forest",
+    "file": "environments/forest.webp",
+    "source": "ImageGen / forest.png",
+    "width": 1672,
+    "height": 371,
+    "pivot": [
+      0,
+      0
+    ],
+    "version": 1,
+    "license": "Original project artwork",
+    "status": "review"
+  },
+  {
+    "id": "environments/forest-water",
+    "file": "environments/forest-water.webp",
+    "source": "ImageGen / forest.png",
+    "width": 1672,
+    "height": 570,
+    "pivot": [
+      0,
+      0
+    ],
+    "version": 1,
+    "license": "Original project artwork",
+    "status": "review"
+  },
+  {
+    "file": "angler.webp",
+    "width": 1024,
+    "height": 1536,
+    "source": "Player reference / ImageGen"
+  },
+  {
+    "id": "environments/oka",
+    "file": "environments/oka.webp",
+    "source": "ImageGen / rivers.png",
+    "width": 1672,
+    "height": 371,
+    "pivot": [
+      0,
+      0
+    ],
+    "version": 1,
+    "license": "Original project artwork",
+    "status": "review"
+  },
+  {
+    "id": "environments/oka-water",
+    "file": "environments/oka-water.webp",
+    "source": "ImageGen / rivers.png",
+    "width": 1672,
+    "height": 570,
+    "pivot": [
+      0,
+      0
+    ],
+    "version": 1,
+    "license": "Original project artwork",
+    "status": "review"
+  },
+  {
+    "id": "environments/seliger",
+    "file": "environments/seliger.webp",
+    "source": "ImageGen / rivers.png",
+    "width": 1672,
+    "height": 371,
+    "pivot": [
+      0,
+      0
+    ],
+    "version": 1,
+    "license": "Original project artwork",
+    "status": "review"
+  },
+  {
+    "id": "environments/seliger-water",
+    "file": "environments/seliger-water.webp",
+    "source": "ImageGen / rivers.png",
+    "width": 1672,
+    "height": 570,
+    "pivot": [
+      0,
+      0
+    ],
+    "version": 1,
+    "license": "Original project artwork",
+    "status": "review"
+  },
+  {
+    "id": "environments/don",
+    "file": "environments/don.webp",
+    "source": "ImageGen / rivers.png",
+    "width": 1672,
+    "height": 371,
+    "pivot": [
+      0,
+      0
+    ],
+    "version": 1,
+    "license": "Original project artwork",
+    "status": "review"
+  },
+  {
+    "id": "environments/don-water",
+    "file": "environments/don-water.webp",
+    "source": "ImageGen / rivers.png",
+    "width": 1672,
+    "height": 570,
+    "pivot": [
+      0,
+      0
+    ],
+    "version": 1,
+    "license": "Original project artwork",
+    "status": "review"
+  },
+  {
+    "id": "fish/fish_008",
+    "file": "fish/fish_008.webp",
+    "source": "ImageGen / riverFish.png",
+    "width": 281,
+    "height": 194,
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "version": 1,
+    "license": "Original project artwork",
+    "status": "review"
+  },
+  {
+    "id": "fish/fish_009",
+    "file": "fish/fish_009.webp",
+    "source": "ImageGen / riverFish.png",
+    "width": 295,
+    "height": 129,
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "version": 1,
+    "license": "Original project artwork",
+    "status": "review"
+  },
+  {
+    "id": "fish/fish_014",
+    "file": "fish/fish_014.webp",
+    "source": "ImageGen / riverFish.png",
+    "width": 288,
+    "height": 206,
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "version": 1,
+    "license": "Original project artwork",
+    "status": "review"
+  },
+  {
+    "id": "fish/fish_015",
+    "file": "fish/fish_015.webp",
+    "source": "ImageGen / riverFish.png",
+    "width": 296,
+    "height": 159,
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "version": 1,
+    "license": "Original project artwork",
+    "status": "review"
+  },
+  {
+    "id": "fish/fish_016",
+    "file": "fish/fish_016.webp",
+    "source": "ImageGen / riverFish.png",
+    "width": 289,
+    "height": 151,
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "version": 1,
+    "license": "Original project artwork",
+    "status": "review"
+  },
+  {
+    "id": "fish/fish_017",
+    "file": "fish/fish_017.webp",
+    "source": "ImageGen / riverFish.png",
+    "width": 297,
+    "height": 121,
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "version": 1,
+    "license": "Original project artwork",
+    "status": "review"
+  },
+  {
+    "id": "fish/fish_018",
+    "file": "fish/fish_018.webp",
+    "source": "ImageGen / riverFish.png",
+    "width": 296,
+    "height": 145,
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "version": 1,
+    "license": "Original project artwork",
+    "status": "review"
+  },
+  {
+    "id": "fish/fish_019",
+    "file": "fish/fish_019.webp",
+    "source": "ImageGen / riverFish.png",
+    "width": 296,
+    "height": 148,
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "version": 1,
+    "license": "Original project artwork",
+    "status": "review"
+  },
+  {
+    "id": "fish/fish_020",
+    "file": "fish/fish_020.webp",
+    "source": "ImageGen / riverFish.png",
+    "width": 297,
+    "height": 104,
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "version": 1,
+    "license": "Original project artwork",
+    "status": "review"
+  },
+  {
+    "id": "fish/fish_060",
+    "file": "fish/fish_060.webp",
+    "source": "ImageGen / riverFish.png",
+    "width": 297,
+    "height": 142,
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "version": 1,
+    "license": "Original project artwork",
+    "status": "review"
+  },
+  {
+    "id": "fish/fish_061",
+    "file": "fish/fish_061.webp",
+    "source": "ImageGen / riverFish.png",
+    "width": 301,
+    "height": 135,
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "version": 1,
+    "license": "Original project artwork",
+    "status": "review"
+  },
+  {
+    "id": "fish/fish_066",
+    "file": "fish/fish_066.webp",
+    "source": "ImageGen / riverFish.png",
+    "width": 288,
+    "height": 174,
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "version": 1,
+    "license": "Original project artwork",
+    "status": "review"
+  },
+  {
+    "id": "fish/fish_069",
+    "file": "fish/fish_069.webp",
+    "source": "ImageGen / riverFish.png",
+    "width": 293,
+    "height": 146,
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "version": 1,
+    "license": "Original project artwork",
+    "status": "review"
+  },
+  {
+    "id": "fish/fish_070",
+    "file": "fish/fish_070.webp",
+    "source": "ImageGen / riverFish.png",
+    "width": 293,
+    "height": 187,
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "version": 1,
+    "license": "Original project artwork",
+    "status": "review"
+  },
+  {
+    "id": "fish/fish_071",
+    "file": "fish/fish_071.webp",
+    "source": "ImageGen / riverFish.png",
+    "width": 295,
+    "height": 185,
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "version": 1,
+    "license": "Original project artwork",
+    "status": "review"
+  },
+  {
+    "id": "equipment/rod_03",
+    "file": "equipment/rod_03.webp",
+    "source": "ImageGen / upgrade.png",
+    "width": 196,
+    "height": 216,
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "version": 1,
+    "license": "Original project artwork",
+    "status": "review"
+  },
+  {
+    "id": "equipment/rod_04",
+    "file": "equipment/rod_04.webp",
+    "source": "ImageGen / upgrade.png",
+    "width": 194,
+    "height": 216,
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "version": 1,
+    "license": "Original project artwork",
+    "status": "review"
+  },
+  {
+    "id": "equipment/bait_10",
+    "file": "equipment/bait_10.webp",
+    "source": "ImageGen / upgrade.png",
+    "width": 216,
+    "height": 156,
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "version": 1,
+    "license": "Original project artwork",
+    "status": "review"
+  },
+  {
+    "id": "equipment/bait_08",
+    "file": "equipment/bait_08.webp",
+    "source": "ImageGen / upgrade.png",
+    "width": 216,
+    "height": 183,
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "version": 1,
+    "license": "Original project artwork",
+    "status": "review"
+  },
+  {
+    "id": "equipment/reel_02",
+    "file": "equipment/reel_02.webp",
+    "source": "ImageGen / upgrade.png",
+    "width": 193,
+    "height": 216,
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "version": 1,
+    "license": "Original project artwork",
+    "status": "review"
+  },
+  {
+    "id": "equipment/reel_03",
+    "file": "equipment/reel_03.webp",
+    "source": "ImageGen / upgrade.png",
+    "width": 184,
+    "height": 216,
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "version": 1,
+    "license": "Original project artwork",
+    "status": "review"
+  },
+  {
+    "id": "equipment/reel_04",
+    "file": "equipment/reel_04.webp",
+    "source": "ImageGen / upgrade.png",
+    "width": 192,
+    "height": 216,
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "version": 1,
+    "license": "Original project artwork",
+    "status": "review"
+  },
+  {
+    "id": "equipment/bait_02",
+    "file": "equipment/bait_02.webp",
+    "source": "ImageGen / upgrade.png",
+    "width": 216,
+    "height": 203,
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "version": 1,
+    "license": "Original project artwork",
+    "status": "review"
+  },
+  {
+    "id": "equipment/line_02",
+    "file": "equipment/line_02.webp",
+    "source": "ImageGen / upgrade.png",
+    "width": 198,
+    "height": 216,
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "version": 1,
+    "license": "Original project artwork",
+    "status": "review"
+  },
+  {
+    "id": "equipment/line_03",
+    "file": "equipment/line_03.webp",
+    "source": "ImageGen / upgrade.png",
+    "width": 198,
+    "height": 216,
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "version": 1,
+    "license": "Original project artwork",
+    "status": "review"
+  },
+  {
+    "id": "equipment/line_04",
+    "file": "equipment/line_04.webp",
+    "source": "ImageGen / upgrade.png",
+    "width": 198,
+    "height": 216,
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "version": 1,
+    "license": "Original project artwork",
+    "status": "review"
+  },
+  {
+    "id": "equipment/bait_05",
+    "file": "equipment/bait_05.webp",
+    "source": "ImageGen / upgrade.png",
+    "width": 216,
+    "height": 157,
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "version": 1,
+    "license": "Original project artwork",
+    "status": "review"
+  },
+  {
+    "id": "equipment/float_02",
+    "file": "equipment/float_02.webp",
+    "source": "ImageGen / upgrade.png",
+    "width": 181,
+    "height": 216,
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "version": 1,
+    "license": "Original project artwork",
+    "status": "review"
+  },
+  {
+    "id": "equipment/float_03",
+    "file": "equipment/float_03.webp",
+    "source": "ImageGen / upgrade.png",
+    "width": 92,
+    "height": 216,
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "version": 1,
+    "license": "Original project artwork",
+    "status": "review"
+  },
+  {
+    "id": "equipment/float_04",
+    "file": "equipment/float_04.webp",
+    "source": "ImageGen / upgrade.png",
+    "width": 76,
+    "height": 216,
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "version": 1,
+    "license": "Original project artwork",
+    "status": "review"
+  },
+  {
+    "id": "equipment/bait_09",
+    "file": "equipment/bait_09.webp",
+    "source": "ImageGen / upgrade.png",
+    "width": 216,
+    "height": 111,
+    "pivot": [
+      0.5,
+      0.5
     ],
     "version": 1,
     "license": "Original project artwork",

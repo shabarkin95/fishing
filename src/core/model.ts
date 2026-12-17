@@ -21,8 +21,29 @@ export const rig = () => ({
   snag: false,
   weak: 'line' as Kind,
 })
+export function journal(seed: number) {
+  return {
+    seed: (seed ^ 0x372af6) >>> 0,
+    place: 'loc_01',
+    open: ['loc_01'],
+    last: 0,
+    completed: 0,
+    reward: '',
+    day: 0,
+    spins: 0,
+    prize: -1,
+    kits: 0,
+    coupons: 0,
+    tasks: ['fish_001', 'fish_006', 'fish_010'].map((fish) => ({ fish, count: 0 })),
+    trophies: {} as Record<
+      string,
+      Catch & { date: number; seconds: number; place: string; gear: Record<Kind, string> }
+    >,
+  }
+}
 export function initial(seed: number) {
   return {
+    journal: journal(seed),
     seed: seed >>> 0,
     phase: 'AIM' as Phase,
     timer: 0,
@@ -49,7 +70,7 @@ export function initial(seed: number) {
       items.filter((i) => ['rod', 'reel'].includes(i.type)).map((i) => [i.id, 1]),
     ),
     stats: { casts: 0, hooks: 0, lost: 0, breaks: 0, caught: 0, g: 0, coins: 0, starCents: 0 },
-    records: {} as Record<string, Catch & { count: number }>,
+    records: {} as Record<string, Catch & { count: number; place?: string }>,
     ledger: [] as string[],
     settings: {
       master: 55,

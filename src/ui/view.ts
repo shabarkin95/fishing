@@ -3,6 +3,9 @@ import {
   Circle,
   Diamond,
   Crown,
+  Trophy,
+  ListChecks,
+  CircleDot,
   MapPin,
   Sun,
   Maximize,
@@ -33,7 +36,18 @@ import {
 } from 'lucide'
 import { type Game, type Catch, distance } from '../core/model'
 import { labels, kinds, item, items, species, fish, rarities, canSell } from '../data/catalog'
-import { value, repairCost, canSmoke, packPrice, packSize, drawsPerStick } from '../core/economy'
+import { left, utcDay } from '../core/progress'
+import { guide } from '../data/guide'
+import { lakes, lakeName, eco, lengths, strengths } from '../data/catalog'
+import {
+  priceFor,
+  value,
+  repairCost,
+  canSmoke,
+  packPrice,
+  packSize,
+  drawsPerStick,
+} from '../core/economy'
 import { range } from '../core/fishing'
 import type { Snap } from '../storage/profile'
 import { updateReady, standalone } from '../pwa/install'
@@ -59,7 +73,7 @@ const thumbnail = (id: string) =>
   '<img class="thumb ' +
   id +
   '" alt="" src="./assets/equipment/' +
-  (id === 'free' ? 'bait_01' : id.replace(/^(float|reel|line)_02$/, '$1_01')) +
+  (id === 'free' ? 'bait_01' : id) +
   '.webp">'
 
 export function hud(s: Game) {
@@ -68,7 +82,7 @@ export function hud(s: Game) {
     fight = ['BITE', 'FIGHT', 'SNAGGED'].includes(p),
     bite = p === 'BITE',
     b = s.gear.bait
-  return `<header><button class="place" data-id="pond">${ic(MapPin)}<span>Деревенский пруд<small id="clock"></small></span></button>${balances(s)}${circle('full', 'Полный экран', Maximize)}${circle('menu', 'Пауза', Pause)}${circle('hide', 'Скрыть интерфейс · Коснитесь неба, чтобы вернуть', EyeOff)}</header>
+  return `<header><button class="place" data-id="pond">${ic(MapPin)}<span>${lakeName(s.journal.place)}<small id="clock"></small></span></button>${balances(s)}${circle('full', 'Полный экран', Maximize)}${circle('menu', 'Пауза', Pause)}${circle('hide', 'Скрыть интерфейс · Коснитесь неба, чтобы вернуть', EyeOff)}</header>
  ${fight ? `<aside class="fight"><div>Натяжение <b id="load"></b></div><div class="track"><i></i></div><div><span id="tired"></span><span id="dist"></span></div><progress max="1"></progress></aside>` : ''}
  <div class="gear">${canSmoke(s) ? `<button data-id="smoke" aria-label="Сигареты" title="Сигареты · Удерживайте для затяжки" style="--left:${(s.puffs / drawsPerStick) * 100}%">${ic(Cigarette)}<small>${s.cigarettes || s.puffs ? s.cigarettes : '+'}</small></button>` : ''}${circle('inventory', 'Рюкзак', Backpack)}${circle('shop', 'Магазин', ShoppingBasket)}</div>
  <button class="bait" data-id="bait" aria-label="Наживка · ${item(b).name}"><i>${thumbnail(b)}</i><span>${b === 'free' ? '∞' : s.stock[b]}</span></button>
@@ -104,7 +118,14 @@ export const tabs = [...kinds, 'repair', 'extras'] as const
 export type Tab = (typeof tabs)[number]
 function goods(s: Game, tab: Tab, shop: boolean) {
   const sale = tab === 'repair'
-  return `${balances(s)}<div class="tabs">${tabs.map((t) => btn('tab/' + t, t === 'extras' ? 'Прочее' : labels[t], undefined, t === tab ? 'active' : '')).join('')}</div>
+  const limits = (['rod', 'reel', 'line'] as const)
+    .map((k) => {
+      const id = s.gear[k]
+      return { name: item(id).name, kg: item(id).nominalKg! * (0.65 + 0.35 * (s.health[id] ?? 1)) }
+    })
+    .sort((a, b) => a.kg - b.kg)
+  const weak = limits[0]
+  return `${balances(s)}<small>Оснастка · ${+weak.kg.toFixed(2)} кг · заброс до ${range(s)} м${weak.kg < limits[2].kg ? ' · ограничивает «' + weak.name + '»' : ''}</small>${s.journal.kits || s.journal.coupons ? '<small>Ремнаборы · ' + s.journal.kits + ' · Купоны · ' + s.journal.coupons + '<br>Применяются автоматически при платном ремонте и покупке снастей. Скидка 10%, до 100 монет.</small>' : ''}<div class="tabs">${tabs.map((t) => btn('tab/' + t, t === 'extras' ? 'Прочее' : labels[t], undefined, t === tab ? 'active' : '')).join('')}</div>
  ${tab === 'extras' ? `<article><i class="product pack"><b>20</b></i><section><strong>Сигареты</strong><small>Пачка × ${packSize} · В запасе ${s.cigarettes}</small><small>Осталось затяжек в начатой сигарете — ${s.puffs}</small></section>${shop ? btn('pack', coins(packPrice), undefined, 'gold', s.coins < packPrice || !canSmoke(s)) : ''}</article><p>Удерживайте кнопку с сигаретой на берегу или во время ожидания. Отпустите для выдоха. В одной сигарете ${drawsPerStick} затяжек.</p>` : ''}
  ${s.phase !== 'AIM' && tab !== 'extras' ? '<p>Смена снастей и покупки доступны между забросами.</p>' : ''}
  ${items
@@ -118,7 +139,7 @@ function goods(s: Game, tab: Tab, shop: boolean) {
        on = s.gear[i.type] === id,
        owned = s.stock[id],
        hp = s.health[id],
-       price = sale ? repairCost(s, id) : i.priceCoins
+       price = sale ? repairCost(s, id) : priceFor(s, id)
 
      const status = on ? 'Выбрано' : owned ? 'В рюкзаке' : ''
      const disabled =
@@ -168,6 +189,16 @@ const toggles = {
   immersive: 'Скрыть интерфейс · Возврат касанием неба',
 }
 export function panel(id: string, s: Game, tab: Tab, current: Snap, pending?: Snap) {
+  const j = s.journal
+  const [section, detail] = id.split('/')
+  const preferred = (id: string) =>
+    items
+      .filter((i) => i.type === 'bait' && strengths[id][i.id] > 0)
+      .sort((a, b) => strengths[id][b.id] - strengths[id][a.id])
+      .slice(0, 2)
+      .map((i) => i.name)
+      .join(', ')
+  const banner = (id: string) => '<div class="cover ' + id + '">' + lakeName(id) + '</div>'
   const st = s.stats,
     best = Object.values(s.records).sort((a, b) => b.g - a.g)[0]
   const card = (c: Catch) =>
@@ -177,11 +208,11 @@ export function panel(id: string, s: Game, tab: Tab, current: Snap, pending?: Sn
     : ''
   const page = (name: string, html: string, locked = false) =>
     `<div class="heading">${['menu', 'resume', 'catch'].includes(id) ? '' : circle('menu', 'Меню', ArrowLeft)}<h2>${name}</h2>${locked ? '' : circle('close', 'Закрыть', X)}</div><section class="body">${html}</section>`
-  switch (id) {
+  switch (section) {
     case 'menu':
       return page(
         'Рыбалка',
-        `<div class="cover">Деревенский пруд</div>${btn('close', 'Продолжить', Play, 'gold wide')}${['FIGHT', 'SNAGGED'].includes(s.phase) ? btn('giveup', 'Отпустить рыбу', Fish, 'wide') : ''}<div class="grid">${btn('shop', 'Магазин', ShoppingBasket)}${btn('inventory', 'Рюкзак', Backpack)}${btn('profile', 'Профиль', UserRound)}${btn('pond', 'Водоём', BookOpen)}${btn('settings', 'Настройки', Settings)}${btn('help', 'Как играть', HelpCircle)}</div><small>Версия 0.1.5 · Тестовая сборка</small>${materials}`,
+        `${banner(j.place)}${balances(s)}${btn('close', s.phase === 'AIM' ? 'На рыбалку' : 'Продолжить', Play, 'gold wide')}${['FIGHT', 'SNAGGED'].includes(s.phase) ? btn('giveup', 'Отпустить рыбу', Fish, 'wide') : ''}<div class="grid">${btn('shop', 'Магазин', ShoppingBasket)}${btn('inventory', 'Рюкзак', Backpack)}${btn('profile', 'Профиль', UserRound)}${btn('pond', 'Водоёмы', MapPin)}${btn('catalog', 'Рыбы', BookOpen)}${btn('museum', 'Музей', Trophy)}${btn('tasks', 'Задания', ListChecks)}${btn('wheel', 'Колесо', CircleDot)}${btn('settings', 'Настройки', Settings)}${btn('help', 'Как играть', HelpCircle)}</div><small>Версия 0.2.0-beta.1 · Тестовая сборка</small>${materials}`,
       )
     case 'resume':
       return page(
@@ -196,9 +227,85 @@ export function panel(id: string, s: Game, tab: Tab, current: Snap, pending?: Sn
       )
     case 'pond':
       return page(
-        'Деревенский пруд',
-        `<div class="cover">Рыбы пруда</div><p>Вымышленный водоём · Дальность снасти ${range(s)} м. Состав и размеры рыб — игровые допущения.</p>${fish.map((f) => `<article>${art(f.id)}<section><b>${f.name}</b><small>${s.records[f.id] ? 'Поймано ' + s.records[f.id].count + ' · ' + gram(s.records[f.id].g) : 'Пока без улова'}</small></section></article>`).join('')}`,
+        'Водоёмы',
+        balances(s) +
+          lakes
+            .map((l) => {
+              const owned = j.open.includes(l.id),
+                here = j.place === l.id
+              return (
+                banner(l.id) +
+                '<small>Игровой водоём · ' +
+                l.speciesIds.length +
+                ' видов</small>' +
+                '<p>' +
+                l.scenery +
+                ' · ' +
+                'снасть от ' +
+                l.recommendedKg +
+                ' кг</p>' +
+                btn(
+                  'travel/' + l.id,
+                  here ? 'На рыбалку' : owned ? 'Перейти' : 'Открыть за ' + l.unlockStars + ' ★',
+                  MapPin,
+                  'wide gold',
+                  !here && (s.phase !== 'AIM' || (!owned && s.starCents < l.unlockStars * 100)),
+                ) +
+                btn('catalog/' + l.id, 'Рыбы водоёма', BookOpen, 'wide')
+              )
+            })
+            .join('') +
+          (s.phase !== 'AIM' ? '<small>Переезд доступен между забросами.</small>' : ''),
       )
+    case 'catalog': {
+      return page(
+        'Энциклопедия',
+        `<input id="query" type="search" placeholder="Поиск по названию" aria-label="Поиск рыб"><div class="filters"><select aria-label="Водоём" id="waters"><option value="">Все водоёмы</option>${lakes.map((l) => '<option value="' + l.id + '" ' + (detail === l.id ? 'selected' : '') + '>' + l.name + '</option>').join('')}</select><select id="known" aria-label="Улов"><option value="">Все виды</option><option value="yes">Пойманы</option><option value="no">Не пойманы</option></select><select id="grade" aria-label="Редкость рекорда"><option value="">Все рекорды</option>${rarities.map((r, i) => '<option value="' + i + '">' + r + '</option>').join('')}</select></div><small>Редкость личного рекорда · размеры и наживки в игре</small>${fish
+          .map((f) => {
+            const r = s.records[f.id],
+              places = lakes.filter((l) => l.speciesIds.includes(f.id)),
+              [latin, info] = guide[f.id]
+            return `<details class="entry" data-name="${f.name} ${latin}" data-water="${places.map((l) => l.id).join(' ')}" data-known="${r ? 'yes' : 'no'}" data-grade="${r?.rarity ?? ''}" ${detail && !places.some((l) => l.id === detail) ? 'hidden' : ''}><summary>${art(f.id)}<span>${f.name}<small>${latin}</small></span></summary><p>${info}</p><b>${gram(f.minWeightKg * 1000)} – ${gram(f.maxWeightKg * 1000)} · ${lengths[f.id].join('–')} см</b><p>${places.map((l) => l.name).join(' · ')}</p>Наживки · ${preferred(f.id)}<small>${r ? 'Поймано ' + r.count + ' · ' + gram(r.g) + ' · ' + rarities[r.rarity] : 'Пока без улова'}</small></details>`
+          })
+          .join('')}<p id="none" hidden>Нет совпадений</p>`,
+      )
+    }
+    case 'tasks':
+      return page(
+        'Задания',
+        `<b>Выполнено · ${j.completed}</b><p>Поймайте пять рыб одного вида. Награда поступит автоматически, а задание сменится. Прогресс сохраняется каждый день.</p>${j.tasks
+          .map(
+            (t) =>
+              `<article>${art(t.fish)}<section><b>${species(t.fish).name} · ${t.count}/5</b><progress value="${t.count}" max="5"></progress><small>${lakes
+                .filter((l) => j.open.includes(l.id) && l.speciesIds.includes(t.fish))
+                .map((l) => l.name)
+                .join(', ')}</small><small>${preferred(t.fish)}</small></section></article>`,
+          )
+          .join('')}<small>Награда · 10–35 монет или 0,20–0,60 ★</small>`,
+      )
+    case 'museum': {
+      const trophies = Object.values(j.trophies).sort((a, b) => b.g - a.g)
+      return page(
+        'Музей',
+        `<div class="shelf"><h3>Трофеи · ${trophies.length} / ${fish.length}</h3><p>Здесь остаётся самый тяжёлый эпический или легендарный улов каждого вида. Продажа и выпуск сохраняют трофей.</p>${trophies.map((c) => `<div class="catch r${c.rarity}"><div class="rank">${rarities[c.rarity]}</div>${card(c)}<small>${lakeName(c.place)} · ${new Date(c.date).toLocaleDateString('ru')} · ${c.seconds} с</small><small>${kinds.map((k) => item(c.gear[k]).name).join(' · ')}</small></div>`).join('')}</div>`,
+      )
+    }
+    case 'wheel': {
+      const remaining = left(s),
+        rewards = eco.wheel.rewards
+      const prize = (r: (typeof rewards)[number]) =>
+        r.type === 'coins'
+          ? r.amount + ' монет'
+          : r.type === 'starCents'
+            ? (r.amount / 100).toFixed(2) + ' ★'
+            : r.type === 'repairKit'
+              ? 'Ремнабор'
+              : 'Скидка 10%'
+      return page(
+        'Колесо удачи',
+        `<div class="spinner" style="--target:${4 * 360 - (j.prize < 0 ? 0 : j.prize * 40 + 20)}deg">${rewards.map((r, i) => `<b style="--i:${i}">${i + 1}</b>`).join('')}</div><div class="win">${j.prize < 0 ? 'Испытайте удачу' : 'Выпало · ' + prize(rewards[j.prize])}</div>${btn('spin', 'Вращать · ' + remaining + ' из 3', RotateCw, 'wide gold', !remaining || s.phase !== 'AIM')}${s.phase !== 'AIM' ? '<small>Между забросами</small>' : ''}<small>Обновление в ${new Date((utcDay() + 1) * 86400000).toLocaleTimeString('ru', { hour: '2-digit', minute: '2-digit' })} по местному времени</small><dl>${rewards.map((r, i) => '<dt>' + (i + 1) + ' · ' + prize(r) + '</dt><dd>' + r.p + '%</dd>').join('')}</dl><small>Сектора одинакового размера. Шансы указаны в таблице.</small>`,
+      )
+    }
     case 'shop':
     case 'inventory':
       return page(id === 'shop' ? 'Магазин' : 'Рюкзак', goods(s, tab, id === 'shop'))
@@ -207,20 +314,43 @@ export function panel(id: string, s: Game, tab: Tab, current: Snap, pending?: Sn
         v = value(c)
       return page(
         'Ваш улов',
-        `<div class="catch r${c.rarity}"><div class="rank"><span>${ic([Circle, Diamond, Star, Crown][c.rarity])}</span><b>${rarities[c.rarity]}</b></div>${s.record ? '<small>Личный рекорд!</small>' : ''}${card(c)}</div>${canSell(c.fish) ? '<div class="grid">' + btn('coins/' + c.id, coins(v), undefined, 'gold') + btn('starCents/' + c.id, stars(v)) + '</div>' : ''}${btn('release/' + c.id, 'Отпустить', Fish, 'wide return-fish')}<button data-id="export">Экспорт улова и профиля</button><small>Тестовая экономика · Размеры условные</small>`,
+        `<div class="catch r${c.rarity}"><div class="rank"><span>${ic([Circle, Diamond, Star, Crown][c.rarity])}</span><b>${rarities[c.rarity]}</b></div>${s.record ? '<small>Личный рекорд!</small>' : ''}${card(c)}${j.reward ? '<b>Задание · ' + j.reward + '</b>' : ''}</div>${canSell(c.fish) ? '<div class="grid">' + btn('coins/' + c.id, coins(v), undefined, 'gold') + btn('starCents/' + c.id, stars(v)) + '</div>' : ''}${btn('release/' + c.id, 'Отпустить', Fish, 'wide return-fish')}<button data-id="export">Экспорт улова и профиля</button><small>Тестовая экономика · Размеры условные</small>`,
         true,
+      )
+    }
+    case 'awards': {
+      const awards: [string, number, number, string][] = [
+        ['Первый улов', st.caught, 1, 'пойманных рыб'],
+        ['Опытная рука', st.caught, 100, 'пойманных рыб'],
+        ['Знаток', Object.keys(s.records).length, 10, 'разных видов'],
+        ['Коллекционер', Object.keys(j.trophies).length, 3, 'трофеев'],
+        ['Путешественник', j.open.length, 5, 'водоёмов'],
+        ['Верный заказчик', j.completed, 10, 'заданий'],
+        ['Тяжеловес', Math.floor((best?.g ?? 0) / 1000), 5, 'кг в одной рыбе'],
+      ]
+      return page(
+        'Достижения',
+        awards
+          .map(
+            ([name, total, goal, unit]) =>
+              `<article class="award ${total >= goal ? 'earned' : ''}">${ic(Trophy)}<section>${name}<small>${Math.min(total, goal)} / ${goal} · ${unit}</small><progress max="${goal}" value="${total}"></progress></section></article>`,
+          )
+          .join(''),
       )
     }
     case 'profile':
       return page(
         'Профиль',
-        `${balances(s)}${best ? '<small>Самая крупная рыба · Деревенский пруд</small>' + card(best) : ''}<dl>${Object.entries(
+        `${balances(s)}${btn('awards', 'Достижения', Trophy, 'wide')}${best ? '<small>Самая крупная рыба · ' + lakeName(best.place ?? 'loc_01') + '</small>' + card(best) : ''}<dl>${Object.entries(
           {
             'Поймано рыб': st.caught,
             'Общий вес': gram(st.g),
-            Видов: Object.keys(s.records).length + ' / 8',
+            Видов: Object.keys(s.records).length + ' / ' + fish.length,
             'Монеты от продажи': st.coins,
             'Звёзды от продажи': (st.starCents / 100).toFixed(2),
+            'Выполнено заданий': j.completed,
+            Трофеи: Object.keys(j.trophies).length,
+            'Открыто водоёмов': j.open.length,
             Забросы: st.casts,
             'Рыб на крючке': st.hooks,
             'Сходы и промахи': st.lost,
@@ -253,7 +383,7 @@ export function panel(id: string, s: Game, tab: Tab, current: Snap, pending?: Sn
           )
           .join(
             '',
-          )}${btn('full', 'Полный экран', Maximize, 'wide')}${btn('install', standalone() ? 'Открыто как приложение' : 'Установить', Download, 'wide', !!standalone())}${updateReady() ? btn('update', 'Обновление готово', RefreshCcw, 'gold wide', s.phase !== 'AIM') : ''}<small>Плеск воды — Michel Baradari, CC BY 3.0 · Остальные звуки синтезированы</small>`,
+          )}${btn('full', 'Полный экран', Maximize, 'wide')}${btn('install', standalone() ? 'Открыто как приложение' : 'Установить', Download, 'wide', !!standalone())}${updateReady() ? btn('update', 'Обновление готово', RefreshCcw, 'gold wide', s.phase !== 'AIM') : ''}<small>Плеск воды — Michel Baradari, CC BY 3.0 · Кашель — SoundDesignForYou, CC0 · Реплика автора игры · Синтез Web Audio</small>`,
       )
     case 'install':
       return page(

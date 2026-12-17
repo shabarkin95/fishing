@@ -529,7 +529,9 @@ article button {
   color: #205e69;
   border: 1.5px solid #83b9b7;
   background: linear-gradient(#f3fcf5, #d2ede6);
-  box-shadow: inset 0 1px white, 0 2px #a2c8be;
+  box-shadow:
+    inset 0 1px white,
+    0 2px #a2c8be;
   gap: 10px;
 }
 .return-fish svg {
@@ -846,14 +848,7 @@ li {
   grid-template-columns: 100%;
   grid-template-rows: 100%;
 }
-.thumb.float_02 {
-  width: 53%;
-  transform: rotate(20deg);
-}
-.thumb.reel_02,
-.thumb.line_02 {
-  filter: hue-rotate(135deg);
-}
+
 .review {
   display: block;
   color: #115679;
@@ -1107,4 +1102,164 @@ li {
   #hud .gear [data-id='smoke'] {
     bottom: calc(var(--bottom) + 82px);
   }
+}
+.cover.loc_02 {
+  background-image:
+    linear-gradient(transparent 40%, #072c44ad), url('/assets/environments/forest.webp');
+}
+.entry,
+.shelf .catch {
+  margin: 10px 0;
+}
+.entry {
+  background: #fffaf0;
+  border: 1px solid #d5cfba;
+  border-radius: 16px;
+  padding: 12px;
+}
+.entry summary {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  text-align: left;
+  cursor: pointer;
+}
+.entry summary::after {
+  content: '+';
+  margin-left: auto;
+}
+.entry[open] summary::after {
+  content: '−';
+}
+.entry .specimen {
+  width: 32%;
+  height: 62px;
+  margin: 0;
+}
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0;
+}
+.filters select,
+#query {
+  border: 1px solid #92babc;
+  border-radius: 12px;
+  background: white;
+  color: #16465e;
+  padding: 9px;
+  font: inherit;
+  font-size: 14px;
+  min-height: 44px;
+  min-width: 0;
+  flex: auto;
+}
+#query {
+  width: 100%;
+}
+.shelf {
+  padding: 14px;
+  border: 4px solid #72401d;
+  border-radius: 15px;
+  color: #fff4d1;
+  background:
+    repeating-linear-gradient(#0000 0 42px, #411c1180 43px 45px),
+    radial-gradient(ellipse at top, #ab7037, #55311c);
+}
+.shelf .catch {
+  color: #16465e;
+  box-shadow: 0 6px 0 #44200f;
+}
+article progress {
+  width: 100%;
+  accent-color: #248975;
+}
+.spinner {
+  width: min(208px, 65vw);
+  aspect-ratio: 1;
+  border: 6px solid #ffc044;
+  box-shadow:
+    0 3px #8f4b16,
+    0 6px 16px #16334644;
+  border-radius: 50%;
+  margin: 12px auto 16px;
+  position: relative;
+  background: repeating-conic-gradient(#146387 0deg 40deg, #187d78 40deg 80deg, #674492 80deg 120deg);
+  transform: rotate(var(--target));
+}
+.spinner b {
+  position: absolute;
+  inset: 5px;
+  color: white;
+  font-size: 19px;
+  transform: rotate(calc(var(--i) * 40deg + 20deg));
+}
+.spinner::after {
+  content: '★';
+  font-size: 30px;
+  position: absolute;
+  inset: 36%;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #ffcf54;
+  color: #974511;
+}
+.body:has(.spinner)::before {
+  content: '▼';
+  color: #ce4e1b;
+  display: block;
+  height: 0;
+  position: relative;
+  z-index: 1;
+  font-size: 24px;
+  line-height: 1;
+}
+.win {
+  font-size: 19px;
+}
+.rolling .spinner {
+  animation: roll 1.8s cubic-bezier(0.14, 0.55, 0.18, 1);
+}
+.rolling .win {
+  animation: reveal 1.8s step-end;
+}
+@keyframes roll {
+  from {
+    transform: rotate(var(--from));
+  }
+  to {
+    transform: rotate(var(--target));
+  }
+}
+@keyframes reveal {
+  from {
+    visibility: hidden;
+  }
+  to {
+    visibility: visible;
+  }
+}
+.cover.loc_03 {
+  background-image: linear-gradient(transparent 40%, #072c44ad), url('/assets/environments/oka.webp');
+}
+.cover.loc_04 {
+  background-image:
+    linear-gradient(transparent 40%, #072c44ad), url('/assets/environments/seliger.webp');
+}
+.cover.loc_05 {
+  background-image: linear-gradient(transparent 40%, #072c44ad), url('/assets/environments/don.webp');
+}
+.award > svg {
+  width: 37px;
+  height: 37px;
+  color: #8195a3;
+}
+.earned > svg {
+  color: #99531d;
+  fill: #ffd255;
+}
+.earned {
+  background: linear-gradient(110deg, #ffebb3, #fff9ea);
 }

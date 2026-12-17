@@ -90,6 +90,7 @@ try {
   await p.goto(base)
   await p.waitForSelector('.loaded canvas')
   await p.locator('#intro').waitFor({ state: 'hidden' })
+  await click('close')
   await phase('AIM')
   for (const [w, h] of [
     [320, 568],

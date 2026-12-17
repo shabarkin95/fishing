@@ -27,17 +27,26 @@ export function settle(s: Game, choice: 'coins' | 'starCents' | 'release', id: n
   s.message = choice === 'release' ? 'Рыба отпущена' : 'Улов продан'
   return true
 }
+export function priceFor(s: Game, id: string) {
+  const i = item(id)
+  return (
+    i.priceCoins -
+    (s.journal.coupons && i.type !== 'bait' ? Math.min(100, Math.floor(i.priceCoins / 10)) : 0)
+  )
+}
 export function buy(s: Game, id: string) {
   const i = item(id)
   if (
     !i ||
     s.phase !== 'AIM' ||
     !i.priceCoins ||
-    s.coins < i.priceCoins ||
+    s.coins < priceFor(s, id) ||
     (!['bait', 'line'].includes(i.type) && s.stock[id])
   )
     return false
-  s.coins -= i.priceCoins
+  const cost = priceFor(s, id)
+  if (cost < i.priceCoins) s.journal.coupons--
+  s.coins -= cost
   s.stock[id] += i.qty
   log(s, 'buy/' + id)
   return true
@@ -49,11 +58,14 @@ export function equip(s: Game, id: string) {
   return true
 }
 export const repairCost = (s: Game, id: string) =>
-  item(id).starter ? 0 : Math.ceil(item(id).priceCoins * eco.repairFraction * (1 - s.health[id]))
+  item(id).starter || s.journal.kits
+    ? 0
+    : Math.ceil(item(id).priceCoins * eco.repairFraction * (1 - s.health[id]))
 export function repair(s: Game, id: string) {
   if (s.phase !== 'AIM' || !s.stock[id] || !(s.health[id] < 1)) return false
   const price = repairCost(s, id)
   if (price > s.coins) return false
+  if (!item(id).starter && s.journal.kits) s.journal.kits--
   s.coins -= price
   s.health[id] = 1
   log(s, 'repair/' + id)
