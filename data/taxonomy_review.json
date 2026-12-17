@@ -1,0 +1,262 @@
+{
+  "checked": "2026-12-17",
+  "source": {
+    "volga": "https://www.zin.ru/Animalia/pisces/rus/taxbase_r/fauna_r/volga.htm",
+    "don": "https://www.zin.ru/Animalia/pisces/rus/taxbase_r/fauna_r/don.htm"
+  },
+  "records": {
+    "fish_001": {
+      "scientificName": "Gobio gobio",
+      "gbif": "https://www.gbif.org/species/4409628",
+      "basins": {
+        "volga": [
+          "Gobio gobio"
+        ]
+      }
+    },
+    "fish_002": {
+      "scientificName": "Alburnus alburnus",
+      "gbif": "https://www.gbif.org/species/2362925",
+      "basins": {
+        "volga": [
+          "Alburnus alburnus"
+        ]
+      }
+    },
+    "fish_003": {
+      "scientificName": "Gymnocephalus cernua",
+      "gbif": "https://www.gbif.org/species/5209574",
+      "basins": {
+        "volga": [
+          "Gymnocephalus cernuus"
+        ]
+      }
+    },
+    "fish_004": {
+      "scientificName": "Perccottus glenii",
+      "gbif": "https://www.gbif.org/species/2390064",
+      "basins": {}
+    },
+    "fish_006": {
+      "scientificName": "Rutilus rutilus",
+      "gbif": "https://www.gbif.org/species/2359706",
+      "basins": {
+        "volga": [
+          "Rutilus rutilus"
+        ],
+        "don": [
+          "Rutilus rutilus"
+        ]
+      }
+    },
+    "fish_007": {
+      "scientificName": "Scardinius erythrophthalmus",
+      "gbif": "https://www.gbif.org/species/2362635",
+      "basins": {
+        "volga": [
+          "Scardinius erythrophthalmus"
+        ]
+      }
+    },
+    "fish_008": {
+      "scientificName": "Blicca bjoerkna",
+      "gbif": "https://www.gbif.org/species/2359471",
+      "basins": {
+        "volga": [
+          "Blicca bjoerkna"
+        ],
+        "don": [
+          "Blicca bjoerkna"
+        ]
+      }
+    },
+    "fish_009": {
+      "scientificName": "Leuciscus leuciscus",
+      "gbif": "https://www.gbif.org/species/4409641",
+      "basins": {
+        "volga": [
+          "Leuciscus leuciscus"
+        ]
+      }
+    },
+    "fish_010": {
+      "scientificName": "Carassius gibelio",
+      "gbif": "https://www.gbif.org/species/2366634",
+      "basins": {
+        "volga": [
+          "Carassius gibelio"
+        ]
+      }
+    },
+    "fish_011": {
+      "scientificName": "Carassius carassius",
+      "gbif": "https://www.gbif.org/species/2366645",
+      "basins": {}
+    },
+    "fish_012": {
+      "scientificName": "Perca fluviatilis",
+      "gbif": "https://www.gbif.org/species/8140485",
+      "basins": {
+        "volga": [
+          "Perca fluviatilis"
+        ]
+      }
+    },
+    "fish_013": {
+      "scientificName": "Tinca tinca",
+      "gbif": "https://www.gbif.org/species/2362524",
+      "basins": {
+        "volga": [
+          "Tinca tinca"
+        ]
+      }
+    },
+    "fish_014": {
+      "scientificName": "Abramis brama",
+      "gbif": "https://www.gbif.org/species/9809222",
+      "basins": {
+        "volga": [
+          "Abramis brama"
+        ],
+        "don": [
+          "Abramis brama"
+        ]
+      }
+    },
+    "fish_015": {
+      "scientificName": "Leuciscus idus",
+      "gbif": "https://www.gbif.org/species/4409643",
+      "basins": {
+        "volga": [
+          "Idus idus"
+        ]
+      }
+    },
+    "fish_016": {
+      "scientificName": "Squalius cephalus",
+      "gbif": "https://www.gbif.org/species/2365685",
+      "basins": {
+        "volga": [
+          "Squalius cephalus"
+        ],
+        "don": [
+          "Squalius cephalus"
+        ]
+      }
+    },
+    "fish_017": {
+      "scientificName": "Pelecus cultratus",
+      "gbif": "https://www.gbif.org/species/2367038",
+      "basins": {
+        "don": [
+          "Pelecus cultratus"
+        ]
+      }
+    },
+    "fish_018": {
+      "scientificName": "Leuciscus aspius",
+      "gbif": "https://www.gbif.org/species/5851603",
+      "basins": {
+        "volga": [
+          "Aspius aspius"
+        ],
+        "don": [
+          "Aspius aspius"
+        ]
+      }
+    },
+    "fish_019": {
+      "scientificName": "Sander lucioperca",
+      "gbif": "https://www.gbif.org/species/2382155",
+      "basins": {
+        "volga": [
+          "Sander lucioperca"
+        ],
+        "don": [
+          "Sander lucioperca"
+        ]
+      }
+    },
+    "fish_020": {
+      "scientificName": "Lota lota",
+      "gbif": "https://www.gbif.org/species/2415460",
+      "basins": {
+        "volga": [
+          "Lota lota"
+        ]
+      }
+    },
+    "fish_021": {
+      "scientificName": "Esox lucius",
+      "gbif": "https://www.gbif.org/species/2346633",
+      "basins": {
+        "volga": [
+          "Esox lucius"
+        ],
+        "don": [
+          "Esox lucius"
+        ]
+      }
+    },
+    "fish_060": {
+      "scientificName": "Neogobius melanostomus",
+      "gbif": "https://www.gbif.org/species/2379089",
+      "basins": {
+        "don": [
+          "Neogobius melanostomus"
+        ]
+      }
+    },
+    "fish_061": {
+      "scientificName": "Neogobius fluviatilis",
+      "gbif": "https://www.gbif.org/species/2379105",
+      "basins": {
+        "don": [
+          "Neogobius fluviatilis"
+        ]
+      }
+    },
+    "fish_064": {
+      "scientificName": "Misgurnus fossilis",
+      "gbif": "https://www.gbif.org/species/2367936",
+      "basins": {}
+    },
+    "fish_066": {
+      "scientificName": "Rhodeus amarus",
+      "gbif": "https://www.gbif.org/species/2360842",
+      "basins": {
+        "volga": [
+          "Rhodeus amarus"
+        ]
+      }
+    },
+    "fish_069": {
+      "scientificName": "Chondrostoma nasus",
+      "gbif": "https://www.gbif.org/species/2360551",
+      "basins": {
+        "volga": []
+      }
+    },
+    "fish_070": {
+      "scientificName": "Ballerus ballerus",
+      "gbif": "https://www.gbif.org/species/2367033",
+      "basins": {
+        "volga": [
+          "Abramis ballerus"
+        ]
+      }
+    },
+    "fish_071": {
+      "scientificName": "Ballerus sapa",
+      "gbif": "https://www.gbif.org/species/2367024",
+      "basins": {
+        "volga": [
+          "Abramis sapa"
+        ],
+        "don": [
+          "Abramis sapa"
+        ]
+      }
+    }
+  }
+}

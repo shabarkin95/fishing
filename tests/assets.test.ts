@@ -36,3 +36,11 @@ it('у каждого места, вида и товара есть график
     expect(items.some((i) => i.type === 'bait' && strengths[f.id][i.id] > 0)).toBe(true)
   }
 })
+it('для каждого игрового вида сверено научное название с GBIF', () => {
+  const { records } = JSON.parse(readFileSync('data/taxonomy_review.json', 'utf8'))
+  expect(Object.keys(records).sort()).toEqual(fish.map((f) => f.id).sort())
+  for (const f of fish) {
+    expect(records[f.id].scientificName).toBe(guide[f.id][0])
+    expect(records[f.id].gbif).toMatch(/^https:\/\/www\.gbif\.org\/species\/\d+$/)
+  }
+})
