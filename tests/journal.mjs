@@ -1,4 +1,4 @@
-import { chromium } from 'playwright'
+import { chromium, devices } from 'playwright'
 import assert from 'node:assert/strict'
 import { preview } from 'vite'
 import fs from 'node:fs'
@@ -111,13 +111,13 @@ try {
   await click('close')
   await click('pond')
   await click('travel/loc_02')
-  await p.waitForSelector('dialog:not([open])', { state: 'attached' })
+  await p.waitForSelector('#modal:not([open])', { state: 'attached' })
   assert.match(await btn('pond').innerText(), /Лесной/)
   await shot('woods')
   for (const n of [3, 4, 5]) {
     await click('pond')
     await click('travel/loc_0' + n)
-    await p.waitForSelector('dialog:not([open])', { state: 'attached' })
+    await p.waitForSelector('#modal:not([open])', { state: 'attached' })
     await shot('water' + n)
   }
   await click('cast')
@@ -141,6 +141,32 @@ try {
   assert.equal(await sandbox.locator('dialog [data-id^="travel/"]:enabled').count(), 5)
   assert.match(await btn('pond').innerText(), /Дон/)
   await sandbox.close()
+  const mobile = await b.newContext(devices['iPhone 13'])
+  const phone = await mobile.newPage()
+  await phone.goto(host.resolvedUrls.local[0] + '?test=1')
+  const rotate = phone.locator('#turn-phone[open]')
+  await rotate.waitFor()
+  await phone.keyboard.press('Escape')
+  assert.ok(await rotate.isVisible())
+  assert.equal(await phone.locator('#lake canvas').count(), 0)
+  const manifest = await (
+    await mobile.request.get(host.resolvedUrls.local[0] + 'manifest.webmanifest')
+  ).json()
+  assert.equal(manifest.orientation, 'landscape')
+  await phone.setViewportSize({ width: 844, height: 390 })
+  await rotate.waitFor({ state: 'hidden' })
+  await phone.locator('#modal[open] [data-id=close]').tap()
+  await phone.locator('#hud [data-id=cast]').tap()
+  await phone.locator('#hud[data-phase=WAIT]').waitFor()
+  await phone.setViewportSize({ width: 390, height: 844 })
+  await rotate.waitFor()
+  await phone.waitForTimeout(1400)
+  assert.equal(await phone.locator('#hud').getAttribute('data-phase'), 'WAIT')
+  await phone.setViewportSize({ width: 844, height: 390 })
+  await rotate.waitFor({ state: 'hidden' })
+  await phone.locator('#hud[data-phase=BITE]').waitFor({ timeout: 17000 })
+  await mobile.close()
+  console.log('Mobile rotation gate, landscape manifest and paused cast passed')
   console.log('Journal, all waters and isolated test profile passed')
 } finally {
   await b.close()

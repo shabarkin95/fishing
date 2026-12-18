@@ -4,6 +4,7 @@
   "short_name": "Русская рыбалка",
   "lang": "ru",
   "display": "standalone",
+  "orientation": "landscape",
   "scope": "./",
   "start_url": "./",
   "theme_color": "#16465E",

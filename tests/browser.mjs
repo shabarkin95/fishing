@@ -402,7 +402,7 @@ try {
   assert.match(await p.locator('header .balances').innerText(), /0,00/)
   await p.evaluate(() => Object.defineProperty(document, 'fullscreenEnabled', { value: false }))
   await click('full')
-  assert.match(await p.locator('dialog').innerText(), /Safari/)
+  assert.match(await p.locator('#modal').innerText(), /Safari/)
   await click('close')
   if (name === 'chromium') {
     const scope = await p.evaluate(async () => (await navigator.serviceWorker.ready).scope)

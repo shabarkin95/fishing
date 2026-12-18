@@ -13,6 +13,7 @@ import { hud, live, panel, type Tab } from './ui/view'
 import { PondAudio } from './audio/pond'
 import { Radio } from './audio/radio'
 import * as pwa from './pwa/install'
+import { followOrientation, lockLandscape, portraitPhone } from './pwa/orientation'
 
 const get = <T extends HTMLElement = HTMLElement>(q: string) => document.querySelector<T>(q)!
 const modal = get<HTMLDialogElement>('#modal'),
@@ -45,7 +46,7 @@ function syncRadio() {
 }
 const breath = new Breath(audio)
 function wakeAudio() {
-  if (s && !current && !document.hidden && !failed) audio.unlock()
+  if (s && !current && !document.hidden && !failed && !portraitPhone()) audio.unlock()
 }
 for (const event of ['touchend', 'pointerup', 'click', 'keydown']) {
   document.addEventListener(event, wakeAudio, { capture: true, passive: true })
@@ -122,14 +123,14 @@ function open(id: string) {
   }
   modal.dataset.section = id.split('/')[0]
   modal.innerHTML = panel(id, s, tab, save.current, pending, testMode)
-  if (!modal.open) {
+  if (!modal.open && !portraitPhone()) {
     const intro = get('#intro')
     if (getComputedStyle(intro).visibility === 'hidden') modal.showModal()
     else
       intro.addEventListener('animationend', function reveal(event) {
         if (event.target !== intro) return
         intro.removeEventListener('animationend', reveal)
-        if (current && !modal.open && !failed) modal.showModal()
+        if (current && !modal.open && !failed && !portraitPhone()) modal.showModal()
       })
   }
   modal.scrollTop = 0
@@ -168,7 +169,7 @@ function changed(previous: Game['phase']) {
   void commit()
 }
 function step(ms: number) {
-  if (failed || current || document.hidden || !ready) return false
+  if (failed || current || document.hidden || !ready || portraitPhone()) return false
   elapsed += Math.min(0.16, ms / 1000)
   const prev = s.phase
   while (elapsed + 1e-10 >= dt) {
@@ -291,7 +292,7 @@ modal.oncancel = (e) => {
   if (current !== 'catch') open('')
 }
 window.addEventListener('keydown', (e) => {
-  if (!s || current || e.altKey || e.ctrlKey || e.metaKey || !ready) return
+  if (!s || current || portraitPhone() || e.altKey || e.ctrlKey || e.metaKey || !ready) return
   const focus = (e.target as HTMLElement).closest('button')
   if (e.code === 'KeyH' && !e.repeat) {
     toggleHud()
@@ -353,7 +354,7 @@ async function inspect(file: Blob) {
   }
 }
 async function action(command: string) {
-  if (failed || !ready) return
+  if (failed || !ready || portraitPhone()) return
   const [id, key] = command.split('/'),
     before = s.phase
   if (!current) audio.unlock()
@@ -506,6 +507,7 @@ async function action(command: string) {
     }
     case 'full':
       await pwa.full(() => open('install'))
+      if (document.fullscreenElement) await lockLandscape()
       return
     case 'install':
       await pwa.install(() => open('install'))
@@ -529,8 +531,24 @@ document.addEventListener('click', (e) => {
     void action(b.dataset.id)
   }
 })
+const landscapeReady = followOrientation(
+  get<HTMLDialogElement>('#turn-phone'),
+  () => {
+    if (!s || failed) return
+    release()
+    finishSmoke(undefined, false)
+    audio.pause()
+    void commit()
+  },
+  () => {
+    if (!s || failed || document.hidden) return
+    if (current && !modal.open) open(current)
+    else if (!current) audio.unlock()
+  },
+)
 async function start() {
   try {
+    await landscapeReady
     s = await save.open()
     render()
     const entry = s.phase === 'CAUGHT' ? 'catch' : s.phase === 'AIM' ? 'menu' : 'resume'
