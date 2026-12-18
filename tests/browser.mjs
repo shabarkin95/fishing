@@ -133,6 +133,12 @@ try {
     const png = 'reports/' + (name === 'chromium' ? '' : name) + 'view' + w + '.png'
     assert.ok(fs.statSync(png).size > w * h * 0.35, 'Scene missing at ' + w)
   }
+  await size(844, 390)
+  const controls = await p.locator('#hud nav').boundingBox()
+  const bait = await btn('bait').boundingBox()
+  const smoke = await btn('smoke').boundingBox()
+  assert.ok(controls.x > 422 && controls.x + controls.width > 800)
+  assert.ok(bait && smoke && bait.x + bait.width <= smoke.x && smoke.y < controls.y)
   console.log(name, '9 viewport sizes passed')
   await size(390, 844)
   assert.equal(await p.locator('#target,.status').count(), 0)

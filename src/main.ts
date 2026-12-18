@@ -95,6 +95,7 @@ function open(id: string) {
     if (!document.hidden) audio.unlock()
     return
   }
+  modal.dataset.section = id
   modal.innerHTML = panel(id, s, tab, save.current, pending)
   if (!modal.open) {
     const intro = get('#intro')

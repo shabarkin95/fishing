@@ -5,7 +5,10 @@ import {
   Crown,
   Trophy,
   ListChecks,
-  CircleDot,
+  Compass,
+  Waves,
+  Store,
+  Landmark,
   MapPin,
   Sun,
   Maximize,
@@ -34,7 +37,7 @@ import {
   Moon,
   type IconNode,
 } from 'lucide'
-import { type Game, type Catch, distance } from '../core/model'
+import { type Game, type Catch } from '../core/model'
 import { labels, kinds, item, items, species, fish, rarities, canSell } from '../data/catalog'
 import { left, utcDay } from '../core/progress'
 import { guide } from '../data/guide'
@@ -83,7 +86,7 @@ export function hud(s: Game) {
     bite = p === 'BITE',
     b = s.gear.bait
   return `<header><button class="place" data-id="pond">${ic(MapPin)}<span>${lakeName(s.journal.place)}<small id="clock"></small></span></button>${balances(s)}${circle('full', 'Полный экран', Maximize)}${circle('menu', 'Пауза', Pause)}${circle('hide', 'Скрыть интерфейс · Коснитесь неба, чтобы вернуть', EyeOff)}</header>
- ${fight ? `<aside class="fight"><div>Натяжение <b id="load"></b></div><div class="track"><i></i></div><div><span id="tired"></span><span id="dist"></span></div><progress max="1"></progress></aside>` : ''}
+ ${fight ? `<aside class="fight"><div>Натяжение <b id="load"></b></div><div class="track"><i></i></div><div><span id="tired"></span></div><progress max="1"></progress></aside>` : ''}
  <div class="gear">${canSmoke(s) ? `<button data-id="smoke" aria-label="Сигареты" title="Сигареты · Удерживайте для затяжки" style="--left:${(s.puffs / drawsPerStick) * 100}%">${ic(Cigarette)}<small>${s.cigarettes || s.puffs ? s.cigarettes : '+'}</small></button>` : ''}${circle('inventory', 'Рюкзак', Backpack)}${circle('shop', 'Магазин', ShoppingBasket)}</div>
  <button class="bait" data-id="bait" aria-label="Наживка · ${item(b).name}"><i>${thumbnail(b)}</i><span>${b === 'free' ? '∞' : s.stock[b]}</span></button>
  <nav>${btn('cast', 'Заброс', FishingRod, aim ? 'gold' : '', !['AIM', 'WAIT', 'NIBBLE'].includes(p))}${btn('pull', 'Тянуть', RotateCw, bite || fight ? 'gold' : '', !bite && p !== 'FIGHT')}</nav>`
@@ -109,8 +112,11 @@ export function live(s: Game) {
     (s.phase === 'SNAGGED' ? 'Зацеп' : pct(r.tension)) +
     ' · ' +
     { rod: 'удочка', reel: 'катушка', line: 'леска', float: '', bait: '' }[r.weak]
-  document.querySelector<HTMLElement>('.track i')!.style.left = pct(Math.min(1, r.tension))
-  document.querySelector('#dist')!.textContent = distance(r).toFixed(1) + ' м'
+  const fill = document.querySelector<HTMLElement>('.track i')!
+  const t = Math.min(1, r.tension)
+  const hue = t < 0.7 ? 129 - 90 * (t / 0.7) ** 10 : Math.max(2, 39 - 185 * (t - 0.7))
+  fill.style.width = pct(t)
+  fill.style.setProperty('--load-color', `hsl(${hue} 90% 56%)`)
   document.querySelector('#tired')!.textContent = 'Усталость ' + pct(r.fatigue)
   document.querySelector('progress')!.value = r.fatigue
 }
@@ -212,7 +218,7 @@ export function panel(id: string, s: Game, tab: Tab, current: Snap, pending?: Sn
     case 'menu':
       return page(
         'Рыбалка',
-        `${banner(j.place)}${balances(s)}${btn('close', s.phase === 'AIM' ? 'На рыбалку' : 'Продолжить', Play, 'gold wide')}${['FIGHT', 'SNAGGED'].includes(s.phase) ? btn('giveup', 'Отпустить рыбу', Fish, 'wide') : ''}<div class="grid">${btn('shop', 'Магазин', ShoppingBasket)}${btn('inventory', 'Рюкзак', Backpack)}${btn('profile', 'Профиль', UserRound)}${btn('pond', 'Водоёмы', MapPin)}${btn('catalog', 'Рыбы', BookOpen)}${btn('museum', 'Музей', Trophy)}${btn('tasks', 'Задания', ListChecks)}${btn('wheel', 'Колесо', CircleDot)}${btn('settings', 'Настройки', Settings)}${btn('help', 'Как играть', HelpCircle)}</div><small>Версия 0.2.0-beta.1 · Тестовая сборка</small>${materials}`,
+        `${banner(j.place)}${balances(s)}${btn('close', s.phase === 'AIM' ? 'На рыбалку' : 'Продолжить', Play, 'gold wide')}${['FIGHT', 'SNAGGED'].includes(s.phase) ? btn('giveup', 'Отпустить рыбу', Fish, 'wide') : ''}<div class="grid menu-grid">${btn('shop', 'Магазин', Store)}${btn('inventory', 'Рюкзак', Backpack)}${btn('profile', 'Профиль', UserRound)}${btn('pond', 'Водоёмы', Waves)}${btn('catalog', 'Рыбы', BookOpen)}${btn('museum', 'Музей', Landmark)}${btn('tasks', 'Задания', ListChecks)}${btn('wheel', 'Колесо', Compass)}${btn('settings', 'Настройки', Settings)}${btn('help', 'Как играть', HelpCircle)}</div><small>Версия 0.2.0-beta.2 · Тестовая сборка</small>${materials}`,
       )
     case 'resume':
       return page(
@@ -393,7 +399,7 @@ export function panel(id: string, s: Game, tab: Tab, current: Snap, pending?: Sn
     default:
       return page(
         'Как играть',
-        '<ol><li>Выберите воду и нажмите «Заброс» или Enter. Во время ожидания можно выбрать новую точку или повторить заброс.</li><li>Когда поплавок нырнёт, зажмите «Тянуть», пробел или R. Рыба зацепится сразу.</li><li>Тяните в зелёной зоне. При оранжевой или красной подсветке отпустите кнопку и дождитесь снижения натяжения. Долгая слабина даёт рыбе уйти.</li><li>При зацепе ослабьте леску. Подведите рыбу к берегу и выберите награду.</li></ol><p>Кнопка с перечёркнутым глазом скрывает интерфейс. Коснитесь неба, чтобы вернуть его. Клавиша H переключает режим.</p><p>Стрелки — прицел, I — рюкзак, Esc — пауза. В настройках можно увеличить время на реакцию.</p>' +
+        '<ol><li>Выберите воду и нажмите «Заброс» или Enter. Во время ожидания можно выбрать новую точку или повторить заброс.</li><li>Когда поплавок нырнёт, зажмите «Тянуть», пробел или R. Рыба зацепится сразу.</li><li>Тяните в зелёной зоне. При оранжевой или красной подсветке отпустите кнопку и дождитесь снижения натяжения. При 100% рыба срывается, возможен обрыв лески. Долгая слабина тоже даёт рыбе уйти.</li><li>При зацепе ослабьте леску. Подведите рыбу к берегу и выберите награду.</li></ol><p>Кнопка с перечёркнутым глазом скрывает интерфейс. Коснитесь неба, чтобы вернуть его. Клавиша H переключает режим.</p><p>Стрелки — прицел, I — рюкзак, Esc — пауза. В настройках можно увеличить время на реакцию.</p>' +
           btn('close', 'На рыбалку', Check, 'wide gold'),
       )
   }

@@ -3,7 +3,7 @@ import { lakes, eco, item, fish, strengths, lengths } from '../data/catalog'
 import { registerCatch } from './progress'
 import { log, rescue } from './economy'
 import { fight, takeBait } from './physics'
-export const waitScale = 0.25
+
 export const emptyWait = 10
 export const range = (s: Game) => Math.min(item(s.gear.rod).castM!, item(s.gear.reel).castM!)
 export const valid = (s: Game, p: Point) => water(p) && p.y >= 1.6 && distance(p) <= range(s)
@@ -36,9 +36,8 @@ for (const lake of lakes.slice(2)) {
   const total = raw.reduce((n, v) => n + v, 0)
   populations[lake.id] = Object.fromEntries(pool.map((f, i) => [f.id, (100 * raw[i]) / total]))
 }
-export function weights(s: Game) {
-  const p = s.rig,
-    b = s.gear.bait
+export function weights(s: Game, b = s.gear.bait) {
+  const p = s.rig
   return fish.map((f) => {
     const base = populations[s.journal.place][f.id] ?? 0,
       a = strengths[f.id][b === 'free' ? 'bait_01' : b]
@@ -62,7 +61,7 @@ export function rarityOdds(percentile: number) {
 export function plan(s: Game) {
   const w = weights(s),
     sum = w.reduce((x, y) => x + y),
-    f = fish[pick(s, w)],
+    f = fish[pick(s, sum ? w : weights(s, 'free'))],
     band = pick(s, eco.weightBandProbabilities)
   const bounds = [0, 0.35, 0.65, 0.88, 1],
     within = random(s),
@@ -85,12 +84,13 @@ export function plan(s: Game) {
         eco.biteScenarios.map((b) => b.p),
       )
     ]
-  const wait =
-    !sum || !scenario.minSec
-      ? -1
-      : waitScale *
-        (scenario.minSec + random(s) * (scenario.maxSec! - scenario.minSec)) *
-        clamp(73 / sum, 0.5, 2.5)
+  const timing = scenario.minSec ?? 12
+  const wait = clamp(
+    (timing + random(s) * ((scenario.maxSec ?? timing) - timing)) *
+      clamp(64 / (sum || 40), 0.65, 1.4) * 0.65,
+    3,
+    8.5,
+  )
   const quick = f.behavior === 'bursts',
     silent = quick && random(s) < 0.38
   return {
@@ -102,7 +102,7 @@ export function plan(s: Game) {
       // Keep the bite timing and fight RNG unchanged for the same cast.
       rarity: pick({ seed: s.seed ^ 0x4d83ab39 }, rarityOdds(percentile)),
     },
-    wait: wait < 0 ? -1 : Math.max(1, 6 * Math.tanh(wait / 6)),
+    wait,
     window:
       (silent
         ? 0.7 + random(s) * 0.8
@@ -179,7 +179,7 @@ export function hook(s: Game) {
     s.phase = 'FIGHT'
     s.stats.hooks++
     s.rig.line = distance(s.rig) - 0.32
-    s.rig.tension = 0.2
+    s.rig.tension = 0.16
     s.rig.z = 0.25
     s.timer = 0
   } else if (['WAIT', 'NIBBLE'].includes(s.phase)) finish(s, 'miss')
@@ -200,7 +200,10 @@ export function tick(s: Game, pull = false) {
       break
     case 'WAIT':
       if (p.wait < 0) {
-        if (s.timer >= emptyWait) finish(s, 'empty')
+        if (s.timer >= emptyWait) {
+          if (!s.stock[s.gear.bait]) finish(s, 'empty')
+          else go(p.nibble ? 'NIBBLE' : 'BITE')
+        }
       } else if (s.timer >= p.wait) go(p.nibble ? 'NIBBLE' : 'BITE')
       break
     case 'NIBBLE':

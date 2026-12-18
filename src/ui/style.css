@@ -1263,3 +1263,78 @@ article progress {
 .earned {
   background: linear-gradient(110deg, #ffebb3, #fff9ea);
 }
+
+.fight .track {
+  overflow: hidden;
+  background: #102a3a;
+  border-color: #9dc0cc;
+}
+.fight .track i {
+  inset: 0 auto 0 0;
+  transform: none;
+  width: 0;
+  height: 100%;
+  background: linear-gradient(#ffffff6b, transparent 70%), var(--load-color, #52dc69);
+  box-shadow: 0 0 8px var(--load-color, #52dc69);
+}
+@media (max-height: 510px) and (orientation: landscape) {
+  #hud nav {
+    left: auto;
+    right: max(var(--edge), env(safe-area-inset-right));
+    transform: none;
+  }
+  #hud .fight {
+    left: 50%;
+    top: max(var(--edge), env(safe-area-inset-top));
+    width: clamp(220px, 42vw, 350px);
+    padding: 8px 14px;
+    font-size: 13px;
+  }
+  #hud .bait,
+  #hud .gear [data-id='smoke'] {
+    display: flex;
+    right: max(var(--edge), env(safe-area-inset-right));
+    bottom: calc(var(--bottom) + 100px);
+    min-height: 44px;
+    height: 44px;
+  }
+  #hud .bait {
+    right: calc(max(var(--edge), env(safe-area-inset-right)) + 54px);
+    padding: 4px 8px;
+  }
+  #hud .bait i {
+    width: 32px;
+    height: 32px;
+  }
+  #hud .gear [data-id='smoke'] {
+    position: fixed;
+    width: 44px;
+  }
+}
+dialog[data-section='menu'] {
+  border-radius: 16px;
+  border-color: #69827e;
+  background: linear-gradient(155deg, #253f41, #142a33);
+  font-family: system-ui, sans-serif;
+}
+dialog[data-section='menu'] .heading {
+  background: #223b40;
+}
+dialog[data-section='menu'] h2 {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-weight: 700;
+  letter-spacing: 0.045em;
+}
+.menu-grid button {
+  justify-content: flex-start;
+  border: 1px solid #718a85;
+  border-radius: 9px;
+  background: #294850;
+  box-shadow: 0 2px 3px #12262c;
+  text-shadow: none;
+}
+.menu-grid button svg {
+  color: #dec38a;
+  stroke-width: 1.65;
+  flex-shrink: 0;
+}

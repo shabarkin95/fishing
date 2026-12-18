@@ -34,8 +34,8 @@ describe('Вываживание и вода', () => {
     const s = initial(17)
     cast(s)
     const p = s.plan!
-    expect(p.wait).toBeCloseTo(1)
-    expect(p.window).toBeCloseTo(3.14123412349)
+    expect(p.wait).toBeGreaterThanOrEqual(3)
+    expect(p.window).toBeGreaterThan(0.7)
     s.phase = 'NIBBLE'
     p.fake = true
     s.timer = p.nibble
@@ -47,7 +47,20 @@ describe('Вываживание и вода', () => {
     tick(s)
     expect(s.phase).toBe('WAIT')
     tick(s)
-    expect(s.phase).toBe('AIM')
+    expect(s.phase).toBe(p.nibble ? 'NIBBLE' : 'BITE')
+  })
+  it('доводит заброс с наживкой до поклёвки за 3–15 секунд', () => {
+    for (let seed = 1; seed <= 120; seed++) {
+      const s = initial(seed)
+      expect(cast(s)).toBe(true)
+      let ticks = 0
+      while (s.phase !== 'BITE' && ticks < Math.floor(15 / dt)) {
+        tick(s)
+        ticks++
+      }
+      expect(s.phase).toBe('BITE')
+      expect(ticks * dt).toBeGreaterThanOrEqual(3)
+    }
   })
   it('увеличивает выносливость и после килограмма, плавно усиливает среднюю рыбу', () => {
     expect(endurance(2.5)).toBeGreaterThan(endurance(1))
@@ -67,7 +80,7 @@ describe('Вываживание и вода', () => {
     for (let i = 0; i < 48; i++) tick(s, true)
     expect(s.phase).toBe('FIGHT')
     expect(s.rig.burst).toBeGreaterThan(1.5)
-    expect(s.rig.tension).toBeGreaterThan(0.78)
+    expect(s.rig.tension).toBeGreaterThan(0.5)
     const { line, tension } = s.rig
     tick(s, false)
     expect(s.rig.tension).toBeGreaterThan(tension * 0.8)

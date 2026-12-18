@@ -75,20 +75,10 @@ export function fight(s: Game, pull: boolean) {
   const near = clamp((7 - d) / 5)
   const nx = r.x / Math.max(0.05, d),
     ny = r.y / Math.max(0.05, d)
-  const radial = r.vx * nx + r.vy * ny
-  // The brake retains accumulated load while winding, even on an inward turn.
-  // Outward runs and weak gear make it rise faster. Releasing bleeds it off.
-  const fighting = kg >= 0.22
-  const winding =
-    clamp((kg - 0.1) / 0.32, 0.35, 1) *
-    (0.045 +
-      Math.min(0.83, 0.34 * load ** 0.87) * (0.51 + 0.49 * fresh) * (0.68 + 0.32 * r.burst) +
-      0.08 * Math.max(0, radial))
-  const ceiling = fighting ? 1.12 : 0.45 + size * 0.95
-  const release = 0.96 + 0.32 * r.tension - 0.22 * clamp(effort / 3)
-  r.tension = pull
-    ? Math.max(r.tension, Math.min(ceiling, r.tension + dt * winding))
-    : Math.max(0, r.tension - dt * release)
+  // Keep the gauge smooth while the fish continues to change direction.
+  const winding = 0.045 + 0.30 * load ** 0.82
+  const release = 0.48 + 0.36 * r.tension
+  r.tension = clamp(r.tension + dt * (pull ? winding : -release))
   r.weak = (['line', 'rod', 'reel'] as const)[limits.indexOf(limit)]
 
   // Steering uses the seeded, persistent heading. A hard run can pull line
@@ -135,14 +125,9 @@ export function fight(s: Game, pull: boolean) {
   if (s.health[rod] === 0) return 'rod'
   if (s.health[reel] === 0) return 'reel'
   if (r.slack > 2 && random(s) < hazard(0.32)) return 'lost'
-  if (r.tension >= 0.9 && random(s) < hazard(risk(r.tension))) {
-    const weights = [
-      (limit / limits[0]) ** 4,
-      0.7 * (limit / limits[1]) ** 4,
-      0.25 * (limit / limits[2]) ** 4,
-    ]
-    const n = random(s) * weights.reduce((a, b) => a + b)
-    return n < weights[0] ? 'line' : n < weights[0] + weights[1] ? 'rod' : 'reel'
+  if (r.tension >= 1) {
+    const breakChance = clamp(risk(1) * (0.65 + load), 0.08, 0.65)
+    return random(s) < breakChance ? 'line' : 'lost'
   }
   if (!stuck && distance(r) <= eco.catchZoneM && r.z < 0.45 && r.tension >= 0.15) return 'caught'
 }

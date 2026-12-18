@@ -89,8 +89,7 @@ describe('Пруд', () => {
       expect(Math.abs(counts[i] / 1e5 - v / w.reduce((a, b) => a + b))).toBeLessThan(0.005),
     )
     r.forEach((n, i) => expect(Math.abs(n / 1e5 - eco.rarityProbabilities[i])).toBeLessThan(0.005))
-    expect(empty).toBeGreaterThan(2700)
-    expect(empty).toBeLessThan(3300)
+    expect(empty).toBe(0)
     expect(Math.min(fast, slow, fake)).toBeGreaterThan(1000)
   })
   it('нулевое предпочтение исключает хищника', () => {
@@ -155,7 +154,7 @@ describe('Пруд', () => {
     for (let i = 0; i < 1800 && t.phase === 'FIGHT'; i++) tick(t)
     expect(t.stats.lost).toBe(1)
   })
-  it('перегрузка может сломать удочку и оборвать только одну леску', () => {
+  it('при полной нагрузке рыба уходит, иногда с одной леской', () => {
     const seen = new Set()
     for (let i = 0; i < 300; i++) {
       const s = active(i)
@@ -174,7 +173,9 @@ describe('Пруд', () => {
         expect(s.stock.line_01).toBe(2)
         seen.add('line')
       }
-      if (s.health.rod_02 === 0) seen.add('rod')
+      else seen.add('lost')
+      expect(s.stats.lost).toBe(1)
+      expect(s.stats.caught).toBe(0)
     }
     expect(seen.size).toBe(2)
   })
