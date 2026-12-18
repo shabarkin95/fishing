@@ -155,7 +155,7 @@ try {
   assert.equal(manifest.orientation, 'landscape')
   await phone.setViewportSize({ width: 844, height: 390 })
   await rotate.waitFor({ state: 'hidden' })
-  await phone.locator('#modal[open] [data-id=close]').tap()
+  await phone.getByRole('button', { name: 'На рыбалку' }).tap()
   await phone.locator('#hud [data-id=cast]').tap()
   await phone.locator('#hud[data-phase=WAIT]').waitFor()
   await phone.setViewportSize({ width: 390, height: 844 })
