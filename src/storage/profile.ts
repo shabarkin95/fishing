@@ -1,7 +1,9 @@
+import { periods, skies } from '../core/conditions'
+import { pearls } from '../data/pearls'
 import { version } from '../../package.json'
 import { z } from 'zod'
 import { lakes, item, items, kinds, species } from '../data/catalog'
-import { type Game, journal, initial, water } from '../core/model'
+import { type Game, journal, initial, initialConditions, water } from '../core/model'
 import { valid } from '../core/fishing'
 const uint = z.int().nonnegative(),
   positive = z.number().nonnegative(),
@@ -12,6 +14,7 @@ const specimen = z.object({
   g: uint.positive().max(25000),
   cm: uint.positive().max(150),
   rarity: uint.max(3),
+  pearl: z.literal(true).optional(),
 })
 const template = initial(1)
 const exact = <T>(t: Record<string, unknown>, schema: z.ZodType<T>) =>
@@ -27,6 +30,12 @@ const options = z
   )
   .extend({ radio: uint.max(100).default(template.settings.radio) })
 const place = z.string().refine((id) => lakes.some((l) => l.id === id))
+const trophy = specimen.extend({
+  date: uint.max(8640000000000000),
+  seconds: uint,
+  place,
+  gear: exact(template.gear, z.string()),
+})
 const book = z.strictObject({
   seed: uint.max(4294967295),
   place,
@@ -45,19 +54,18 @@ const book = z.strictObject({
   tasks: z
     .array(z.object({ fish: z.string().refine((id) => !!species(id)), count: uint.max(4) }))
     .length(3),
-  trophies: z.record(
-    z.string(),
-    specimen.extend({
-      rarity: uint.min(2).max(3),
-      date: uint.max(8640000000000000),
-      seconds: uint,
-      place,
-      gear: exact(template.gear, z.string()),
-    }),
-  ),
+  trophies: z.record(z.string(), trophy.extend({ rarity: uint.min(2).max(3) })),
+  pearls: z.record(place, trophy.extend({ pearl: z.literal(true) })).default({}),
 })
 const payload = z.strictObject({
   journal: book.optional(),
+  conditions: z
+    .strictObject({
+      clock: z.enum(['auto', ...periods]),
+      sky: z.enum(['auto', ...skies]),
+      seed: uint.max(4294967295),
+    })
+    .optional(),
   seed: uint.max(4294967295),
   phase: z.enum(['AIM', 'CASTING', 'WAIT', 'NIBBLE', 'BITE', 'FIGHT', 'SNAGGED', 'CAUGHT']),
   timer: positive,
@@ -130,6 +138,7 @@ export function validate(data: unknown) {
     throw Error('Недопустимые данные сохранения')
   }
   s.journal ??= journal(s.seed)
+  s.conditions ??= initialConditions(s.seed)
   const j = s.journal
   if (
     !j.open.includes('loc_01') ||
@@ -141,6 +150,15 @@ export function validate(data: unknown) {
     bad()
   for (const [id, t] of Object.entries(j.trophies))
     if (t.fish !== id || !j.open.includes(t.place) || kinds.some((k) => item(t.gear[k])?.type !== k))
+      bad()
+  for (const [id, t] of Object.entries(j.pearls))
+    if (
+      t.place !== id ||
+      !j.open.includes(id) ||
+      t.fish !== pearls[id]?.fish ||
+      t.g !== pearls[id].g ||
+      kinds.some((k) => item(t.gear[k])?.type !== k)
+    )
       bad()
   if (!water(s.rig) || (s.phase === 'AIM') !== !s.plan || (s.phase === 'AIM' && !valid(s, s.rig))) bad()
   for (const k of kinds) {
@@ -157,6 +175,7 @@ export function validate(data: unknown) {
       f = species(c.fish)
     if (
       c.id !== s.stats.casts ||
+      (c.pearl && (pearls[j.place]?.fish !== c.fish || pearls[j.place]?.g !== c.g)) ||
       c.g < f.minWeightKg * 1000 ||
       c.g > f.maxWeightKg * 1000 ||
       s.ledger.includes('done/' + c.id)

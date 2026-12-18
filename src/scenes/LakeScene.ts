@@ -1,4 +1,5 @@
-import { weather, atmosphere } from './weather'
+import { atmosphere } from './weather'
+import { clock, weather } from '../core/conditions'
 import Phaser from 'phaser'
 import { scenery } from '../data/catalog'
 import { Surface, nearShore } from './water'
@@ -21,6 +22,7 @@ export function startLake(
     h = 0
     painted = false
     last = 0
+    appearance = ''
     surface = new Surface(sound)
     winding = new Winding()
     landedAt = -1
@@ -64,7 +66,16 @@ export function startLake(
           ),
         ),
         resize = this.w !== w || this.h !== h || this.dpr !== dpr
-      if (!w || !h || (!resize && (!play || now - this.last < (s.settings.eco ? 31 : 14)))) return
+      const appearance = [
+        s.journal.place,
+        s.conditions.clock,
+        s.conditions.sky,
+        s.conditions.seed,
+      ].join('/')
+      const changed = appearance !== this.appearance
+      if (!w || !h || (!changed && !resize && (!play || now - this.last < (s.settings.eco ? 31 : 14))))
+        return
+      this.appearance = appearance
       if (resize) {
         this.w = w
         this.h = h
@@ -88,35 +99,45 @@ export function startLake(
       c.imageSmoothingQuality = 'high'
       const img = (id: string) => this.textures.get(id).getSourceImage() as HTMLImageElement
       const horizon = horizonAt(w, h)
-      const width = Math.max(w + 6, (horizon * 1672) / 371),
-        left = Math.min(0, Math.max(w - width, (w - width) * (0.27 + 0.23 * clamp(w / h - 1))))
-      const height = (width * 371) / 1672
-      const water = img(s.journal.place === 'loc_01' ? 'water' : scenery[s.journal.place] + '-water'),
-        H = h - horizon
-      // Preserve the short reflections next to the bank, opening up the foreground.
-      const { wind } = weather(s.time)
+      const panorama = img(scenery[s.journal.place])
+      const water = img(s.journal.place === 'loc_01' ? 'water' : scenery[s.journal.place] + '-water')
+      const width = Math.max(w + 6, (horizon * panorama.width) / panorama.height)
+      const left = (w - width) * (0.27 + 0.23 * clamp(w / h - 1))
+      const height = (width * panorama.height) / panorama.width
+      const H = h - horizon
+      const sky = weather(s)
+      const { wind } = sky
       const river = s.journal.place === 'loc_03' || s.journal.place === 'loc_05'
-      const reflected = Math.min(H * 0.61, width * 0.223)
-      // Copy from immutable images. Copying a canvas for every strip can
-      // force a full surface readback in WebKit.
-      c.drawImage(img(scenery[s.journal.place]), left, horizon - height - 0.1, width, height + 1)
-      c.drawImage(water, 0, 0, 1672, 330, left, horizon, width, reflected + 1)
-      c.drawImage(water, 0, 330, 1672, 240, left, horizon + reflected, width, H - reflected)
+      const reflected = Math.min(H * 0.53, width * 0.229)
+      const split = Math.round(water.height * 0.46)
+      c.drawImage(panorama, left, horizon - height - 0.1, width, height + 1)
+      c.drawImage(water, 0, 0, water.width, split, left, horizon, width, reflected + 1)
+      c.drawImage(
+        water,
+        0,
+        split,
+        water.width,
+        water.height - split,
+        left,
+        horizon + reflected,
+        width,
+        H - reflected,
+      )
       if (!s.settings.reduce) {
-        const stride = this.slow > 20 || s.settings.eco ? 6 : 2
-        const srcWidth = ((w + 6) * 1672) / width
-        c.imageSmoothingQuality = 'low'
+        const stride = this.slow > 20 || s.settings.eco ? 6 : 3
+        const srcWidth = ((w + 6) * water.width) / width
+        c.imageSmoothingQuality = 'medium'
         for (let y = 1; y < reflected - stride; y += stride) {
           const dx =
             (Math.sin(y * 0.19 + t * 1.6) + Math.sin(y * 0.61 - t * 1.23)) *
             Math.min(1, y / 20) *
-            (1.45 + wind * 1.35)
+            (1.35 + wind * 1.35)
           c.drawImage(
             water,
-            Math.max(0, ((-left - 3) * 1672) / width),
-            (y / reflected) * 330,
+            Math.max(0, ((-left - 3) * water.width) / width),
+            (y / reflected) * split,
             srcWidth,
-            ((stride + 0.2) * 330) / reflected,
+            ((stride + 0.2) * split) / reflected,
             Math.max(left, -3) + dx,
             horizon + y,
             w + 6,
@@ -125,6 +146,12 @@ export function startLake(
         }
         c.imageSmoothingQuality = 'high'
       }
+      const grade = c.createLinearGradient(0, 0, 0, h)
+      grade.addColorStop(0, '#123b4e14')
+      grade.addColorStop(horizon / h, '#113f5212')
+      grade.addColorStop(1, '#09374863')
+      c.fillStyle = grade
+      c.fillRect(0, 0, w, h)
       // Crisp, tapered glints at several scales move independently of the panorama.
       for (let i = 1; i <= (this.slow > 20 || s.settings.eco ? 96 : 240); i++) {
         const u = (i * 0.618033989) % 1,
@@ -157,7 +184,7 @@ export function startLake(
         c.lineWidth = 1.6
         c.stroke()
       }
-      atmosphere(c, w, h, horizon, s.time, s.settings.reduce)
+      atmosphere(c, w, h, horizon, t, s.settings.reduce, sky)
       nearShore(c, w, h, project({ x: 0, y: 0 }).y)
       const p = project(s.rig)
       const b = img('bank'),
@@ -173,9 +200,19 @@ export function startLake(
       c.drawImage(b, -bw * 0.49, h - bh * 0.66, bw * 0.66, bh * 0.66)
       c.restore()
       tackle(c, s, p, img('grip'), img('crank'), this.winding, this.landedAt, w, h, t)
-      const dusk = clamp(-Math.cos((s.time / 2400 + 0.33 - 0.5) * Math.PI * 2) * 1.6, 0, 0.46)
-      c.fillStyle = 'rgba(14,32,81,' + dusk + ')'
+      const { hour, period } = clock(s)
+      const sun = Math.cos(((hour - 13) / 24) * Math.PI * 2)
+      const dark = clamp(0.13 - 0.62 * sun, 0, 0.67)
+      const shade = c.createLinearGradient(0, 0, 0, h)
+      shade.addColorStop(0, 'rgba(7,26,54,' + dark + ')')
+      shade.addColorStop(horizon / h, 'rgba(9,43,59,' + dark * 0.76 + ')')
+      shade.addColorStop(1, 'rgba(3,35,53,' + dark * 0.87 + ')')
+      c.fillStyle = shade
       c.fillRect(0, 0, w, h)
+      if (period === 'morning' || period === 'evening') {
+        c.fillStyle = period === 'evening' ? '#e5a06024' : '#ffe2aa15'
+        c.fillRect(0, 0, w, h)
+      }
       breath.draw(c, s, w, h)
       c.restore()
       if (!this.painted) {

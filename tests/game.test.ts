@@ -1,5 +1,15 @@
 import { describe, it, expect } from 'vitest'
-import { aim, cast, hook, cancel, plan, rarityOdds, tick, weights } from '../src/core/fishing'
+import {
+  aim,
+  cast,
+  hook,
+  cancel,
+  plan,
+  pearlChance,
+  rarityOdds,
+  tick,
+  weights,
+} from '../src/core/fishing'
 import { hazard, risk } from '../src/core/physics'
 import { initial, dt, type Game } from '../src/core/model'
 import { value, buy, repair, repairCost, settle, equip, rescue } from '../src/core/economy'
@@ -85,9 +95,11 @@ describe('Пруд', () => {
       else if (p.wait > 5.5) slow++
       if (p.fake) fake++
     }
-    w.forEach((v, i) =>
-      expect(Math.abs(counts[i] / 1e5 - v / w.reduce((a, b) => a + b))).toBeLessThan(0.005),
-    )
+    const q = pearlChance(s)
+    w.forEach((v, i) => {
+      const expected = ((1 - q) * v) / w.reduce((a, b) => a + b) + (fish[i].id === 'fish_010' ? q : 0)
+      expect(Math.abs(counts[i] / 1e5 - expected)).toBeLessThan(0.005)
+    })
     r.forEach((n, i) => expect(Math.abs(n / 1e5 - eco.rarityProbabilities[i])).toBeLessThan(0.005))
     expect(empty).toBe(0)
     expect(Math.min(fast, slow, fake)).toBeGreaterThan(1000)

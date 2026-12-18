@@ -28,8 +28,8 @@ function gradient(c: C, x: number, y: number, u: number, v: number, colors: stri
   colors.forEach((s, i) => g.addColorStop(i / (colors.length - 1), s))
   return g
 }
-const steel = ['#203848', '#abc4d3', '#fff', '#94acc1', '#37495d', '#152134'],
-  dark = '#101d2a'
+const steel = ['#203848', '#a6c3bd', '#fff3d4', '#91b2b0', '#37495d', '#152134'],
+  dark = '#0d2832'
 function reel(c: C, a: number, crankAngle: number, model: string) {
   const light = model !== 'reel_01'
   const enamel =
@@ -73,7 +73,7 @@ function reel(c: C, a: number, crankAngle: number, model: string) {
       0,
       26,
       0,
-      light ? enamel : ['#94461c', '#ffbe32', '#ffec93', '#d96a16', '#6e2b14'],
+      light ? enamel : ['#94461c', '#d7a849', '#ffdfa0', '#ad761b', '#6e2b14'],
     ),
   )
   for (const radius of [22.8, 24.5]) disc(c, 0, 0, radius, radius, '#0000', '#673c226e', 0.7)
@@ -284,9 +284,9 @@ export function tackle(
   c.rotate(tilt)
   c.fillStyle = dark
   c.fillRect(-1.6, -31, 3.2, 46)
-  c.fillStyle = '#ff5a22'
+  c.fillStyle = '#e66c39'
   c.fillRect(-1.6, -31, 3.2, 9)
-  disc(c, 0, -30.5, 2.15, 2.2, '#ff5426', dark, 0.7)
+  disc(c, 0, -30.5, 2.15, 2.2, '#e66c39', dark, 0.7)
   c.fillStyle = '#ffe565'
   c.fillRect(-1.65, -24, 3.3, 2.6)
   c.fillStyle = '#fff7e2'
@@ -295,7 +295,7 @@ export function tackle(
     feather ? 0.48 : s.gear.float === 'float_03' ? 1.18 : s.gear.float === 'float_04' ? 0.7 : 1,
     feather ? 1.45 : 1,
   )
-  disc(c, 0, -5, 8, 12, gradient(c, -7, 0, 8, 0, ['#abc1ce', '#fff', '#e7e4d3', '#638389']), dark, 1.15)
+  disc(c, 0, -5, 8, 12, gradient(c, -7, 0, 8, 0, ['#91b0ae', '#fff2d5', '#e3d5ad', '#536c6d']), dark, 1.15)
   c.beginPath()
   c.ellipse(0, -5, 8, 12, 0, Math.PI, tau)
   c.fillStyle = gradient(
@@ -308,7 +308,7 @@ export function tackle(
       ? ['#929606', '#ffff45', '#ebff17', '#759707']
       : s.gear.float === 'float_03'
         ? ['#e16708', '#ffc43b', '#ff9708', '#ac4403']
-        : ['#b12611', '#ff5e30', '#fc2916', '#a20d06'],
+        : ['#b12611', '#ee7946', '#d6482c', '#a20d06'],
   )
   c.fill()
   disc(c, 0, -5, 8, 1.4, dark)
@@ -326,7 +326,7 @@ export function tackle(
         ? [dark, '#8e101a', '#ffdada', '#ff7d60', '#ca1b22', '#771a2f', dark]
         : forest
           ? ['#172e33', '#1d6659', '#9ce98a', '#47ac65', '#27805c', '#124642', dark]
-          : [dark, '#a5471a', '#ffe2a0', '#ffbe55', '#ff8a24', '#af410d', dark]
+          : [dark, '#336269', '#fdf0c6', '#c4ae73', '#a97d42', '#28454d', dark]
   for (let j = 0; j < colors.length; j++) {
     const path = (u: number, offset: number) => {
       const a = rod(u),

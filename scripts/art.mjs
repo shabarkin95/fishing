@@ -17,18 +17,28 @@ async function save(im, path, from, pivot = [0.5, 0.5]) {
     status: 'review',
   })
 }
-for (const [id, y, h] of [
-  ['shore', 0, 371],
-  ['water', 371, 570],
-])
-  await save(
-    sharp(source + 'pond.png')
-      .extract({ left: 0, top: y, width: 1672, height: h })
-      .webp({ quality: 93 }),
-    'environments/' + id + '.webp',
-    'ImageGen / pond.png',
-    [0, 0],
-  )
+// Each full panorama has its own waterline. Keep native dimensions on both sides.
+for (const [file, land, water, line] of [
+  ['pond', 'shore', 'water', 409],
+  ['forest', 'forest', 'forest-water', 371],
+  ['oka', 'oka', 'oka-water', 380],
+  ['seliger', 'seliger', 'seliger-water', 365],
+  ['don', 'don', 'don-water', 369],
+]) {
+  const name = source + file + '.png'
+  const { width, height } = await sharp(name).metadata()
+  for (const [id, top, rows] of [
+    [land, 0, line],
+    [water, line, height - line],
+  ]) {
+    await save(
+      sharp(name).extract({ left: 0, top, width, height: rows }).webp({ quality: 96, effort: 5 }),
+      'environments/' + id + '.webp',
+      'ImageGen / ' + file + '.png',
+      [0, 0],
+    )
+  }
+}
 await save(
   sharp(source + 'bank.png')
     .resize(1250)
@@ -125,46 +135,16 @@ for (const [i, name] of ['grip', 'crank'].entries()) {
   await save(
     sharp(source + 'arms.png')
       .extract({ left: i * 627, top: 0, width: 627, height: 1254 })
-      .resize(502)
-      .webp({ quality: 94 }),
+      .webp({ quality: 96 }),
     'equipment/' + name + '.webp',
     'ImageGen / arms.png',
     i ? [36 / 627, 359 / 1254] : [361 / 627, 65 / 1254],
   )
 }
-for (const [id, y, height] of [
-  ['forest', 0, 371],
-  ['forest-water', 371, 570],
-])
-  await save(
-    sharp(source + 'forest.png')
-      .extract({ left: 0, top: y, width: 1672, height })
-      .webp({ quality: 93 }),
-    'environments/' + id + '.webp',
-    'ImageGen / forest.png',
-    [0, 0],
-  )
 for (const file of ['angler.webp', 'icons/180.png', 'icons/192.png', 'icons/512.png']) {
   if (registry.some((a) => a.file === file)) continue
   const { width, height } = await sharp(root + file).metadata()
   registry.push({ file, width, height, source: 'Player reference / ImageGen' })
-}
-for (const [row, id] of ['oka', 'seliger', 'don'].entries()) {
-  const line = [238, 201, 211][row]
-  for (const [suffix, top, h, height] of [
-    ['', 1, line - 1, 371],
-    ['-water', line, 511 - line, 570],
-  ]) {
-    await save(
-      sharp(source + 'rivers.png')
-        .extract({ left: 0, top: row * 512 + top, width: 1024, height: h })
-        .resize(1672, height, { fit: 'fill' })
-        .webp({ quality: 94 }),
-      'environments/' + id + suffix + '.webp',
-      'ImageGen / rivers.png',
-      [0, 0],
-    )
-  }
 }
 for (const [i, num] of [8, 9, 14, 15, 16, 17, 18, 19, 20, 0, 60, 61, 66, 69, 70, 71].entries()) {
   if (!num) continue

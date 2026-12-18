@@ -4,7 +4,7 @@
     "file": "environments/shore.webp",
     "source": "ImageGen / pond.png",
     "width": 1672,
-    "height": 371,
+    "height": 409,
     "pivot": [
       0,
       0
@@ -18,7 +18,119 @@
     "file": "environments/water.webp",
     "source": "ImageGen / pond.png",
     "width": 1672,
+    "height": 532,
+    "pivot": [
+      0,
+      0
+    ],
+    "version": 1,
+    "license": "Original project artwork",
+    "status": "review"
+  },
+  {
+    "id": "environments/forest",
+    "file": "environments/forest.webp",
+    "source": "ImageGen / forest.png",
+    "width": 1672,
+    "height": 371,
+    "pivot": [
+      0,
+      0
+    ],
+    "version": 1,
+    "license": "Original project artwork",
+    "status": "review"
+  },
+  {
+    "id": "environments/forest-water",
+    "file": "environments/forest-water.webp",
+    "source": "ImageGen / forest.png",
+    "width": 1672,
     "height": 570,
+    "pivot": [
+      0,
+      0
+    ],
+    "version": 1,
+    "license": "Original project artwork",
+    "status": "review"
+  },
+  {
+    "id": "environments/oka",
+    "file": "environments/oka.webp",
+    "source": "ImageGen / oka.png",
+    "width": 1672,
+    "height": 380,
+    "pivot": [
+      0,
+      0
+    ],
+    "version": 1,
+    "license": "Original project artwork",
+    "status": "review"
+  },
+  {
+    "id": "environments/oka-water",
+    "file": "environments/oka-water.webp",
+    "source": "ImageGen / oka.png",
+    "width": 1672,
+    "height": 561,
+    "pivot": [
+      0,
+      0
+    ],
+    "version": 1,
+    "license": "Original project artwork",
+    "status": "review"
+  },
+  {
+    "id": "environments/seliger",
+    "file": "environments/seliger.webp",
+    "source": "ImageGen / seliger.png",
+    "width": 1672,
+    "height": 365,
+    "pivot": [
+      0,
+      0
+    ],
+    "version": 1,
+    "license": "Original project artwork",
+    "status": "review"
+  },
+  {
+    "id": "environments/seliger-water",
+    "file": "environments/seliger-water.webp",
+    "source": "ImageGen / seliger.png",
+    "width": 1672,
+    "height": 576,
+    "pivot": [
+      0,
+      0
+    ],
+    "version": 1,
+    "license": "Original project artwork",
+    "status": "review"
+  },
+  {
+    "id": "environments/don",
+    "file": "environments/don.webp",
+    "source": "ImageGen / don.png",
+    "width": 1672,
+    "height": 369,
+    "pivot": [
+      0,
+      0
+    ],
+    "version": 1,
+    "license": "Original project artwork",
+    "status": "review"
+  },
+  {
+    "id": "environments/don-water",
+    "file": "environments/don-water.webp",
+    "source": "ImageGen / don.png",
+    "width": 1672,
+    "height": 572,
     "pivot": [
       0,
       0
@@ -381,8 +493,8 @@
     "id": "equipment/grip",
     "file": "equipment/grip.webp",
     "source": "ImageGen / arms.png",
-    "width": 502,
-    "height": 1004,
+    "width": 627,
+    "height": 1254,
     "pivot": [
       0.5757575757575758,
       0.051834130781499205
@@ -395,39 +507,11 @@
     "id": "equipment/crank",
     "file": "equipment/crank.webp",
     "source": "ImageGen / arms.png",
-    "width": 502,
-    "height": 1004,
+    "width": 627,
+    "height": 1254,
     "pivot": [
       0.05741626794258373,
       0.2862838915470494
-    ],
-    "version": 1,
-    "license": "Original project artwork",
-    "status": "review"
-  },
-  {
-    "id": "environments/forest",
-    "file": "environments/forest.webp",
-    "source": "ImageGen / forest.png",
-    "width": 1672,
-    "height": 371,
-    "pivot": [
-      0,
-      0
-    ],
-    "version": 1,
-    "license": "Original project artwork",
-    "status": "review"
-  },
-  {
-    "id": "environments/forest-water",
-    "file": "environments/forest-water.webp",
-    "source": "ImageGen / forest.png",
-    "width": 1672,
-    "height": 570,
-    "pivot": [
-      0,
-      0
     ],
     "version": 1,
     "license": "Original project artwork",
@@ -438,90 +522,6 @@
     "width": 1024,
     "height": 1536,
     "source": "Player reference / ImageGen"
-  },
-  {
-    "id": "environments/oka",
-    "file": "environments/oka.webp",
-    "source": "ImageGen / rivers.png",
-    "width": 1672,
-    "height": 371,
-    "pivot": [
-      0,
-      0
-    ],
-    "version": 1,
-    "license": "Original project artwork",
-    "status": "review"
-  },
-  {
-    "id": "environments/oka-water",
-    "file": "environments/oka-water.webp",
-    "source": "ImageGen / rivers.png",
-    "width": 1672,
-    "height": 570,
-    "pivot": [
-      0,
-      0
-    ],
-    "version": 1,
-    "license": "Original project artwork",
-    "status": "review"
-  },
-  {
-    "id": "environments/seliger",
-    "file": "environments/seliger.webp",
-    "source": "ImageGen / rivers.png",
-    "width": 1672,
-    "height": 371,
-    "pivot": [
-      0,
-      0
-    ],
-    "version": 1,
-    "license": "Original project artwork",
-    "status": "review"
-  },
-  {
-    "id": "environments/seliger-water",
-    "file": "environments/seliger-water.webp",
-    "source": "ImageGen / rivers.png",
-    "width": 1672,
-    "height": 570,
-    "pivot": [
-      0,
-      0
-    ],
-    "version": 1,
-    "license": "Original project artwork",
-    "status": "review"
-  },
-  {
-    "id": "environments/don",
-    "file": "environments/don.webp",
-    "source": "ImageGen / rivers.png",
-    "width": 1672,
-    "height": 371,
-    "pivot": [
-      0,
-      0
-    ],
-    "version": 1,
-    "license": "Original project artwork",
-    "status": "review"
-  },
-  {
-    "id": "environments/don-water",
-    "file": "environments/don-water.webp",
-    "source": "ImageGen / rivers.png",
-    "width": 1672,
-    "height": 570,
-    "pivot": [
-      0,
-      0
-    ],
-    "version": 1,
-    "license": "Original project artwork",
-    "status": "review"
   },
   {
     "id": "fish/fish_008",

@@ -1,3 +1,4 @@
+import { pearls } from '../data/pearls'
 import { eco, lakes, species, strengths, fish } from '../data/catalog'
 import { random, pick, type Game, type Catch } from './model'
 
@@ -31,8 +32,8 @@ export function registerCatch(s: Game, c: Catch, now = Date.now()) {
   if (c.id <= p.last) return
   p.last = c.id
   p.reward = ''
-  if (c.rarity >= 2 && (!p.trophies[c.fish] || p.trophies[c.fish].g < c.g))
-    p.trophies[c.fish] = {
+  if (c.pearl && pearls[p.place]?.fish === c.fish && !p.pearls[p.place])
+    p.pearls[p.place] = {
       ...c,
       place: p.place,
       date: now,

@@ -308,7 +308,6 @@ try {
   await phase('BITE')
   assert.equal(await p.locator('#hud nav button').count(), 2)
   assert.equal(await p.locator('[data-id=hook]').count(), 0)
-  await shot('bite')
   const box = await btn('pull').boundingBox()
   await p.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
   await p.mouse.down()

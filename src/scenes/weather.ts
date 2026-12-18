@@ -1,13 +1,5 @@
-import { clamp } from '../core/model'
-export function weather(time: number) {
-  const slot = Math.floor(time / 150) % 8
-  const fade = clamp(Math.min(time % 150, 150 - (time % 150)) / 14)
-  return {
-    rain: slot === 3 ? fade : 0,
-    fog: slot === 6 ? fade : 0,
-    wind: slot === 2 || slot === 5 ? fade : 0,
-  }
-}
+import type { weather } from '../core/conditions'
+
 export function atmosphere(
   c: CanvasRenderingContext2D,
   w: number,
@@ -15,8 +7,8 @@ export function atmosphere(
   horizon: number,
   time: number,
   reduce: boolean,
+  { rain, fog }: ReturnType<typeof weather>,
 ) {
-  const { rain, fog } = weather(time)
   if (!rain && !fog) return
   c.save()
   if (fog) {
@@ -27,7 +19,8 @@ export function atmosphere(
     c.globalAlpha = fog * 0.82
     c.fillStyle = mist
     c.fillRect(0, 0, w, h)
-  } else {
+  }
+  if (rain) {
     c.globalAlpha = rain * 0.24
     c.fillStyle = '#192e52'
     c.fillRect(0, 0, w, h)

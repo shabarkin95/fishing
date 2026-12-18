@@ -1,7 +1,9 @@
+import { periods, skies } from './core/conditions'
 import { travel, spin, left } from './core/progress'
 import '@fontsource-variable/nunito'
 import '@fontsource-variable/comfortaa'
 import './ui/style.css'
+import './ui/panels.css'
 import { dt, type Game } from './core/model'
 import { aim, cancel, cast, hook, tick, valid } from './core/fishing'
 import { settle, buy, equip, repair, buyPack, drawsPerStick } from './core/economy'
@@ -159,7 +161,7 @@ function changed(previous: Game['phase']) {
       ready = true
       if (!failed) {
         render()
-        if (s.plan!.catch.rarity >= 2) void audio.celebrate()
+        if (s.plan!.catch.pearl || s.plan!.catch.rarity >= 2) void audio.celebrate()
         open('catch')
       }
     })
@@ -412,6 +414,18 @@ async function action(command: string) {
     case 'close':
       open('')
       return
+    case 'clock':
+    case 'sky': {
+      if (current !== 'conditions') return
+      if (id === 'clock' && (key === 'auto' || periods.some((mode) => mode === key)))
+        s.conditions.clock = key as typeof s.conditions.clock
+      if (id === 'sky' && (key === 'auto' || skies.some((mode) => mode === key)))
+        s.conditions.sky = key as typeof s.conditions.sky
+      live(s)
+      void commit()
+      open('conditions')
+      return
+    }
     case 'radio':
       radio.toggle()
       return

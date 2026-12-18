@@ -1,3 +1,5 @@
+import { biteActivity, clock, weather } from './conditions'
+import { pearls } from '../data/pearls'
 import { clamp, depth, distance, dt, pick, random, rig, water, type Game, type Point } from './model'
 import { lakes, eco, item, fish, strengths, lengths } from '../data/catalog'
 import { registerCatch } from './progress'
@@ -38,12 +40,22 @@ for (const lake of lakes.slice(2)) {
 }
 export function weights(s: Game, b = s.gear.bait) {
   const p = s.rig
+  const { index } = clock(s)
+  const { rain, wind, fog } = weather(s)
   return fish.map((f) => {
     const base = populations[s.journal.place][f.id] ?? 0,
       a = strengths[f.id][b === 'free' ? 'bait_01' : b]
     const zone = Math.abs(p.x) > 7 ? (f.behavior === 'bursts' ? 1.5 : 0.92) : 1
     const bottom = clamp(1 + (depth(p) - 1.2) * (f.behavior === 'short' ? -0.24 : 0.12), 0.45, 1.4)
-    return ((base * a) / 100) * zone * bottom * (b === 'free' ? 0.5 : 1)
+    const climate = 1 - 0.12 * wind + 0.1 * fog + rain * (f.behavior === 'cautious' ? -0.12 : 0.13)
+    return (
+      ((base * a) / 100) *
+      zone *
+      bottom *
+      biteActivity(f.id, index) *
+      climate *
+      (b === 'free' ? 0.5 : 1)
+    )
   })
 }
 // The percentile is uniform within the species' available weight range.
@@ -58,10 +70,19 @@ export function rarityOdds(percentile: number) {
     legendary + 0.0075 * shift,
   ]
 }
+export function pearlChance(s: Game) {
+  const trophy = pearls[s.journal.place]
+  const bait = s.gear.bait === 'free' ? 'bait_01' : s.gear.bait
+  if (!trophy || !strengths[trophy.fish][bait]) return 0
+  return Math.min(0.012, trophy.chance * biteActivity(trophy.fish, clock(s).index))
+}
 export function plan(s: Game) {
   const w = weights(s),
     sum = w.reduce((x, y) => x + y),
-    f = fish[pick(s, sum ? w : weights(s, 'free'))],
+    ordinary = fish[pick(s, sum ? w : weights(s, 'free'))],
+    trophy = pearls[s.journal.place],
+    pearl = random({ seed: s.seed ^ 0x31a25a7f }) < pearlChance(s),
+    f = pearl ? fish.find(({ id }) => id === trophy.fish)! : ordinary,
     band = pick(s, eco.weightBandProbabilities)
   const bounds = [0, 0.35, 0.65, 0.88, 1],
     within = random(s),
@@ -70,7 +91,7 @@ export function plan(s: Game) {
     percentile = bands.slice(0, band).reduce((sum, p) => sum + p, 0) + bands[band] * within
   let kg = f.minWeightKg + (f.maxWeightKg - f.minWeightKg) * t
   if (f.id === 'fish_021' && s.gear.bait !== 'bait_23') kg = 0.3 + 1.2 * t
-  const g = Math.round(kg * 1000),
+  const g = pearl ? trophy.g : Math.round(kg * 1000),
     [a, b] = lengths[f.id]
   const cm = Math.round(
     a +
@@ -87,7 +108,8 @@ export function plan(s: Game) {
   const timing = scenario.minSec ?? 12
   const wait = clamp(
     (timing + random(s) * ((scenario.maxSec ?? timing) - timing)) *
-      clamp(64 / (sum || 40), 0.65, 1.4) * 0.65,
+      clamp(64 / (sum || 40), 0.65, 1.4) *
+      0.65,
     3,
     8.5,
   )
@@ -96,6 +118,7 @@ export function plan(s: Game) {
   return {
     catch: {
       fish: f.id,
+      ...(pearl ? { pearl: true as const } : {}),
       id: s.stats.casts,
       g,
       cm,

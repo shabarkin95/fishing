@@ -43,9 +43,24 @@ try {
   // Every top-level panel and equipment tab must fit a small phone in both orientations.
   for (const [width, height] of [
     [320, 568],
+    [568, 320],
     [844, 390],
   ]) {
     await p.setViewportSize({ width, height })
+    if (width > height) {
+      const visible = await p
+        .locator('#modal .menu-grid button, #modal .menu-start .gold')
+        .evaluateAll((buttons) =>
+          buttons.every((button) => {
+            const r = button.getBoundingClientRect()
+            return (
+              r.bottom <= innerHeight &&
+              button.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))
+            )
+          }),
+        )
+      assert.ok(visible, 'Main menu actions fit ' + width + '×' + height)
+    }
     const checkPanel = async () => {
       const dialog = p.locator('dialog[open]')
       assert.ok(await dialog.getByRole('heading', { level: 2 }).isVisible())
@@ -63,6 +78,7 @@ try {
       'museum',
       'tasks',
       'wheel',
+      'conditions',
       'settings',
       'help',
     ]) {
@@ -135,8 +151,21 @@ try {
   assert.equal(test.stock.rod_04, 1)
   assert.equal(test.stock.line_04, 10)
   assert.ok(test.stock.bait_23 >= 50)
+  await sandbox.locator('#modal [data-id="menu"]').click()
+  await sandbox.locator('#modal [data-id="conditions"]').click()
+  await sandbox.locator('[data-id="clock/night"]').click()
+  await sandbox.locator('[data-id="sky/rain"]').click()
+  assert.ok(await sandbox.locator('[data-id="clock/night"].active').count())
+  await sandbox.locator('#modal [data-id="menu"]').click()
+  await sandbox.locator('#modal [data-id="profile"]').click()
+  const changedDownload = sandbox.waitForEvent('download')
+  await sandbox.locator('#modal [data-id="export"]').click()
+  const changed = JSON.parse(fs.readFileSync(await (await changedDownload).path(), 'utf8')).payload
+  assert.equal(changed.conditions.clock, 'night')
+  assert.equal(changed.conditions.sky, 'rain')
   assert.notEqual(test.coins, snap.payload.coins)
   await sandbox.locator('dialog [data-id="close"]').click()
+  assert.match(await sandbox.locator('#clock').innerText(), /01:00 · Ночь/)
   await sandbox.locator('header [data-id="pond"]').click()
   assert.equal(await sandbox.locator('dialog [data-id^="travel/"]:enabled').count(), 5)
   assert.match(await btn('pond').innerText(), /Дон/)

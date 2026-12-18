@@ -1,6 +1,19 @@
 import { eco, items, type Kind } from '../data/catalog'
+import type { Conditions } from './conditions'
+export const initialConditions = (seed: number): Conditions => ({
+  clock: 'auto',
+  sky: 'auto',
+  seed: (seed ^ 0x7f4a15b3) >>> 0,
+})
+
 export type Point = { x: number; y: number }
-export type Catch = { id: number; fish: string; g: number; cm: number; rarity: number }
+export type Catch = { id: number; fish: string; g: number; cm: number; rarity: number; pearl?: true }
+export type Trophy = Catch & {
+  date: number
+  seconds: number
+  place: string
+  gear: Record<Kind, string>
+}
 export type Phase = 'AIM' | 'CASTING' | 'WAIT' | 'NIBBLE' | 'BITE' | 'FIGHT' | 'SNAGGED' | 'CAUGHT'
 export const rig = () => ({
   x: 4.7,
@@ -36,15 +49,14 @@ export function journal(seed: number) {
     kits: 0,
     coupons: 0,
     tasks: ['fish_001', 'fish_006', 'fish_010'].map((fish) => ({ fish, count: 0 })),
-    trophies: {} as Record<
-      string,
-      Catch & { date: number; seconds: number; place: string; gear: Record<Kind, string> }
-    >,
+    trophies: {} as Record<string, Trophy>,
+    pearls: {} as Record<string, Trophy>,
   }
 }
 export function initial(seed: number) {
   return {
     journal: journal(seed),
+    conditions: initialConditions(seed),
     seed: seed >>> 0,
     phase: 'AIM' as Phase,
     timer: 0,

@@ -1,5 +1,5 @@
 import profiles from '../../data/audio_profiles.json'
-import { weather } from '../scenes/weather'
+import { clock, weather } from '../core/conditions'
 import { makeCough } from './cough'
 import type { Game } from '../core/model'
 import { makeSplash } from './splash'
@@ -158,7 +158,7 @@ export class PondAudio {
     if (!this.ctx || !this.water) return
     const index = Number(s.journal.place.slice(-2)) - 1
     const mix = profiles[index]
-    const { rain, wind } = weather(t)
+    const { rain, wind } = weather(s)
     this.water.gain.setTargetAtTime(
       ((mix.waterGain * 0.28 +
         0.07 * rain +
@@ -170,7 +170,7 @@ export class PondAudio {
       this.ctx.currentTime,
       0.12,
     )
-    if (t > this.bird) {
+    if (clock(s).period !== 'night' && t > this.bird) {
       this.bird =
         t + mix.birdIntervalSec[0] + (mix.birdIntervalSec[1] - mix.birdIntervalSec[0]) * Math.random()
       for (let i = 0; i < 3; i++)

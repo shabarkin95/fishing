@@ -1,3 +1,5 @@
+import { biteActivity, clock, periodNames, periods, skies, skyNames, weather } from '../core/conditions'
+import { pearls, pearlStatus } from '../data/pearls'
 import { version } from '../../package.json'
 import {
   createElement,
@@ -91,22 +93,25 @@ export function hud(s: Game) {
     fight = ['BITE', 'FIGHT', 'SNAGGED'].includes(p),
     bite = p === 'BITE',
     b = s.gear.bait
-  return `<header>${circle('radio', 'Радио', RadioIcon)}<button class="place" data-id="pond">${ic(MapPin)}<span>${lakeName(s.journal.place)}<small id="clock"></small></span></button>${balances(s)}${circle('full', 'Полный экран', Maximize)}${circle('menu', 'Пауза', Pause)}${circle('hide', 'Скрыть интерфейс · Коснитесь неба, чтобы вернуть', EyeOff)}</header>
+  return `<header>${circle('radio', 'Радио', RadioIcon)}<output class="field-clock"></output><button class="place" data-id="pond">${ic(MapPin)}<span>${lakeName(s.journal.place)}<small id="clock"></small></span></button>${balances(s)}${circle('full', 'Полный экран', Maximize)}${circle('menu', 'Пауза', Pause)}${circle('hide', 'Скрыть интерфейс · Коснитесь неба, чтобы вернуть', EyeOff)}</header>
  ${fight ? `<aside class="fight"><div>Натяжение <b id="load"></b></div><div class="track"><i></i></div><div><span id="tired"></span></div><progress max="1"></progress></aside>` : ''}
  <div class="gear">${canSmoke(s) ? `<button data-id="smoke" aria-label="Сигареты" title="Сигареты · Удерживайте для затяжки" style="--left:${(s.puffs / drawsPerStick) * 100}%">${ic(Cigarette)}<small>${s.cigarettes || s.puffs ? s.cigarettes : '+'}</small></button>` : ''}${circle('inventory', 'Рюкзак', Backpack)}${circle('shop', 'Магазин', ShoppingBasket)}</div>
  <button class="bait" data-id="bait" aria-label="Наживка · ${item(b).name}"><i>${thumbnail(b)}</i><span>${b === 'free' ? '∞' : s.stock[b]}</span></button>
  <nav>${btn('cast', 'Заброс', FishingRod, aim ? 'gold' : '', !['AIM', 'WAIT', 'NIBBLE'].includes(p))}${btn('pull', 'Тянуть', RotateCw, bite || fight ? 'gold' : '', !bite && p !== 'FIGHT')}</nav>`
 }
 export function live(s: Game) {
-  const hour = ((s.time / 2400 + 0.33) % 1) * 24
-  const clock = document.querySelector<HTMLElement>('#clock')!
-  if (clock.dataset.minute !== String(Math.floor(hour * 60))) {
-    clock.dataset.minute = String(Math.floor(hour * 60))
-    clock.innerHTML =
-      ic(hour < 6 || hour >= 21 ? Moon : Sun) +
-      [Math.floor(hour), Math.floor(hour * 60) % 60].map((x) => String(x).padStart(2, '0')).join(':') +
-      ' · ' +
-      (hour < 6 || hour >= 21 ? 'Ночь' : hour < 11 ? 'Утро' : hour < 17 ? 'День' : 'Вечер')
+  const { hour, period } = clock(s)
+  const { sky } = weather(s)
+  const now = Math.floor(hour * 60) + '/' + sky
+  const stamp = [Math.floor(hour), Math.floor(hour * 60) % 60]
+    .map((x) => String(x).padStart(2, '0'))
+    .join(':')
+  for (const display of document.querySelectorAll<HTMLElement>('#clock, .field-clock')) {
+    if (display.dataset.minute === now) continue
+    display.dataset.minute = now
+    display.innerHTML =
+      ic(period === 'night' ? Moon : Sun) + '<span>' + stamp + ' · ' + periodNames[period] + '</span>'
+    display.title = skyNames[sky]
   }
   if (!['BITE', 'FIGHT', 'SNAGGED'].includes(s.phase)) return
   const r = s.rig,
@@ -129,14 +134,33 @@ export function live(s: Game) {
 export const tabs = [...kinds, 'repair', 'extras'] as const
 export type Tab = (typeof tabs)[number]
 const tabIcons: Record<Tab, IconNode> = {
-  rod: FishingRod, reel: RotateCw, line: Circle, float: MapPin, bait: Fish,
-  repair: Wrench, extras: Package,
+  rod: FishingRod,
+  reel: RotateCw,
+  line: Circle,
+  float: MapPin,
+  bait: Fish,
+  repair: Wrench,
+  extras: Package,
 }
 const sectionIcons: Record<string, IconNode> = {
-  menu: FishingRod, resume: Pause, giveup: Fish, pond: Waves, catalog: BookOpen,
-  tasks: ListChecks, museum: Landmark, wheel: Compass, shop: Store, inventory: Backpack,
-  catch: Fish, awards: Trophy, profile: UserRound, confirm: Upload,
-  settings: Settings, install: Download, help: HelpCircle,
+  menu: FishingRod,
+  resume: Pause,
+  giveup: Fish,
+  pond: Waves,
+  catalog: BookOpen,
+  tasks: ListChecks,
+  museum: Landmark,
+  wheel: Compass,
+  shop: Store,
+  inventory: Backpack,
+  catch: Fish,
+  awards: Trophy,
+  profile: UserRound,
+  confirm: Upload,
+  conditions: Sun,
+  settings: Settings,
+  install: Download,
+  help: HelpCircle,
 }
 function goods(s: Game, tab: Tab, shop: boolean) {
   const sale = tab === 'repair'
@@ -147,7 +171,7 @@ function goods(s: Game, tab: Tab, shop: boolean) {
     })
     .sort((a, b) => a.kg - b.kg)
   const weak = limits[0]
-  return `${balances(s)}<small>Оснастка · ${+weak.kg.toFixed(2)} кг · заброс до ${range(s)} м${weak.kg < limits[2].kg ? ' · ограничивает «' + weak.name + '»' : ''}</small>${s.journal.kits || s.journal.coupons ? '<small>Ремнаборы · ' + s.journal.kits + ' · Купоны · ' + s.journal.coupons + '<br>Применяются автоматически при платном ремонте и покупке снастей. Скидка 10%, до 100 монет.</small>' : ''}<div class="tabs">${tabs.map((t) => btn('tab/' + t, t === 'extras' ? 'Прочее' : labels[t], tabIcons[t], t === tab ? 'active' : '')).join('')}</div>
+  return `<div class="partition goods-shell"><aside class="partition-side"><div role="group" class="tabs goods-tabs" aria-label="Категории снастей">${tabs.map((t) => btn('tab/' + t, t === 'extras' ? 'Прочее' : labels[t], tabIcons[t], t === tab ? 'active' : '')).join('')}${btn(shop ? 'inventory' : 'shop', shop ? 'Рюкзак' : 'Магазин', shop ? Backpack : ShoppingBasket, 'tab-link')}</div>${balances(s)}<small>Оснастка · ${+weak.kg.toFixed(2)} кг · заброс до ${range(s)} м${weak.kg < limits[2].kg ? ' · ограничивает «' + weak.name + '»' : ''}</small>${s.journal.kits || s.journal.coupons ? '<small>Ремнаборы · ' + s.journal.kits + ' · Купоны · ' + s.journal.coupons + '<br>Применяются автоматически при платном ремонте и покупке снастей. Скидка 10%, до 100 монет.</small>' : ''}</aside><section class="partition-list" aria-label="Список снастей">
  ${tab === 'extras' ? `<article><i class="product pack"><b>20</b></i><section><strong>Сигареты</strong><small>Пачка × ${packSize} · В запасе ${s.cigarettes}</small><small>Осталось затяжек в начатой сигарете — ${s.puffs}</small></section>${shop ? btn('pack', coins(packPrice), undefined, 'gold', s.coins < packPrice || !canSmoke(s)) : ''}</article><p>Удерживайте кнопку с сигаретой на берегу или во время ожидания. Отпустите для выдоха. В одной сигарете ${drawsPerStick} затяжек.</p>` : ''}
  ${s.phase !== 'AIM' && tab !== 'extras' ? '<p>Смена снастей и покупки доступны между забросами.</p>' : ''}
  ${items
@@ -189,7 +213,7 @@ function goods(s: Game, tab: Tab, shop: boolean) {
  ${btn((sale ? 'fix' : shop ? 'buy' : 'equip') + '/' + id, sale ? (hp === 1 ? 'Исправно' : price ? coins(price) : 'Починить') : shop ? (owned && !['line', 'bait'].includes(i.type) ? status : coins(price)) : on ? 'Выбрано' : 'Выбрать', undefined, 'gold', disabled)}</article>`
    })
    .join('')}
- ${btn(shop ? 'inventory' : 'shop', shop ? 'Открыть рюкзак' : 'В магазин', shop ? Backpack : ShoppingBasket, 'wide')}`
+ </section></div>`
 }
 const date = (v: string) => new Date(v).toLocaleString('ru')
 const short = (e: Snap) =>
@@ -235,7 +259,7 @@ export function panel(id: string, s: Game, tab: Tab, current: Snap, pending?: Sn
     case 'menu':
       return page(
         'Русская <em>рыбалка</em>',
-        `${banner(j.place)}${testMode ? '<p class="test-profile">Тестовый профиль · Все доступные водоёмы и снасти открыты</p>' : ''}${balances(s)}${btn('close', s.phase === 'AIM' ? 'На рыбалку' : 'Продолжить', Play, 'gold wide')}${['FIGHT', 'SNAGGED'].includes(s.phase) ? btn('giveup', 'Отпустить рыбу', Fish, 'wide') : ''}<div class="grid menu-grid">${btn('shop', 'Магазин', Store)}${btn('inventory', 'Рюкзак', Backpack)}${btn('profile', 'Профиль', UserRound)}${btn('pond', 'Водоёмы', Waves)}${btn('catalog', 'Рыбы', BookOpen)}${btn('museum', 'Музей', Landmark)}${btn('tasks', 'Задания', ListChecks)}${btn('wheel', 'Колесо', Compass)}${btn('settings', 'Настройки', Settings)}${btn('help', 'Как играть', HelpCircle)}</div><small>Версия ${version} · Тестовая сборка</small>${materials}`,
+        `<div class="menu-start">${banner(j.place)}${testMode ? '<p class="test-profile">Тестовый профиль · Все доступные водоёмы и снасти открыты</p>' : ''}${balances(s)}${btn('close', s.phase === 'AIM' ? 'На рыбалку' : 'Продолжить', Play, 'gold wide')}${['FIGHT', 'SNAGGED'].includes(s.phase) ? btn('giveup', 'Отпустить рыбу', Fish, 'wide') : ''}</div><div class="menu-options"><div class="grid menu-grid">${btn('shop', 'Магазин', Store)}${btn('inventory', 'Рюкзак', Backpack)}${btn('profile', 'Профиль', UserRound)}${btn('pond', 'Водоёмы', Waves)}${btn('catalog', 'Рыбы', BookOpen)}${btn('museum', 'Музей', Landmark)}${btn('tasks', 'Задания', ListChecks)}${btn('wheel', 'Колесо', Compass)}${btn('conditions', 'Время и погода', Sun)}${btn('settings', 'Настройки', Settings)}${btn('help', 'Как играть', HelpCircle)}</div><small>Версия ${version} · Тестовая сборка</small>${materials}</div>`,
       )
     case 'resume':
       return page(
@@ -252,21 +276,19 @@ export function panel(id: string, s: Game, tab: Tab, current: Snap, pending?: Sn
       return page(
         'Водоёмы',
         balances(s) +
+          '<div class="water-gallery">' +
           lakes
             .map((l) => {
               const owned = j.open.includes(l.id),
                 here = j.place === l.id
               return (
-                '<div class="water-card">' + banner(l.id) +
-                '<small>Игровой водоём · ' +
+                '<div class="water-card">' +
+                banner(l.id) +
+                '<small class="lake-meta">' +
                 l.speciesIds.length +
-                ' видов</small>' +
-                '<p>' +
-                l.scenery +
-                ' · ' +
-                'снасть от ' +
+                ' видов · снасть от ' +
                 l.recommendedKg +
-                ' кг</p>' +
+                ' кг</small>' +
                 btn(
                   'travel/' + l.id,
                   here ? 'На рыбалку' : owned ? 'Перейти' : 'Открыть за ' + l.unlockStars + ' ★',
@@ -274,29 +296,36 @@ export function panel(id: string, s: Game, tab: Tab, current: Snap, pending?: Sn
                   'wide gold',
                   !here && (s.phase !== 'AIM' || (!owned && s.starCents < l.unlockStars * 100)),
                 ) +
-                btn('catalog/' + l.id, 'Рыбы водоёма', BookOpen, 'wide') + '</div>'
+                btn('catalog/' + l.id, 'Рыбы водоёма', BookOpen, 'wide') +
+                '</div>'
               )
             })
             .join('') +
+          '</div>' +
           (s.phase !== 'AIM' ? '<small>Переезд доступен между забросами.</small>' : ''),
       )
     case 'catalog': {
       return page(
         'Энциклопедия',
-        `<input id="query" type="search" placeholder="Поиск по названию" aria-label="Поиск рыб"><div class="filters"><select aria-label="Водоём" id="waters"><option value="">Все водоёмы</option>${lakes.map((l) => '<option value="' + l.id + '" ' + (detail === l.id ? 'selected' : '') + '>' + l.name + '</option>').join('')}</select><select id="known" aria-label="Улов"><option value="">Все виды</option><option value="yes">Пойманы</option><option value="no">Не пойманы</option></select><select id="grade" aria-label="Редкость рекорда"><option value="">Все рекорды</option>${rarities.map((r, i) => '<option value="' + i + '">' + r + '</option>').join('')}</select></div><small>Редкость личного рекорда · размеры и наживки в игре</small>${fish
+        `<div class="partition catalog-shell"><aside class="partition-side"><input id="query" type="search" placeholder="Поиск по названию" aria-label="Поиск рыб"><div class="filters"><select aria-label="Водоём" id="waters"><option value="">Все водоёмы</option>${lakes.map((l) => '<option value="' + l.id + '" ' + (detail === l.id ? 'selected' : '') + '>' + l.name + '</option>').join('')}</select><select id="known" aria-label="Улов"><option value="">Все виды</option><option value="yes">Пойманы</option><option value="no">Не пойманы</option></select><select id="grade" aria-label="Редкость рекорда"><option value="">Все рекорды</option>${rarities.map((r, i) => '<option value="' + i + '">' + r + '</option>').join('')}</select></div><small>Редкость личного рекорда · размеры и наживки в игре</small></aside><section class="partition-list entry-grid" aria-label="Виды рыб">${fish
           .map((f) => {
             const r = s.records[f.id],
               places = lakes.filter((l) => l.speciesIds.includes(f.id)),
               [latin, info] = guide[f.id]
-            return `<details class="entry" data-name="${f.name} ${latin}" data-water="${places.map((l) => l.id).join(' ')}" data-known="${r ? 'yes' : 'no'}" data-grade="${r?.rarity ?? ''}" ${detail && !places.some((l) => l.id === detail) ? 'hidden' : ''}><summary>${art(f.id)}<span>${f.name}<small>${latin}</small></span></summary><p>${info}</p><b>${gram(f.minWeightKg * 1000)} – ${gram(f.maxWeightKg * 1000)} · ${lengths[f.id].join('–')} см</b><p>${places.map((l) => l.name).join(' · ')}</p>Наживки · ${preferred(f.id)}<small>${r ? 'Поймано ' + r.count + ' · ' + gram(r.g) + ' · ' + rarities[r.rarity] : 'Пока без улова'}</small></details>`
+            return `<details class="entry" data-name="${f.name} ${latin}" data-water="${places.map((l) => l.id).join(' ')}" data-known="${r ? 'yes' : 'no'}" data-grade="${r?.rarity ?? ''}" ${detail && !places.some((l) => l.id === detail) ? 'hidden' : ''}><summary>${art(f.id)}<span>${f.name}<small>${latin}</small></span></summary><p>${info}</p><b>${gram(f.minWeightKg * 1000)} – ${gram(f.maxWeightKg * 1000)} · ${lengths[f.id].join('–')} см</b><p>${places.map((l) => l.name).join(' · ')}</p>Наживки · ${preferred(f.id)}<small>Активный клёв · ${periods
+              .filter((_, i) => biteActivity(f.id, i) >= 1.15)
+              .map((p) => periodNames[p].toLowerCase())
+              .join(
+                ', ',
+              )}</small><small>${r ? 'Поймано ' + r.count + ' · ' + gram(r.g) + ' · ' + rarities[r.rarity] : 'Пока без улова'}</small></details>`
           })
-          .join('')}<p id="none" hidden>Нет совпадений</p>`,
+          .join('')}<p id="none" hidden>Нет совпадений</p></section></div>`,
       )
     }
     case 'tasks':
       return page(
         'Задания',
-        `<b>Выполнено · ${j.completed}</b><p>Поймайте пять рыб одного вида. Награда поступит автоматически, а задание сменится. Прогресс сохраняется каждый день.</p>${j.tasks
+        `<b>Выполнено · ${j.completed}</b><p>Поймайте пять рыб одного вида. Награда поступит автоматически, а задание сменится. Прогресс сохраняется каждый день.</p><div class="task-grid">${j.tasks
           .map(
             (t) =>
               `<article>${art(t.fish)}<section><b>${species(t.fish).name} · ${t.count}/5</b><progress value="${t.count}" max="5"></progress><small>${lakes
@@ -304,15 +333,25 @@ export function panel(id: string, s: Game, tab: Tab, current: Snap, pending?: Sn
                 .map((l) => l.name)
                 .join(', ')}</small><small>${preferred(t.fish)}</small></section></article>`,
           )
-          .join('')}<small>Награда · 10–35 монет или 0,20–0,60 ★</small>`,
+          .join('')}</div><small>Награда · 10–35 монет или 0,20–0,60 ★</small>`,
       )
     case 'museum': {
-      const trophies = Object.values(j.trophies).sort((a, b) => b.g - a.g)
+      const trophies = Object.values(j.pearls)
       return page(
-        'Музей',
-        `<div class="shelf"><h3>Трофеи · ${trophies.length} / ${fish.length}</h3><p>Здесь остаётся самый тяжёлый эпический или легендарный улов каждого вида. Продажа и выпуск сохраняют трофей.</p>${trophies.map((c) => `<div class="catch r${c.rarity}"><div class="rank">${rarities[c.rarity]}</div>${card(c)}<small>${lakeName(c.place)} · ${new Date(c.date).toLocaleDateString('ru')} · ${c.seconds} с</small><small>${kinds.map((k) => item(c.gear[k]).name).join(' · ')}</small></div>`).join('')}</div>`,
+        'Кабинет трофеев',
+        `<div class="trophy-heading"><h3>Жемчужины · ${trophies.length} / ${lakes.length}</h3><small>По одному особому экземпляру на водоём</small></div>
+        <div class="trophy-gallery">${trophies.map((c) => `<div class="catch pearl"><div class="rank">${pearlStatus}</div>${card(c)}<small>${lakeName(c.place)} · ${new Date(c.date).toLocaleDateString('ru')}</small></div>`).join('')}</div>
+        <details class="entry"><summary>Где искать</summary><ul class="pearl-list">${lakes.map((l) => `<li>${l.name} · ${species(pearls[l.id].fish).name}${j.pearls[l.id] ? ' ✓' : ''}</li>`).join('')}</ul></details>`,
       )
     }
+    case 'conditions':
+      return page(
+        'Время и погода',
+        `<div class="conditions-grid">
+          <fieldset class="settings-group"><legend>${ic(Clock3)}Время суток</legend><div class="choice-grid">${(['auto', ...periods] as const).map((mode) => btn('clock/' + mode, periodNames[mode], mode === 'night' ? Moon : undefined, s.conditions.clock === mode ? 'active' : '')).join('')}</div></fieldset>
+          <fieldset class="settings-group"><legend>${ic(Sun)}Погода</legend><div class="choice-grid">${(['auto', ...skies] as const).map((mode) => btn('sky/' + mode, skyNames[mode], undefined, s.conditions.sky === mode ? 'active' : '')).join('')}</div></fieldset>
+        </div><small>Меняется независимо. Особенности клёва каждого вида есть в энциклопедии.</small>`,
+      )
     case 'wheel': {
       const remaining = left(s),
         rewards = eco.wheel.rewards
@@ -326,7 +365,7 @@ export function panel(id: string, s: Game, tab: Tab, current: Snap, pending?: Sn
               : 'Скидка 10%'
       return page(
         'Колесо удачи',
-        `<div class="wheel-stage"><div class="spinner" style="--target:${4 * 360 - (j.prize < 0 ? 0 : j.prize * 40 + 20)}deg">${rewards.map((r, i) => `<b style="--i:${i}">${i + 1}</b>`).join('')}</div></div><div class="win">${j.prize < 0 ? 'Испытайте удачу' : 'Выпало · ' + prize(rewards[j.prize])}</div>${btn('spin', 'Вращать · ' + remaining + ' из 3', RotateCw, 'wide gold', !remaining || s.phase !== 'AIM')}${s.phase !== 'AIM' ? '<small>Между забросами</small>' : ''}<small>Обновление в ${new Date((utcDay() + 1) * 86400000).toLocaleTimeString('ru', { hour: '2-digit', minute: '2-digit' })} по местному времени</small><dl>${rewards.map((r, i) => '<dt>' + (i + 1) + ' · ' + prize(r) + '</dt><dd>' + r.p + '%</dd>').join('')}</dl><small>Сектора одинакового размера. Шансы указаны в таблице.</small>`,
+        `<div class="wheel-columns"><div><div class="wheel-stage"><div class="spinner" style="--target:${4 * 360 - (j.prize < 0 ? 0 : j.prize * 40 + 20)}deg">${rewards.map((r, i) => `<b style="--i:${i}">${i + 1}</b>`).join('')}</div></div><div class="win">${j.prize < 0 ? 'Испытайте удачу' : 'Выпало · ' + prize(rewards[j.prize])}</div>${btn('spin', 'Вращать · ' + remaining + ' из 3', RotateCw, 'wide gold', !remaining || s.phase !== 'AIM')}${s.phase !== 'AIM' ? '<small>Между забросами</small>' : ''}<small>Обновление в ${new Date((utcDay() + 1) * 86400000).toLocaleTimeString('ru', { hour: '2-digit', minute: '2-digit' })} по местному времени</small></div><div><dl>${rewards.map((r, i) => '<dt>' + (i + 1) + ' · ' + prize(r) + '</dt><dd>' + r.p + '%</dd>').join('')}</dl><small>Сектора одинакового размера. Шансы указаны в таблице.</small></div></div>`,
       )
     }
     case 'shop':
@@ -336,11 +375,14 @@ export function panel(id: string, s: Game, tab: Tab, current: Snap, pending?: Sn
       const c = s.plan!.catch,
         v = value(c)
       const sales = canSell(c.fish)
-        ? '<div class="grid catch-rewards">' + btn('coins/' + c.id, coins(v), undefined, 'gold') + btn('starCents/' + c.id, stars(v)) + '</div>'
+        ? '<div class="grid catch-rewards">' +
+          btn('coins/' + c.id, coins(v), undefined, 'gold') +
+          btn('starCents/' + c.id, stars(v)) +
+          '</div>'
         : ''
       return page(
         'Ваш улов',
-        `<div class="catch r${c.rarity}"><div class="rank"><span>${ic([Circle, Diamond, Star, Crown][c.rarity])}</span><b>${rarities[c.rarity]}</b></div>${s.record ? '<small>Личный рекорд!</small>' : ''}${card(c)}${j.reward ? '<b>Задание · ' + j.reward + '</b>' : ''}</div>
+        `<div class="catch r${c.rarity} ${c.pearl ? 'pearl' : ''}"><div class="rank"><span>${ic(c.pearl ? Trophy : [Circle, Diamond, Star, Crown][c.rarity])}</span><b>${c.pearl ? pearlStatus : rarities[c.rarity]}</b></div>${s.record ? '<small>Личный рекорд!</small>' : ''}${card(c)}${j.reward ? '<b>Задание · ' + j.reward + '</b>' : ''}</div>
         <div class="catch-actions">${sales}${btn('release/' + c.id, 'Отпустить', Fish, 'wide return-fish')}<button data-id="export">Экспорт улова и профиля</button><small>Тестовая экономика · Размеры условные</small></div>`,
         true,
       )
@@ -350,7 +392,7 @@ export function panel(id: string, s: Game, tab: Tab, current: Snap, pending?: Sn
         ['Первый улов', st.caught, 1, 'пойманных рыб'],
         ['Опытная рука', st.caught, 100, 'пойманных рыб'],
         ['Знаток', Object.keys(s.records).length, 10, 'разных видов'],
-        ['Коллекционер', Object.keys(j.trophies).length, 3, 'трофеев'],
+        ['Коллекционер', Object.keys(j.pearls).length, 3, 'трофеев'],
         ['Путешественник', j.open.length, 5, 'водоёмов'],
         ['Верный заказчик', j.completed, 10, 'заданий'],
         ['Тяжеловес', Math.floor((best?.g ?? 0) / 1000), 5, 'кг в одной рыбе'],
@@ -368,7 +410,7 @@ export function panel(id: string, s: Game, tab: Tab, current: Snap, pending?: Sn
     case 'profile':
       return page(
         'Профиль',
-        `${balances(s)}${btn('awards', 'Достижения', Trophy, 'wide')}${best ? '<small>Самая крупная рыба · ' + lakeName(best.place ?? 'loc_01') + '</small>' + card(best) : ''}<dl>${Object.entries(
+        `<div class="profile-grid"><div>${balances(s)}${btn('awards', 'Достижения', Trophy, 'wide')}${best ? '<small>Самая крупная рыба · ' + lakeName(best.place ?? 'loc_01') + '</small>' + card(best) : ''}</div><dl>${Object.entries(
           {
             'Поймано рыб': st.caught,
             'Общий вес': gram(st.g),
@@ -376,7 +418,8 @@ export function panel(id: string, s: Game, tab: Tab, current: Snap, pending?: Sn
             'Монеты от продажи': st.coins,
             'Звёзды от продажи': (st.starCents / 100).toFixed(2),
             'Выполнено заданий': j.completed,
-            Трофеи: Object.keys(j.trophies).length,
+            Жемчужины: Object.keys(j.pearls).length,
+            'Прежние трофеи': Object.keys(j.trophies).length,
             'Открыто водоёмов': j.open.length,
             Забросы: st.casts,
             'Рыб на крючке': st.hooks,
@@ -386,9 +429,15 @@ export function panel(id: string, s: Game, tab: Tab, current: Snap, pending?: Sn
           },
         )
           .map(([k, v]) => '<dt>' + k + '</dt><dd>' + v + '</dd>')
-          .join(
-            '',
-          )}</dl><small>На устройстве · ${date(current.savedAt)}</small><div class="grid">${btn('export', 'Экспорт', Download)}${btn('import', 'Импорт', Upload)}</div>${btn('backup', 'Резервная копия', Clock3, 'wide')}`,
+          .join('')}</dl></div>${
+          Object.keys(j.trophies).length
+            ? `<details class="entry"><summary>Прежние трофеи</summary><ul class="pearl-list">${Object.values(
+                j.trophies,
+              )
+                .map((c) => `<li>${species(c.fish).name} · ${gram(c.g)} · ${lakeName(c.place)}</li>`)
+                .join('')}</ul></details>`
+            : ''
+        }<small>На устройстве · ${date(current.savedAt)}</small><div class="grid">${btn('export', 'Экспорт', Download)}${btn('import', 'Импорт', Upload)}</div>${btn('backup', 'Резервная копия', Clock3, 'wide')}`,
       )
     case 'confirm':
       return page(
@@ -398,19 +447,25 @@ export function panel(id: string, s: Game, tab: Tab, current: Snap, pending?: Sn
     case 'settings':
       return page(
         'Настройки',
-        `<fieldset class="settings-group"><legend>${ic(SlidersHorizontal)}Игра и экран</legend>${Object.entries(toggles)
+        `<div class="settings-columns"><fieldset class="settings-group"><legend>${ic(SlidersHorizontal)}Игра и экран</legend>${Object.entries(
+          toggles,
+        )
           .map(
             ([k, v]) =>
               `<label>${v}<input data-opt="${k}" type="checkbox" ${s.settings[k as keyof typeof toggles] ? 'checked' : ''}></label>`,
           )
-          .join('')}</fieldset><fieldset class="settings-group"><legend>${ic(AudioLines)}Громкость</legend>${Object.entries(volumes)
+          .join(
+            '',
+          )}</fieldset><fieldset class="settings-group"><legend>${ic(AudioLines)}Громкость</legend>${Object.entries(
+          volumes,
+        )
           .map(
             ([k, v]) =>
               `<label>${v}<input type="range" min="0" max="100" data-opt="${k}" value="${s.settings[k as keyof typeof volumes]}"></label>`,
           )
           .join(
             '',
-          )}</fieldset>${btn('full', 'Полный экран', Maximize, 'wide')}${btn('install', standalone() ? 'Открыто как приложение' : 'Установить', Download, 'wide', !!standalone())}${updateReady() ? btn('update', 'Обновление готово', RefreshCcw, 'gold wide', s.phase !== 'AIM') : ''}<small>Плеск воды — Michel Baradari, CC BY 3.0 · Кашель — SoundDesignForYou, CC0 · Реплика автора игры · Синтез Web Audio</small>`,
+          )}</fieldset></div>${btn('full', 'Полный экран', Maximize, 'wide')}${btn('install', standalone() ? 'Открыто как приложение' : 'Установить', Download, 'wide', !!standalone())}${updateReady() ? btn('update', 'Обновление готово', RefreshCcw, 'gold wide', s.phase !== 'AIM') : ''}<small>Плеск воды — Michel Baradari, CC BY 3.0 · Кашель — SoundDesignForYou, CC0 · Реплика автора игры · Синтез Web Audio</small>`,
       )
     case 'install':
       return page(
