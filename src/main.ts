@@ -11,13 +11,15 @@ import { Breath } from './scenes/smoke'
 import { horizonAt, projection } from './scenes/projection'
 import { hud, live, panel, type Tab } from './ui/view'
 import { PondAudio } from './audio/pond'
+import { Radio } from './audio/radio'
 import * as pwa from './pwa/install'
 
 const get = <T extends HTMLElement = HTMLElement>(q: string) => document.querySelector<T>(q)!
 const modal = get<HTMLDialogElement>('#modal'),
   root = get('#hud'),
   lake = get('#lake'),
-  save = new Profile()
+  testMode = new URLSearchParams(location.search).get('test') === '1',
+  save = new Profile(testMode)
 let s: Game,
   pending: Snap | undefined,
   current = '',
@@ -30,6 +32,17 @@ let s: Game,
   autosave = 0,
   timeout = 0
 const audio = new PondAudio(() => s)
+const radio = new Radio(
+  () => s.settings,
+  syncRadio,
+  () => toast('Радио недоступно'),
+)
+function syncRadio() {
+  const button = root.querySelector<HTMLButtonElement>('[data-id=radio]')
+  if (!button) return
+  button.setAttribute('aria-pressed', String(radio.enabled))
+  button.title = radio.title
+}
 const breath = new Breath(audio)
 function wakeAudio() {
   if (s && !current && !document.hidden && !failed) audio.unlock()
@@ -108,7 +121,7 @@ function open(id: string) {
     return
   }
   modal.dataset.section = id.split('/')[0]
-  modal.innerHTML = panel(id, s, tab, save.current, pending)
+  modal.innerHTML = panel(id, s, tab, save.current, pending, testMode)
   if (!modal.open) {
     const intro = get('#intro')
     if (getComputedStyle(intro).visibility === 'hidden') modal.showModal()
@@ -124,6 +137,7 @@ function open(id: string) {
 }
 function render() {
   root.innerHTML = hud(s)
+  syncRadio()
   root.classList.toggle('quiet', s.settings.immersive)
   root.dataset.phase = s.phase
   live(s)
@@ -327,6 +341,7 @@ modal.addEventListener('input', (e) => {
     [input.dataset.opt]: input.type === 'checkbox' ? input.checked : +input.value,
   })
   audio.volume()
+  radio.volume()
   void commit()
 })
 async function inspect(file: Blob) {
@@ -395,6 +410,9 @@ async function action(command: string) {
       return
     case 'close':
       open('')
+      return
+    case 'radio':
+      radio.toggle()
       return
     case 'bait':
       tab = 'bait'
@@ -533,14 +551,18 @@ async function start() {
   }
 }
 if (navigator.locks)
-  void navigator.locks.request('pond' + location.pathname, { ifAvailable: true }, async (lock) => {
-    if (!lock) {
-      fatal('Игра уже открыта. Закройте другую вкладку и обновите страницу.')
-      return
-    }
-    await start()
-    await new Promise(() => {})
-  })
+  void navigator.locks.request(
+    'pond' + location.pathname + (testMode ? ':test' : ''),
+    { ifAvailable: true },
+    async (lock) => {
+      if (!lock) {
+        fatal('Игра уже открыта. Закройте другую вкладку и обновите страницу.')
+        return
+      }
+      await start()
+      await new Promise(() => {})
+    },
+  )
 else void start()
 
 modal.addEventListener('input', () => {

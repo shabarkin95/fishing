@@ -20,6 +20,7 @@ const server = createServer((req, res) => {
     {
       '.webmanifest': 'application/manifest+json',
       '.webp': 'image/webp',
+      '.mp3': 'audio/mpeg',
       '.js': 'application/javascript',
       '.html': 'text/html',
       '.css': 'text/css',
@@ -27,6 +28,24 @@ const server = createServer((req, res) => {
       '.woff2': 'font/woff2',
     }[path.extname(file)] || 'application/octet-stream',
   )
+  const length = fs.statSync(file).size
+  const range = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || '')
+  if (range) {
+    const start = Number(range[1]),
+      end = range[2] ? Math.min(Number(range[2]), length - 1) : length - 1
+    if (start > end) {
+      res.writeHead(416, { 'Content-Range': 'bytes */' + length }).end()
+      return
+    }
+    res.writeHead(206, {
+      'Accept-Ranges': 'bytes',
+      'Content-Length': end - start + 1,
+      'Content-Range': 'bytes ' + start + '-' + end + '/' + length,
+    })
+    fs.createReadStream(file, { start, end }).pipe(res)
+    return
+  }
+  res.setHeader('content-length', length)
   fs.createReadStream(file).pipe(res)
 })
 server.listen(0, '127.0.0.1')
@@ -59,6 +78,13 @@ try {
     if (r.status() >= 400) errors.push(r.url())
   })
   await p.addInitScript(() => {
+    const BrowserAudio = window.Audio
+    window.Audio = class extends BrowserAudio {
+      constructor(...args) {
+        super(...args)
+        window.radioPlayer = this
+      }
+    }
     const connect = AudioNode.prototype.connect
     AudioNode.prototype.connect = function (...args) {
       if (this instanceof DynamicsCompressorNode && args[0] === this.context.destination) {
@@ -163,6 +189,52 @@ try {
   const smoke = await btn('smoke').boundingBox()
   assert.ok(controls.x > 422 && controls.x + controls.width > 800)
   assert.ok(bait && smoke && bait.x + bait.width <= smoke.x && smoke.y < controls.y)
+  await click('bait')
+  const baitPictures = p.locator('dialog[open] article .product-bait img')
+  await baitPictures.first().waitFor()
+  await p.waitForFunction(() =>
+    [...document.querySelectorAll('dialog[open] article .product-bait img')].every(
+      (img) => img.naturalWidth > 0,
+    ),
+  )
+  assert.ok(
+    await baitPictures.evaluateAll(
+      (images) =>
+        images.length > 0 &&
+        images.every((img) => img.naturalWidth && img.getBoundingClientRect().width > 0),
+    ),
+  )
+  await click('shop')
+  await p.locator('dialog[data-section=shop] article .product-bait img').first().waitFor()
+  await click('close')
+
+  const radioButton = btn('radio')
+  assert.equal(await radioButton.getAttribute('aria-pressed'), 'false')
+  await radioButton.tap()
+  await p.waitForFunction(() => window.radioPlayer?.currentTime > 0.05)
+  const played = new Set()
+  for (let i = 0; i < 3; i++) {
+    await p.waitForFunction(
+      () => window.radioPlayer?.duration >= 60 && window.radioPlayer?.currentTime > 0,
+    )
+    const track = await p.evaluate(() => ({
+      url: window.radioPlayer.currentSrc,
+      duration: window.radioPlayer.duration,
+    }))
+    assert.ok(track.duration < 120)
+    assert.ok(!played.has(track.url))
+    played.add(track.url)
+    if (i < 2) {
+      await p.evaluate(() => {
+        window.radioPlayer.currentTime = window.radioPlayer.duration - 0.06
+      })
+      await p.waitForFunction((url) => window.radioPlayer.currentSrc !== url, track.url)
+    }
+  }
+  await radioButton.tap()
+  assert.equal(await radioButton.getAttribute('aria-pressed'), 'false')
+  assert.ok(await p.evaluate(() => window.radioPlayer.paused))
+  console.log(name, 'landscape bait images and shuffled radio passed')
   console.log(name, '9 viewport sizes passed')
   await size(390, 844)
   assert.equal(await p.locator('#target,.status').count(), 0)

@@ -154,6 +154,44 @@ describe('Пруд', () => {
     for (let i = 0; i < 1800 && t.phase === 'FIGHT'; i++) tick(t)
     expect(t.stats.lost).toBe(1)
   })
+  it('даёт время сбросить натяжение, а длинная пауза имеет случайный предел', () => {
+    const limits = new Set<number>()
+    for (let seed = 1; seed <= 12; seed++) {
+      const s = active(seed)
+      s.rig.tension = 0.92
+      for (let i = 0; i < 7 / dt; i++) tick(s)
+      expect(s.stats.lost).toBe(0)
+      expect(s.rig.tension).toBe(0)
+      expect(s.rig.slackLimit).toBeGreaterThanOrEqual(8)
+      expect(s.rig.slackLimit).toBeLessThan(14)
+      limits.add(s.rig.slackLimit)
+      tick(s, true)
+      expect(s.rig.slack).toBe(0)
+      expect(s.rig.slackLimit).toBe(0)
+      let elapsed = 0
+      while (s.stats.lost === 0 && elapsed < 15) {
+        tick(s)
+        elapsed += dt
+      }
+      expect(elapsed).toBeGreaterThanOrEqual(8)
+      expect(elapsed).toBeLessThan(14.03)
+      expect(s.stats.lost).toBe(1)
+      expect(s.stats.breaks).toBe(0)
+    }
+    expect(limits.size).toBeGreaterThan(1)
+  })
+  it('даёт полную паузу старому сохранению без таймера и сохраняет новый отсчёт', () => {
+    const s = active()
+    const old = JSON.parse(JSON.stringify(s))
+    delete old.rig.slackLimit
+    delete old.settings.radio
+    old.rig.slack = 6.5
+    const migrated = validate(old)
+    expect(migrated.settings.radio).toBe(initial(1).settings.radio)
+    tick(migrated)
+    expect(migrated.rig.slack).toBeCloseTo(dt)
+    expect(validate(migrated).rig.slackLimit).toBe(migrated.rig.slackLimit)
+  })
   it('при полной нагрузке рыба уходит, иногда с одной леской', () => {
     const seen = new Set()
     for (let i = 0; i < 300; i++) {
@@ -172,8 +210,7 @@ describe('Пруд', () => {
       if (s.stock.line_01 < 3) {
         expect(s.stock.line_01).toBe(2)
         seen.add('line')
-      }
-      else seen.add('lost')
+      } else seen.add('lost')
       expect(s.stats.lost).toBe(1)
       expect(s.stats.caught).toBe(0)
     }

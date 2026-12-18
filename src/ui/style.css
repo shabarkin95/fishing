@@ -496,7 +496,7 @@ article .product {
   background: linear-gradient(145deg, #8fcede, #daefe8);
   border: none;
 }
-article .product.bait {
+article .product-bait {
   position: static;
   padding: 0;
   min-height: 53px;
@@ -769,7 +769,7 @@ li {
 @media (max-height: 510px) and (orientation: landscape) {
   header .balances,
   .gear,
-  .bait {
+  #hud > .bait {
     display: none;
   }
   .fight {
@@ -796,7 +796,7 @@ li {
     font-size: 19px;
   }
   article .product,
-  article .product.bait {
+  article .product-bait {
     display: none;
   }
 }
@@ -1542,7 +1542,7 @@ dialog .body button {
   overflow-wrap: anywhere;
 }
 @media (max-width: 360px) {
-  .body :is(article .product, article .product.bait) {
+  .body :is(article .product, article .product-bait) {
     display: grid;
     width: 35px;
     height: 42px;
@@ -1630,5 +1630,41 @@ dialog[data-section='menu'] #panel-title em {
   }
   #hud nav button {
     flex: 0 0 34%;
+  }
+}
+
+#hud [data-id='radio'] {
+  flex: none;
+}
+#hud [data-id='radio'][aria-pressed='true'] {
+  border-color: #ffe091;
+  color: #ffe091;
+  background: #185e66;
+}
+#hud .place {
+  min-width: 0;
+}
+#hud .place > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.test-profile {
+  padding: 6px 10px;
+  margin: 8px 0;
+  border-radius: 9px;
+  color: #215159;
+  background: #d7eee7;
+  font-size: 13px;
+}
+@media (max-height: 510px) and (orientation: landscape) {
+  #hud [data-id='radio'] {
+    margin-right: auto;
+  }
+}
+@media (max-width: 1020px) and (max-height: 510px) and (orientation: landscape) {
+  #hud .gear {
+    left: calc(max(var(--edge), env(safe-area-inset-left)) + 53px);
   }
 }

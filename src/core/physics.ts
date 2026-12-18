@@ -70,7 +70,6 @@ export function fight(s: Game, pull: boolean) {
   if (s.phase === 'SNAGGED') {
     if (pull) s.timer = 0
     if (s.timer > 1.1) {
-      if (random(s) < 0.18) return 'line'
       s.phase = 'FIGHT'
       s.timer = 0
     }
@@ -114,17 +113,28 @@ export function fight(s: Game, pull: boolean) {
   const slack = Math.max(0, old - len)
   r.line = clamp(span - 0.54 * r.tension + Math.max(0, slack - (pull ? dt * 3 : 0)), 0.14, 44)
   r.spin += (old - r.line) * 3.2
-  r.slack = r.tension < 0.15 ? r.slack + dt : 0
+  if (pull) {
+    r.slack = 0
+    r.slackLimit = 0
+  } else {
+    // Roll once per release. The whole pause is safe until this deadline,
+    // including the time it takes for the tension gauge to fall.
+    if (!r.slackLimit) {
+      r.slack = 0
+      r.slackLimit = 8 + random(s) * 6
+    }
+    r.slack += dt
+  }
   const drain = (f.fatigueRate * clamp(r.tension * 2) * (0.67 + 0.8 * r.burst)) / endurance(kg)
   r.fatigue = clamp(r.fatigue + dt * (r.slack > 2 ? -0.01 : drain))
-  if (r.tension > 0.8) {
+  if (pull && r.tension > 0.8) {
     const strain = limit * r.tension
     s.health[rod] = clamp(s.health[rod] - (dt * 0.005 * strain) / limits[1])
     s.health[reel] = clamp(s.health[reel] - (dt * 0.008 * strain) / limits[2])
   }
   if (s.health[rod] === 0) return 'rod'
   if (s.health[reel] === 0) return 'reel'
-  if (r.slack > 2 && random(s) < hazard(0.32)) return 'lost'
+  if (!pull && r.slack >= r.slackLimit) return 'lost'
   if (r.tension >= 1) {
     const breakChance = clamp(risk(1) * (0.65 + load), 0.08, 0.65)
     return random(s) < breakChance ? 'line' : 'lost'

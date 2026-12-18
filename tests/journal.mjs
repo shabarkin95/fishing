@@ -9,7 +9,8 @@ const b = await chromium.launch({
   args: ['--disable-webgl', '--no-sandbox'],
 })
 try {
-  const p = await b.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true })
+  const context = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true })
+  const p = await context.newPage()
   const failures = []
   p.on('pageerror', (e) => failures.push(e.message))
   p.setDefaultTimeout(11000)
@@ -122,7 +123,25 @@ try {
   await click('cast')
   await p.waitForSelector('[data-phase=WAIT]')
   assert.deepEqual(failures, [])
-  console.log('Journal and forest passed')
+  const sandbox = await context.newPage()
+  await sandbox.goto(host.resolvedUrls.local[0] + '?test=1')
+  await sandbox.locator('dialog[open] .test-profile').waitFor()
+  await sandbox.locator('dialog [data-id="profile"]').click()
+  const sandboxDownload = sandbox.waitForEvent('download')
+  await sandbox.locator('dialog [data-id="export"]').click()
+  const test = JSON.parse(fs.readFileSync(await (await sandboxDownload).path(), 'utf8')).payload
+  assert.ok(test.coins >= 50000 && test.starCents >= 100000)
+  assert.equal(test.journal.open.length, 5)
+  assert.equal(test.stock.rod_04, 1)
+  assert.equal(test.stock.line_04, 10)
+  assert.ok(test.stock.bait_23 >= 50)
+  assert.notEqual(test.coins, snap.payload.coins)
+  await sandbox.locator('dialog [data-id="close"]').click()
+  await sandbox.locator('header [data-id="pond"]').click()
+  assert.equal(await sandbox.locator('dialog [data-id^="travel/"]:enabled').count(), 5)
+  assert.match(await btn('pond').innerText(), /Дон/)
+  await sandbox.close()
+  console.log('Journal, all waters and isolated test profile passed')
 } finally {
   await b.close()
   await host.close()

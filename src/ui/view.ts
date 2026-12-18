@@ -28,6 +28,7 @@ import {
   Cigarette,
   RefreshCcw,
   RotateCw,
+  Radio as RadioIcon,
   X,
   Play,
   ArrowLeft,
@@ -90,7 +91,7 @@ export function hud(s: Game) {
     fight = ['BITE', 'FIGHT', 'SNAGGED'].includes(p),
     bite = p === 'BITE',
     b = s.gear.bait
-  return `<header><button class="place" data-id="pond">${ic(MapPin)}<span>${lakeName(s.journal.place)}<small id="clock"></small></span></button>${balances(s)}${circle('full', 'Полный экран', Maximize)}${circle('menu', 'Пауза', Pause)}${circle('hide', 'Скрыть интерфейс · Коснитесь неба, чтобы вернуть', EyeOff)}</header>
+  return `<header>${circle('radio', 'Радио', RadioIcon)}<button class="place" data-id="pond">${ic(MapPin)}<span>${lakeName(s.journal.place)}<small id="clock"></small></span></button>${balances(s)}${circle('full', 'Полный экран', Maximize)}${circle('menu', 'Пауза', Pause)}${circle('hide', 'Скрыть интерфейс · Коснитесь неба, чтобы вернуть', EyeOff)}</header>
  ${fight ? `<aside class="fight"><div>Натяжение <b id="load"></b></div><div class="track"><i></i></div><div><span id="tired"></span></div><progress max="1"></progress></aside>` : ''}
  <div class="gear">${canSmoke(s) ? `<button data-id="smoke" aria-label="Сигареты" title="Сигареты · Удерживайте для затяжки" style="--left:${(s.puffs / drawsPerStick) * 100}%">${ic(Cigarette)}<small>${s.cigarettes || s.puffs ? s.cigarettes : '+'}</small></button>` : ''}${circle('inventory', 'Рюкзак', Backpack)}${circle('shop', 'Магазин', ShoppingBasket)}</div>
  <button class="bait" data-id="bait" aria-label="Наживка · ${item(b).name}"><i>${thumbnail(b)}</i><span>${b === 'free' ? '∞' : s.stock[b]}</span></button>
@@ -184,7 +185,7 @@ function goods(s: Game, tab: Tab, shop: boolean) {
              : j.id === 'free'
                ? 'Без ограничений'
                : 'Упаковка × ' + j.qty
-     return `<article><i class="product ${i.type}">${thumbnail(id)}</i><section><strong>${i.name}</strong><small>${stat(i)}</small>${!sale && !on && tab !== 'bait' ? '<small>Сейчас ' + stat(item(s.gear[i.type])) + '</small>' : ''}<small>${hp != null ? 'Состояние ' + Math.floor(hp * 100) + '%' : id === 'free' ? '' : 'В наличии ' + owned}</small></section>
+     return `<article><i class="product product-${i.type}">${thumbnail(id)}</i><section><strong>${i.name}</strong><small>${stat(i)}</small>${!sale && !on && tab !== 'bait' ? '<small>Сейчас ' + stat(item(s.gear[i.type])) + '</small>' : ''}<small>${hp != null ? 'Состояние ' + Math.floor(hp * 100) + '%' : id === 'free' ? '' : 'В наличии ' + owned}</small></section>
  ${btn((sale ? 'fix' : shop ? 'buy' : 'equip') + '/' + id, sale ? (hp === 1 ? 'Исправно' : price ? coins(price) : 'Починить') : shop ? (owned && !['line', 'bait'].includes(i.type) ? status : coins(price)) : on ? 'Выбрано' : 'Выбрать', undefined, 'gold', disabled)}</article>`
    })
    .join('')}
@@ -200,6 +201,7 @@ const volumes = {
   insects: 'Насекомые',
   gear: 'Снасти',
   ui: 'Интерфейс',
+  radio: 'Радио',
 }
 const toggles = {
   mute: 'Без звука',
@@ -209,7 +211,7 @@ const toggles = {
   eco: 'Экономичный режим · 30 FPS',
   immersive: 'Скрыть интерфейс · Возврат касанием неба',
 }
-export function panel(id: string, s: Game, tab: Tab, current: Snap, pending?: Snap) {
+export function panel(id: string, s: Game, tab: Tab, current: Snap, pending?: Snap, testMode = false) {
   const j = s.journal
   const [section, detail] = id.split('/')
   const preferred = (id: string) =>
@@ -233,7 +235,7 @@ export function panel(id: string, s: Game, tab: Tab, current: Snap, pending?: Sn
     case 'menu':
       return page(
         'Русская <em>рыбалка</em>',
-        `${banner(j.place)}${balances(s)}${btn('close', s.phase === 'AIM' ? 'На рыбалку' : 'Продолжить', Play, 'gold wide')}${['FIGHT', 'SNAGGED'].includes(s.phase) ? btn('giveup', 'Отпустить рыбу', Fish, 'wide') : ''}<div class="grid menu-grid">${btn('shop', 'Магазин', Store)}${btn('inventory', 'Рюкзак', Backpack)}${btn('profile', 'Профиль', UserRound)}${btn('pond', 'Водоёмы', Waves)}${btn('catalog', 'Рыбы', BookOpen)}${btn('museum', 'Музей', Landmark)}${btn('tasks', 'Задания', ListChecks)}${btn('wheel', 'Колесо', Compass)}${btn('settings', 'Настройки', Settings)}${btn('help', 'Как играть', HelpCircle)}</div><small>Версия ${version} · Тестовая сборка</small>${materials}`,
+        `${banner(j.place)}${testMode ? '<p class="test-profile">Тестовый профиль · Все доступные водоёмы и снасти открыты</p>' : ''}${balances(s)}${btn('close', s.phase === 'AIM' ? 'На рыбалку' : 'Продолжить', Play, 'gold wide')}${['FIGHT', 'SNAGGED'].includes(s.phase) ? btn('giveup', 'Отпустить рыбу', Fish, 'wide') : ''}<div class="grid menu-grid">${btn('shop', 'Магазин', Store)}${btn('inventory', 'Рюкзак', Backpack)}${btn('profile', 'Профиль', UserRound)}${btn('pond', 'Водоёмы', Waves)}${btn('catalog', 'Рыбы', BookOpen)}${btn('museum', 'Музей', Landmark)}${btn('tasks', 'Задания', ListChecks)}${btn('wheel', 'Колесо', Compass)}${btn('settings', 'Настройки', Settings)}${btn('help', 'Как играть', HelpCircle)}</div><small>Версия ${version} · Тестовая сборка</small>${materials}`,
       )
     case 'resume':
       return page(
@@ -418,7 +420,7 @@ export function panel(id: string, s: Game, tab: Tab, current: Snap, pending?: Sn
     default:
       return page(
         'Как играть',
-        '<ol><li>Выберите воду и нажмите «Заброс» или Enter. Во время ожидания можно выбрать новую точку или повторить заброс.</li><li>Когда поплавок нырнёт, зажмите «Тянуть», пробел или R. Рыба зацепится сразу.</li><li>Тяните в зелёной зоне. При оранжевой или красной подсветке отпустите кнопку и дождитесь снижения натяжения. При 100% рыба срывается, возможен обрыв лески. Долгая слабина тоже даёт рыбе уйти.</li><li>При зацепе ослабьте леску. Дотяните поплавок до самой кромки берега, чтобы забрать улов.</li></ol><p>Кнопка с перечёркнутым глазом скрывает интерфейс. Коснитесь неба, чтобы вернуть его. Клавиша H переключает режим.</p><p>Стрелки — прицел, I — рюкзак, Esc — пауза. В настройках можно увеличить время на реакцию.</p>' +
+        '<ol><li>Выберите воду и нажмите «Заброс» или Enter. Во время ожидания можно выбрать новую точку или повторить заброс.</li><li>Когда поплавок нырнёт, зажмите «Тянуть», пробел или R. Рыба зацепится сразу.</li><li>Тяните в зелёной зоне. При оранжевой или красной подсветке отпустите кнопку и дождитесь снижения натяжения. При 100% рыба срывается, возможен обрыв лески. Короткая пауза безопасна. Если не подматывать 8–14 секунд, рыба может сойти.</li><li>При зацепе ослабьте леску. Дотяните поплавок до самой кромки берега, чтобы забрать улов.</li></ol><p>Кнопка с перечёркнутым глазом скрывает интерфейс. Коснитесь неба, чтобы вернуть его. Клавиша H переключает режим.</p><p>Стрелки — прицел, I — рюкзак, Esc — пауза. В настройках можно увеличить время на реакцию.</p>' +
           btn('close', 'На рыбалку', Check, 'wide gold'),
       )
   }

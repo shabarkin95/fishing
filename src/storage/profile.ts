@@ -1,6 +1,6 @@
 import { version } from '../../package.json'
 import { z } from 'zod'
-import { lakes, item, kinds, species } from '../data/catalog'
+import { lakes, item, items, kinds, species } from '../data/catalog'
 import { type Game, journal, initial, water } from '../core/model'
 import { valid } from '../core/fishing'
 const uint = z.int().nonnegative(),
@@ -16,14 +16,16 @@ const specimen = z.object({
 const template = initial(1)
 const exact = <T>(t: Record<string, unknown>, schema: z.ZodType<T>) =>
   z.strictObject(Object.fromEntries(Object.keys(t).map((k) => [k, schema])))
-const options = z.strictObject(
-  Object.fromEntries(
-    Object.entries(template.settings).map(([k, v]) => [
-      k,
-      typeof v === 'boolean' ? z.boolean() : uint.max(100),
-    ]),
-  ),
-)
+const options = z
+  .strictObject(
+    Object.fromEntries(
+      Object.entries(template.settings).map(([k, v]) => [
+        k,
+        typeof v === 'boolean' ? z.boolean() : uint.max(100),
+      ]),
+    ),
+  )
+  .extend({ radio: uint.max(100).default(template.settings.radio) })
 const place = z.string().refine((id) => lakes.some((l) => l.id === id))
 const book = z.strictObject({
   seed: uint.max(4294967295),
@@ -73,6 +75,7 @@ const payload = z.strictObject({
     tension: positive.max(100),
     line: positive.max(44),
     slack: positive,
+    slackLimit: positive.max(14).default(0),
     elapsed: positive,
     spin: z.number(),
     last: z.boolean(),
@@ -206,15 +209,30 @@ export async function unpack(file: Blob): Promise<Snap> {
 }
 export class Profile {
   db!: IDBDatabase
-  current: Snap = {
-    profileId: crypto.randomUUID(),
-    savedAt: new Date().toISOString(),
-    revision: 0,
-    payload: initial(crypto.getRandomValues(new Uint32Array(1))[0]),
+  readonly key: string
+  current: Snap
+
+  constructor(testMode = false) {
+    this.key = 'pond:' + location.pathname.replace(/index.html$/, '') + (testMode ? ':test' : '')
+    const payload = initial(crypto.getRandomValues(new Uint32Array(1))[0])
+    if (testMode) {
+      payload.journal.open = lakes.map(({ id }) => id)
+      for (const { id, type, qty } of items) {
+        payload.stock[id] = type === 'bait' ? Math.max(50, qty) : type === 'line' ? 10 : 1
+      }
+      payload.coins = 50000
+      payload.starCents = 100000
+    }
+    this.current = {
+      profileId: crypto.randomUUID(),
+      savedAt: new Date().toISOString(),
+      revision: 0,
+      payload,
+    }
   }
   async open() {
     this.db = await new Promise<IDBDatabase>((ok, fail) => {
-      const req = indexedDB.open('pond:' + location.pathname.replace(/index.html$/, ''), 1)
+      const req = indexedDB.open(this.key, 1)
       req.onupgradeneeded = () => req.result.createObjectStore('snap')
       req.onsuccess = () => ok(req.result)
       req.onerror = () => fail(req.error)
