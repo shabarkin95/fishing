@@ -2,7 +2,8 @@
 <html lang="ru">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-title" content="Русская рыбалка" />
     <meta name="theme-color" content="#16465E" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="apple-touch-icon" href="./assets/icons/180.png" />
@@ -25,7 +26,9 @@
         place-self: center;
         min-height: 0;
         max-height: 100%;
-        max-width: 100%;
+        --portrait-offset: clamp(7px, 2.4vw, 22px);
+        max-width: calc(100% - var(--portrait-offset) * 2);
+        transform: translateX(var(--portrait-offset));
         /* Blend the actual artwork edges, independent of viewport aspect ratio. */
         --edges: linear-gradient(to right, transparent, black 1.8%, black 98%, transparent),
           linear-gradient(transparent, black 1%, black 92%, transparent);
@@ -62,13 +65,13 @@
         }
       }
     </style>
-    <title>Рыбалка · Деревенский пруд</title>
-    <script type="module" crossorigin src="./assets/index-BLjzaJc6.js"></script>
+    <title>Русская рыбалка</title>
+    <script type="module" crossorigin src="./assets/index-hXiOMv11.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/phaser-DFK5Ua9d.js">
-    <link rel="stylesheet" crossorigin href="./assets/index-Cja9lUD3.css">
+    <link rel="stylesheet" crossorigin href="./assets/index-BKbGPfaR.css">
   </head>
   <body>
-    <div id="intro" role="status" aria-label="Загрузка игры">
+    <div id="intro" role="status" aria-label="Загрузка игры «Русская рыбалка»">
       <img src="./assets/angler.webp" alt="" fetchpriority="high" />
       <span aria-hidden="true">
         <i style="--n: 0"></i><i style="--n: 1"></i><i style="--n: 2"></i><i style="--n: 3"></i>
