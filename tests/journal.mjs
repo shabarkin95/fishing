@@ -39,6 +39,45 @@ try {
     }
     await click('menu')
   }
+  // Every top-level panel and equipment tab must fit a small phone in both orientations.
+  for (const [width, height] of [
+    [320, 568],
+    [844, 390],
+  ]) {
+    await p.setViewportSize({ width, height })
+    const checkPanel = async () => {
+      const dialog = p.locator('dialog[open]')
+      assert.ok(await dialog.getByRole('heading', { level: 2 }).isVisible())
+      assert.ok(
+        await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+        await dialog.getAttribute('data-section'),
+      )
+    }
+    for (const id of [
+      'shop',
+      'inventory',
+      'profile',
+      'pond',
+      'catalog',
+      'museum',
+      'tasks',
+      'wheel',
+      'settings',
+      'help',
+    ]) {
+      await click(id)
+      await checkPanel()
+      if (id === 'shop' || id === 'inventory') {
+        for (const tab of ['rod', 'reel', 'line', 'float', 'bait', 'repair', 'extras']) {
+          await click('tab/' + tab)
+          await checkPanel()
+        }
+      }
+      if (id === 'shop' || id === 'settings') await shot(id + '-' + width)
+      await click('menu')
+    }
+  }
+  await p.setViewportSize({ width: 390, height: 844 })
   await click('pond')
   assert.ok(await btn('travel/loc_02').isDisabled())
   await shot('lakes')

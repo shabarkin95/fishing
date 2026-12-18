@@ -1,7 +1,7 @@
 import { weather, atmosphere } from './weather'
 import Phaser from 'phaser'
 import { scenery } from '../data/catalog'
-import { Surface } from './water'
+import { Surface, nearShore } from './water'
 import { type Game, clamp } from '../core/model'
 import { projection, horizonAt, pixelRatio } from './projection'
 import { tackle, Winding } from './tackle'
@@ -158,6 +158,7 @@ export function startLake(
         c.stroke()
       }
       atmosphere(c, w, h, horizon, s.time, s.settings.reduce)
+      nearShore(c, w, h, project({ x: 0, y: 0 }).y)
       const p = project(s.rig)
       const b = img('bank'),
         bw = Math.min(w * 0.53, h * 0.66),

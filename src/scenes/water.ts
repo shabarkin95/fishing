@@ -73,6 +73,39 @@ export function splash(c: C, p: Point, age: number, scale: number, seed = 12) {
   }
   c.restore()
 }
+// Paint the near shore at world y = 0, the same edge used for landing.
+export function nearShore(c: C, w: number, h: number, edge: number) {
+  const sand = c.createLinearGradient(0, edge, 0, h)
+  sand.addColorStop(0, '#9da481')
+  sand.addColorStop(0.13, '#d9c99c')
+  sand.addColorStop(0.52, '#c5ad7f')
+  sand.addColorStop(1, '#8e8962')
+  c.fillStyle = sand
+  c.beginPath()
+  c.moveTo(0, edge - 5)
+  c.bezierCurveTo(w * 0.18, edge + 4, w * 0.29, edge, w * 0.38, edge)
+  c.lineTo(w * 0.68, edge)
+  c.quadraticCurveTo(w * 0.88, edge, w, edge - 7)
+  c.lineTo(w, h)
+  c.lineTo(0, h)
+  c.closePath()
+  c.fill()
+  c.save()
+  c.clip()
+  c.strokeStyle = '#fff6cc88'
+  c.lineWidth = 3
+  c.stroke()
+  for (let i = 1; i < 36; i++) {
+    const x = ((i * 0.618) % 1) * w
+    const y = edge + 8 + ((i * i * 0.237) % 1) * Math.max(0, h - edge - 9)
+    c.fillStyle = i % 3 ? '#6d654a30' : '#f6e5bb77'
+    c.beginPath()
+    c.ellipse(x, y, 2 + (i % 6), 0.7 + (y - edge) * 0.015, 0, 0, tau)
+    c.fill()
+  }
+  c.restore()
+}
+
 // Only visual randomness. Ambient activity must never consume the catch PRNG.
 export class Surface {
   private next = -1
@@ -158,7 +191,8 @@ export function floatMotion(s: Game, t: number, sensitivity: number) {
   }
   if (s.phase === 'FIGHT' || s.phase === 'SNAGGED') {
     tilt = clamp(s.rig.vx, -2, 2) * 0.22
-    dip = s.rig.tension * (5 + 2 * Math.sin(t * 14)) + 14 * Math.exp(-s.rig.elapsed * 10)
+    const dive = clamp(s.rig.z / 1.6) * (calm ? 4 : 11)
+    dip = dive + s.rig.tension * (5 + 2 * Math.sin(t * 14)) + 14 * Math.exp(-s.rig.elapsed * 10)
     drift = calm ? 0 : -s.rig.vx * 0.6
   }
   return { drift, dip: dip + wave, tilt: tilt + 0.046 * Math.sin(t * 3) }

@@ -15,7 +15,7 @@ function active(seed = 4) {
 }
 function caught() {
   const s = active()
-  Object.assign(s.rig, { x: 0.1, y: 1, z: 0.08, line: 0.7, tension: 0.5 })
+  Object.assign(s.rig, { x: 0.1, y: 0.2, z: 0.08, vy: -1, line: 0.7, tension: 0.5 })
   tick(s, true)
   expect(s.phase).toBe('CAUGHT')
   return s

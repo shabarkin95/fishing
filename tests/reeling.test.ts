@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { initial, dt, random, distance } from '../src/core/model'
+import { initial, dt, random, distance, landingDistance } from '../src/core/model'
 import { aim, cast, hook, tick, valid, range } from '../src/core/fishing'
 import { endurance } from '../src/core/physics'
 import { Winding } from '../src/scenes/tackle'
@@ -90,6 +90,34 @@ describe('Вываживание и вода', () => {
     expect(s.rig.tension).toBeLessThan(0.4)
     expect(s.rig.line).toBeGreaterThan(line)
     expect(distance(s.rig)).toBeGreaterThan(start)
+  })
+  it('засчитывает улов только у кромки, на мелководье и при подмотке', () => {
+    const near = { x: 0, y: landingDistance - 0.05, z: 0.08, tension: 0.5, vy: -0.5 }
+    for (const [position, pull] of [
+      [{ ...near, y: 1 }, true],
+      [{ ...near, z: 0.35 }, true],
+      [near, false],
+      [near, true],
+    ] as const) {
+      const s = hooked()
+      Object.assign(s.rig, position, { elapsed: 40, fatigue: 1, next: 1, burst: 0.6 })
+      tick(s, pull)
+      expect(s.stats.caught).toBe(position === near && pull ? 1 : 0)
+    }
+  })
+  it('тяжёлая рыба уходит от берега даже при намотке и сильнее смещается вбок', () => {
+    const light = hooked(),
+      heavy = hooked()
+    light.plan!.catch.g = 85
+    heavy.plan!.catch.g = 1500
+    for (const s of [light, heavy]) {
+      Object.assign(s.rig, { x: 0, y: 14, z: 0.4 })
+      for (let i = 0; i < 30; i++) tick(s, true)
+    }
+    expect(light.rig.y).toBeLessThan(14)
+    expect(heavy.rig.y).toBeGreaterThan(14.25)
+    expect(Math.abs(heavy.rig.x)).toBeGreaterThan(Math.abs(light.rig.x) * 1.8)
+    expect(heavy.rig.z).toBeGreaterThan(light.rig.z)
   })
   it('вращает ручку при намотке и останавливает её при отпускании', () => {
     const s = hooked(),

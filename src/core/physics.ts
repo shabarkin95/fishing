@@ -1,5 +1,15 @@
-import { clamp, depth, distance, dt, random, shore, pondLength, type Game } from './model'
-import { item, species, eco } from '../data/catalog'
+import {
+  clamp,
+  depth,
+  distance,
+  dt,
+  random,
+  shore,
+  pondLength,
+  landingDistance,
+  type Game,
+} from './model'
+import { item, species } from '../data/catalog'
 export const hazard = (p: number, seconds = dt) => 1 - (1 - p) ** seconds
 export const risk = (t: number) => (t >= 1 ? 0.2 : t >= 0.95 ? 0.05 : t >= 0.9 ? 0.005 : 0)
 // Keep scaling stamina past one kilogram.
@@ -33,24 +43,23 @@ export function fight(s: Game, pull: boolean) {
     d = distance(r),
     len = Math.hypot(d, r.z),
     kg = c.g / 1000
+  const size = Math.min(2.5, kg ** 0.44)
   r.elapsed += dt
   r.next -= dt
   if (r.next <= 0) {
-    // The opening run is directed away from the rod. Bursts alternate with
-    // short recoveries, so that keeping a tight line pays off between runs.
+    // Alternate runs into the pond with quieter turns along or toward the bank.
     const first = r.elapsed <= dt
-    const attack = first || (r.burst < 1.1 && random(s) < (f.behavior === 'bursts' ? 0.87 : 0.72))
-    const turn = Math.sign(r.angle || 1) * (random(s) < 0.72 ? -1 : 1)
-    r.next = first ? 1.05 + random(s) * 0.45 : 0.48 + random(s) * 0.94
-    r.angle =
-      turn *
-      (first ? 0.32 + random(s) * 0.35 : attack ? 0.18 + random(s) * 1.13 : 1.04 + random(s) * 1.4)
-    r.burst = attack ? 1.58 + random(s) * 0.61 : 0.48 + random(s) * 0.52
-    if (d < 4.5 && !r.last && kg >= 0.3) {
+    const attackChance = (f.behavior === 'bursts' ? 0.87 : 0.72) * (1 - 0.5 * r.fatigue)
+    const attack = first || (r.burst < 1.1 && random(s) < attackChance)
+    const turn = Math.sign(r.angle || 1) * (random(s) < 0.78 ? -1 : 1)
+    r.next = first ? 0.85 + random(s) * 0.45 : 0.42 + random(s) * 0.84 + 0.22 * size
+    r.angle = turn * (attack ? 0.18 + random(s) * 0.98 : 1.38 + random(s) * 1.18)
+    r.burst = attack ? 1.55 + random(s) * 0.63 : 0.5 + random(s) * 0.46
+    if (r.y < 3.4 && !r.last && kg >= 0.3) {
       r.last = true
       r.burst = 2.2
-      r.angle = turn * (0.37 + random(s) * 0.5)
-      r.next = 0.74 + random(s) * 0.52
+      r.angle = turn * (0.25 + random(s) * 0.46)
+      r.next = 0.62 + random(s) * 0.42
     }
     if (!r.snag && Math.abs(r.x) > shore(r.y) * 0.87 && random(s) < 0.14) {
       s.phase = 'SNAGGED'
@@ -67,48 +76,36 @@ export function fight(s: Game, pull: boolean) {
     }
   }
   const stuck = s.phase === 'SNAGGED'
-  const size = Math.sqrt(clamp(kg / 2.5))
-  const fresh = 1 - 0.72 * r.fatigue
+  const fresh = 1 - 0.77 * r.fatigue
   const strength = f.power * kg ** 0.68
   const load = strength / limit
   const effort = load * r.burst * fresh
-  const near = clamp((7 - d) / 5)
+  const near = clamp((4.5 - r.y) / 4.5)
   const nx = r.x / Math.max(0.05, d),
     ny = r.y / Math.max(0.05, d)
   // Keep the gauge smooth while the fish continues to change direction.
-  const winding = 0.045 + 0.30 * load ** 0.82
+  const winding = (0.045 + 0.3 * load ** 0.82) * clamp(kg / 0.16, 0.55, 1)
   const release = 0.48 + 0.36 * r.tension
   r.tension = clamp(r.tension + dt * (pull ? winding : -release))
   r.weak = (['line', 'rod', 'reel'] as const)[limits.indexOf(limit)]
 
-  // Steering uses the seeded, persistent heading. A hard run can pull line
-  // off the spool even when the angler is winding.
+  // The fish steers in world coordinates. Reeling pulls toward the rod,
+  // so an outward run can win even while the player is winding.
   const run = r.burst > 1.5
-  const dash = (0.48 + Math.min(1.59, size * 2.65)) * fresh * (1 + near * 0.4)
-  const outward = Math.cos(r.angle) * dash * (run ? 1.43 : 0.84) * (0.64 + 0.36 * clamp(load))
-  const across = Math.sin(r.angle) * (0.72 + size * 5.25) * (0.25 + 0.75 * fresh) * (1 + near * 0.32)
-  const toward = stuck
-    ? 0
-    : (pull
-        ? (item(reel).reelSpeedMps! * 4.35) / (1 + 0.19 * Math.min(run ? 4 : 1.15, effort))
-        : 0.43) * clamp(r.tension * 4, 0.25, 1)
-  const counter = run
-    ? Math.max(0, Math.sin(r.next * 5.6)) ** 2 *
-      1.6 *
-      clamp((kg - 0.16) / 0.25) *
-      clamp((1.45 - kg) / 0.8) *
-      fresh
-    : 0
-  const drive = outward + counter - toward - (run ? 0 : clamp(load - 1) * 0.52)
-  r.vx += ((stuck ? 0 : nx * drive + ny * across) - r.vx) * dt * 6.8
-  r.vy += ((stuck ? 0 : ny * drive - nx * across) - r.vy) * dt * 6.8
+  const surge = 0.84 + 0.16 * Math.sin(r.elapsed * 7.3)
+  const speed =
+    (0.2 + size * 2.85) * fresh * (run ? r.burst * surge : r.burst * 0.72) * (1 + near * 0.16)
+  const tow =
+    pull && !stuck
+      ? (item(reel).reelSpeedMps! * 4.55) / (1 + (run ? 0.3 : 0.11) * Math.min(5, effort))
+      : 0
+  const swimX = Math.sin(r.angle) * speed * 1.18
+  const swimY = Math.cos(r.angle) * speed
+  r.vx += ((stuck ? 0 : swimX - nx * tow) - r.vx) * dt * 6.8
+  r.vy += ((stuck ? 0 : swimY - ny * tow) - r.vy) * dt * 6.8
   r.y = clamp(r.y + dt * r.vy, 0.08, pondLength)
   r.x = clamp(r.x + dt * r.vx, -shore(r.y), shore(r.y))
-  r.z = clamp(
-    r.z + dt * (Math.min(0.83, effort * 0.29) * clamp((d - 1) / 3) - toward * 0.54),
-    0.06,
-    depth(r),
-  )
+  r.z = clamp(r.z + dt * (Math.min(0.83, effort * 0.31) * clamp(r.y / 3) - tow * 0.54), 0.06, depth(r))
   const old = r.line
   const span = Math.hypot(distance(r), r.z)
   const slack = Math.max(0, old - len)
@@ -129,5 +126,6 @@ export function fight(s: Game, pull: boolean) {
     const breakChance = clamp(risk(1) * (0.65 + load), 0.08, 0.65)
     return random(s) < breakChance ? 'line' : 'lost'
   }
-  if (!stuck && distance(r) <= eco.catchZoneM && r.z < 0.45 && r.tension >= 0.15) return 'caught'
+  if (pull && !stuck && r.y <= landingDistance && r.z <= 0.2 && r.vy <= 0 && r.tension >= 0.15)
+    return 'caught'
 }

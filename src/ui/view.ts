@@ -7,6 +7,10 @@ import {
   ListChecks,
   Compass,
   Waves,
+  Wrench,
+  Package,
+  AudioLines,
+  SlidersHorizontal,
   Store,
   Landmark,
   MapPin,
@@ -122,6 +126,16 @@ export function live(s: Game) {
 }
 export const tabs = [...kinds, 'repair', 'extras'] as const
 export type Tab = (typeof tabs)[number]
+const tabIcons: Record<Tab, IconNode> = {
+  rod: FishingRod, reel: RotateCw, line: Circle, float: MapPin, bait: Fish,
+  repair: Wrench, extras: Package,
+}
+const sectionIcons: Record<string, IconNode> = {
+  menu: FishingRod, resume: Pause, giveup: Fish, pond: Waves, catalog: BookOpen,
+  tasks: ListChecks, museum: Landmark, wheel: Compass, shop: Store, inventory: Backpack,
+  catch: Fish, awards: Trophy, profile: UserRound, confirm: Upload,
+  settings: Settings, install: Download, help: HelpCircle,
+}
 function goods(s: Game, tab: Tab, shop: boolean) {
   const sale = tab === 'repair'
   const limits = (['rod', 'reel', 'line'] as const)
@@ -131,7 +145,7 @@ function goods(s: Game, tab: Tab, shop: boolean) {
     })
     .sort((a, b) => a.kg - b.kg)
   const weak = limits[0]
-  return `${balances(s)}<small>Оснастка · ${+weak.kg.toFixed(2)} кг · заброс до ${range(s)} м${weak.kg < limits[2].kg ? ' · ограничивает «' + weak.name + '»' : ''}</small>${s.journal.kits || s.journal.coupons ? '<small>Ремнаборы · ' + s.journal.kits + ' · Купоны · ' + s.journal.coupons + '<br>Применяются автоматически при платном ремонте и покупке снастей. Скидка 10%, до 100 монет.</small>' : ''}<div class="tabs">${tabs.map((t) => btn('tab/' + t, t === 'extras' ? 'Прочее' : labels[t], undefined, t === tab ? 'active' : '')).join('')}</div>
+  return `${balances(s)}<small>Оснастка · ${+weak.kg.toFixed(2)} кг · заброс до ${range(s)} м${weak.kg < limits[2].kg ? ' · ограничивает «' + weak.name + '»' : ''}</small>${s.journal.kits || s.journal.coupons ? '<small>Ремнаборы · ' + s.journal.kits + ' · Купоны · ' + s.journal.coupons + '<br>Применяются автоматически при платном ремонте и покупке снастей. Скидка 10%, до 100 монет.</small>' : ''}<div class="tabs">${tabs.map((t) => btn('tab/' + t, t === 'extras' ? 'Прочее' : labels[t], tabIcons[t], t === tab ? 'active' : '')).join('')}</div>
  ${tab === 'extras' ? `<article><i class="product pack"><b>20</b></i><section><strong>Сигареты</strong><small>Пачка × ${packSize} · В запасе ${s.cigarettes}</small><small>Осталось затяжек в начатой сигарете — ${s.puffs}</small></section>${shop ? btn('pack', coins(packPrice), undefined, 'gold', s.coins < packPrice || !canSmoke(s)) : ''}</article><p>Удерживайте кнопку с сигаретой на берегу или во время ожидания. Отпустите для выдоха. В одной сигарете ${drawsPerStick} затяжек.</p>` : ''}
  ${s.phase !== 'AIM' && tab !== 'extras' ? '<p>Смена снастей и покупки доступны между забросами.</p>' : ''}
  ${items
@@ -213,12 +227,12 @@ export function panel(id: string, s: Game, tab: Tab, current: Snap, pending?: Sn
     ? '<a class="review" target="_blank" rel="noopener" href="./review/">Скачать проект и скриншоты</a>'
     : ''
   const page = (name: string, html: string, locked = false) =>
-    `<div class="heading">${['menu', 'resume', 'catch'].includes(id) ? '' : circle('menu', 'Меню', ArrowLeft)}<h2>${name}</h2>${locked ? '' : circle('close', 'Закрыть', X)}</div><section class="body">${html}</section>`
+    `<div class="heading">${['menu', 'resume', 'catch'].includes(id) ? '' : circle('menu', 'Меню', ArrowLeft)}<h2 id="panel-title">${ic(sectionIcons[section] ?? HelpCircle)}<span>${name}</span></h2>${locked ? '' : circle('close', 'Закрыть', X)}</div><section class="body">${html}</section>`
   switch (section) {
     case 'menu':
       return page(
         'Рыбалка',
-        `${banner(j.place)}${balances(s)}${btn('close', s.phase === 'AIM' ? 'На рыбалку' : 'Продолжить', Play, 'gold wide')}${['FIGHT', 'SNAGGED'].includes(s.phase) ? btn('giveup', 'Отпустить рыбу', Fish, 'wide') : ''}<div class="grid menu-grid">${btn('shop', 'Магазин', Store)}${btn('inventory', 'Рюкзак', Backpack)}${btn('profile', 'Профиль', UserRound)}${btn('pond', 'Водоёмы', Waves)}${btn('catalog', 'Рыбы', BookOpen)}${btn('museum', 'Музей', Landmark)}${btn('tasks', 'Задания', ListChecks)}${btn('wheel', 'Колесо', Compass)}${btn('settings', 'Настройки', Settings)}${btn('help', 'Как играть', HelpCircle)}</div><small>Версия 0.2.0-beta.2 · Тестовая сборка</small>${materials}`,
+        `${banner(j.place)}${balances(s)}${btn('close', s.phase === 'AIM' ? 'На рыбалку' : 'Продолжить', Play, 'gold wide')}${['FIGHT', 'SNAGGED'].includes(s.phase) ? btn('giveup', 'Отпустить рыбу', Fish, 'wide') : ''}<div class="grid menu-grid">${btn('shop', 'Магазин', Store)}${btn('inventory', 'Рюкзак', Backpack)}${btn('profile', 'Профиль', UserRound)}${btn('pond', 'Водоёмы', Waves)}${btn('catalog', 'Рыбы', BookOpen)}${btn('museum', 'Музей', Landmark)}${btn('tasks', 'Задания', ListChecks)}${btn('wheel', 'Колесо', Compass)}${btn('settings', 'Настройки', Settings)}${btn('help', 'Как играть', HelpCircle)}</div><small>Версия 0.2.0-beta.3 · Тестовая сборка</small>${materials}`,
       )
     case 'resume':
       return page(
@@ -240,7 +254,7 @@ export function panel(id: string, s: Game, tab: Tab, current: Snap, pending?: Sn
               const owned = j.open.includes(l.id),
                 here = j.place === l.id
               return (
-                banner(l.id) +
+                '<div class="water-card">' + banner(l.id) +
                 '<small>Игровой водоём · ' +
                 l.speciesIds.length +
                 ' видов</small>' +
@@ -257,7 +271,7 @@ export function panel(id: string, s: Game, tab: Tab, current: Snap, pending?: Sn
                   'wide gold',
                   !here && (s.phase !== 'AIM' || (!owned && s.starCents < l.unlockStars * 100)),
                 ) +
-                btn('catalog/' + l.id, 'Рыбы водоёма', BookOpen, 'wide')
+                btn('catalog/' + l.id, 'Рыбы водоёма', BookOpen, 'wide') + '</div>'
               )
             })
             .join('') +
@@ -377,19 +391,19 @@ export function panel(id: string, s: Game, tab: Tab, current: Snap, pending?: Sn
     case 'settings':
       return page(
         'Настройки',
-        `${Object.entries(toggles)
+        `<fieldset class="settings-group"><legend>${ic(SlidersHorizontal)}Игра и экран</legend>${Object.entries(toggles)
           .map(
             ([k, v]) =>
               `<label>${v}<input data-opt="${k}" type="checkbox" ${s.settings[k as keyof typeof toggles] ? 'checked' : ''}></label>`,
           )
-          .join('')}${Object.entries(volumes)
+          .join('')}</fieldset><fieldset class="settings-group"><legend>${ic(AudioLines)}Громкость</legend>${Object.entries(volumes)
           .map(
             ([k, v]) =>
               `<label>${v}<input type="range" min="0" max="100" data-opt="${k}" value="${s.settings[k as keyof typeof volumes]}"></label>`,
           )
           .join(
             '',
-          )}${btn('full', 'Полный экран', Maximize, 'wide')}${btn('install', standalone() ? 'Открыто как приложение' : 'Установить', Download, 'wide', !!standalone())}${updateReady() ? btn('update', 'Обновление готово', RefreshCcw, 'gold wide', s.phase !== 'AIM') : ''}<small>Плеск воды — Michel Baradari, CC BY 3.0 · Кашель — SoundDesignForYou, CC0 · Реплика автора игры · Синтез Web Audio</small>`,
+          )}</fieldset>${btn('full', 'Полный экран', Maximize, 'wide')}${btn('install', standalone() ? 'Открыто как приложение' : 'Установить', Download, 'wide', !!standalone())}${updateReady() ? btn('update', 'Обновление готово', RefreshCcw, 'gold wide', s.phase !== 'AIM') : ''}<small>Плеск воды — Michel Baradari, CC BY 3.0 · Кашель — SoundDesignForYou, CC0 · Реплика автора игры · Синтез Web Audio</small>`,
       )
     case 'install':
       return page(
@@ -399,7 +413,7 @@ export function panel(id: string, s: Game, tab: Tab, current: Snap, pending?: Sn
     default:
       return page(
         'Как играть',
-        '<ol><li>Выберите воду и нажмите «Заброс» или Enter. Во время ожидания можно выбрать новую точку или повторить заброс.</li><li>Когда поплавок нырнёт, зажмите «Тянуть», пробел или R. Рыба зацепится сразу.</li><li>Тяните в зелёной зоне. При оранжевой или красной подсветке отпустите кнопку и дождитесь снижения натяжения. При 100% рыба срывается, возможен обрыв лески. Долгая слабина тоже даёт рыбе уйти.</li><li>При зацепе ослабьте леску. Подведите рыбу к берегу и выберите награду.</li></ol><p>Кнопка с перечёркнутым глазом скрывает интерфейс. Коснитесь неба, чтобы вернуть его. Клавиша H переключает режим.</p><p>Стрелки — прицел, I — рюкзак, Esc — пауза. В настройках можно увеличить время на реакцию.</p>' +
+        '<ol><li>Выберите воду и нажмите «Заброс» или Enter. Во время ожидания можно выбрать новую точку или повторить заброс.</li><li>Когда поплавок нырнёт, зажмите «Тянуть», пробел или R. Рыба зацепится сразу.</li><li>Тяните в зелёной зоне. При оранжевой или красной подсветке отпустите кнопку и дождитесь снижения натяжения. При 100% рыба срывается, возможен обрыв лески. Долгая слабина тоже даёт рыбе уйти.</li><li>При зацепе ослабьте леску. Дотяните поплавок до самой кромки берега, чтобы забрать улов.</li></ol><p>Кнопка с перечёркнутым глазом скрывает интерфейс. Коснитесь неба, чтобы вернуть его. Клавиша H переключает режим.</p><p>Стрелки — прицел, I — рюкзак, Esc — пауза. В настройках можно увеличить время на реакцию.</p>' +
           btn('close', 'На рыбалку', Check, 'wide gold'),
       )
   }

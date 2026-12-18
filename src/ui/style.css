@@ -1311,30 +1311,240 @@ article progress {
     width: 44px;
   }
 }
-dialog[data-section='menu'] {
-  border-radius: 16px;
-  border-color: #69827e;
-  background: linear-gradient(155deg, #253f41, #142a33);
-  font-family: system-ui, sans-serif;
+/* Each panel borrows its colors from the lake, reeds or shore. */
+dialog {
+  --panel-accent: #107f82;
+  --panel-tint: #e6f8f2;
+  --panel-border: #b7ddd5;
+  width: min(530px, 95vw);
+  border: 1.5px solid #a6dedb;
+  border-radius: 23px;
+  padding-inline: clamp(8px, 2.6vw, 14px);
+  background: linear-gradient(150deg, var(--panel-accent), #125169 72%, #133c55);
 }
-dialog[data-section='menu'] .heading {
-  background: #223b40;
+dialog:is([data-section='pond'], [data-section='catalog'], [data-section='install']) {
+  --panel-accent: #176f9f;
+  --panel-tint: #e9f6fc;
+  --panel-border: #bad8e8;
 }
-dialog[data-section='menu'] h2 {
-  font-family: Georgia, 'Times New Roman', serif;
+dialog:is([data-section='tasks'], [data-section='inventory'], [data-section='settings']) {
+  --panel-accent: #397c49;
+  --panel-tint: #edf8e8;
+  --panel-border: #c9dfbf;
+}
+dialog:is([data-section='shop'], [data-section='museum'], [data-section='awards'], [data-section='wheel']) {
+  --panel-accent: #8c4f23;
+  --panel-tint: #fff2d8;
+  --panel-border: #e6d4ad;
+}
+dialog:is([data-section='profile'], [data-section='confirm']) {
+  --panel-accent: #5b618d;
+  --panel-tint: #f0effa;
+  --panel-border: #d3d4e8;
+}
+dialog .heading {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+}
+dialog .heading h2 {
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 5px 8px;
+  font-family: 'Comfortaa Variable', 'Nunito Variable', sans-serif;
+  font-size: clamp(19px, 4.7vw, 27px);
   font-weight: 700;
-  letter-spacing: 0.045em;
+  line-height: 1.1;
 }
-.menu-grid button {
+dialog .heading h2 svg {
+  color: #ffe091;
+  width: 23px;
+  height: 23px;
+  stroke-width: 2.3;
+}
+dialog .heading [data-id='close'] {
+  grid-column: 3;
+}
+dialog .body {
+  background: linear-gradient(148deg, #fffdf4 24%, var(--panel-tint));
+  color: #193d4a;
+  font-weight: 680;
+  line-height: 1.4;
+  padding: clamp(10px, 3vw, 17px);
+  border-radius: 16px;
+}
+dialog .body h3 {
+  font-family: 'Comfortaa Variable', 'Nunito Variable', sans-serif;
+  font-weight: 700;
+}
+.body strong {
+  font-weight: 950;
+}
+dialog .body small {
+  color: #3b5d65;
+  line-height: 1.4;
+}
+dialog .body button {
+  font-weight: 900;
+  border-radius: 12px;
+}
+.body button:not(.gold, .active, .return-fish, :disabled) {
+  background: linear-gradient(#237f8a, #145b71);
+  border-color: #b0ddd9;
+}
+.body :is(input, select, summary, button):focus-visible {
+  outline: 3px solid #146e93;
+  outline-offset: 2px;
+}
+.body :is(article, .entry, .water-card, .settings-group) {
+  border: 1px solid var(--panel-border);
+  background: #fffffff0;
+  box-shadow: 0 2px 6px #173a4f0e;
+  border-radius: 14px;
+}
+.body article section {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.body .entry summary {
+  font-weight: 950;
+}
+.body .entry[open] {
+  background: var(--panel-tint);
+}
+.water-card {
+  margin: 12px 0;
+  padding: 8px;
+}
+.water-card p {
+  margin: 6px 0;
+}
+.water-card .wide {
+  margin: 4px 0;
+}
+.body .cover {
+  border-radius: 11px;
+  font-size: 21px;
+  text-shadow: 0 1px 5px #072b36;
+}
+.body .tabs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(78px, 1fr));
+  gap: 6px;
+}
+.body .tabs button {
+  flex-direction: column;
+  gap: 2px;
+  min-height: 57px;
+  font-size: 13px;
+  box-shadow: 0 2px 0 #17434e22;
+}
+.body .tabs button:not(.active) {
+  background: var(--panel-tint);
+  border-color: var(--panel-border);
+  color: #234f5c;
+}
+.tabs button svg {
+  width: 20px;
+  height: 20px;
+}
+.body .menu-grid {
+  gap: 8px;
+}
+.body .menu-grid button {
   justify-content: flex-start;
-  border: 1px solid #718a85;
-  border-radius: 9px;
-  background: #294850;
-  box-shadow: 0 2px 3px #12262c;
-  text-shadow: none;
+  text-align: left;
+  min-height: 53px;
+  gap: 6px;
+  padding: 6px;
+  box-shadow: 0 2px 0 #17434e22;
+  color: #193d4a;
+  background: #eaf8f5;
+  border-color: #beded4;
 }
-.menu-grid button svg {
-  color: #dec38a;
-  stroke-width: 1.65;
-  flex-shrink: 0;
+.body .menu-grid button:is([data-id='shop'], [data-id='museum'], [data-id='wheel']) {
+  background: #fff1d2;
+  border-color: #eed9ac;
+}
+.body .menu-grid button:is([data-id='pond'], [data-id='catalog'], [data-id='profile']) {
+  background: #e7f4fd;
+  border-color: #c2ddeb;
+}
+.body .menu-grid button svg {
+  display: block;
+  color: #0c6380;
+  background: #ffffffc9;
+  width: 30px;
+  height: 30px;
+  padding: 5px;
+  border-radius: 9px;
+}
+.body .shelf {
+  color: #553719;
+  border: 1px solid #dcb987;
+  background: repeating-linear-gradient(#fff0cc 0 36px, #f8e6bf 36px 38px);
+}
+.body .shelf .catch {
+  box-shadow: 0 3px 0 #8e5e3b40;
+}
+.body .earned {
+  background: #fff5d9;
+}
+.body dl {
+  background: #ffffffc9;
+  border: 1px solid var(--panel-border);
+  border-radius: 12px;
+  padding: 10px;
+}
+.body dd {
+  margin-inline-start: 0;
+}
+.body .settings-group {
+  min-width: 0;
+  text-align: left;
+  padding: 7px 10px;
+  margin: 7px 0 12px;
+}
+.settings-group legend {
+  color: #27563d;
+  font-weight: 900;
+  padding: 0 7px;
+}
+.settings-group legend svg {
+  width: 18px;
+  height: 18px;
+  margin-right: 5px;
+}
+.settings-group label {
+  gap: 8px;
+}
+.settings-group label:last-child {
+  border-bottom: 0;
+}
+@media (max-width: 365px) {
+  .body .menu-grid button {
+    font-size: 13px;
+  }
+  .body .menu-grid button svg {
+    width: 26px;
+    height: 26px;
+  }
+}
+.body #query {
+  max-width: none;
+}
+.body .entry summary span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 360px) {
+  .body :is(article .product, article .product.bait) {
+    display: grid;
+    width: 35px;
+    height: 42px;
+    min-height: 42px;
+  }
 }

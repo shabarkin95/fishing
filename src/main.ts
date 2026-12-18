@@ -1,5 +1,6 @@
 import { travel, spin, left } from './core/progress'
 import '@fontsource-variable/nunito'
+import '@fontsource-variable/comfortaa'
 import './ui/style.css'
 import { dt, type Game } from './core/model'
 import { aim, cancel, cast, hook, tick, valid } from './core/fishing'
@@ -95,7 +96,7 @@ function open(id: string) {
     if (!document.hidden) audio.unlock()
     return
   }
-  modal.dataset.section = id
+  modal.dataset.section = id.split('/')[0]
   modal.innerHTML = panel(id, s, tab, save.current, pending)
   if (!modal.open) {
     const intro = get('#intro')

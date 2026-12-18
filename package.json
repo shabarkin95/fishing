@@ -1,6 +1,6 @@
 {
   "name": "fishing-pond",
-  "version": "0.2.0-beta.2",
+  "version": "0.2.0-beta.3",
   "description": "",
   "scripts": {
     "dev": "vite",
@@ -19,6 +19,7 @@
   "author": "",
   "type": "module",
   "dependencies": {
+    "@fontsource-variable/comfortaa": "5.3.1",
     "@fontsource-variable/nunito": "5.3.1",
     "lucide": "0.577.0",
     "phaser": "3.90.0",

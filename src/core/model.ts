@@ -104,6 +104,7 @@ export const clamp = (n: number, a = 0, b = 1) => Math.min(b, Math.max(a, n))
 export const dt = 1 / 60
 export const distance = (p: Point) => Math.hypot(p.x, p.y)
 export const depth = (p: Point) => 0.35 + p.y * 0.08 + 0.18 * Math.cos(p.x * 0.45)
+export const landingDistance = 0.25
 export const pondWidth = 40
 export const pondLength = 34
 export const shore = (y: number) => Math.min(pondWidth / 2, 7 + y * 1.65, 36 - y * 0.51)
