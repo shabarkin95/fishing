@@ -1,3 +1,4 @@
+import { version } from '../../package.json'
 import { z } from 'zod'
 import { lakes, item, kinds, species } from '../data/catalog'
 import { type Game, journal, initial, water } from '../core/model'
@@ -182,7 +183,7 @@ export async function pack(s: Snap) {
   return JSON.stringify({
     ...s,
     schemaVersion: 1,
-    gameVersion: '0.2.0-beta.1',
+    gameVersion: version,
     checksum: await checksum(s.payload),
   })
 }
