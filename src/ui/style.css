@@ -1668,3 +1668,8 @@ dialog[data-section='menu'] #panel-title em {
     left: calc(max(var(--edge), env(safe-area-inset-left)) + 53px);
   }
 }
+@media (max-width: 440px) and (orientation: portrait) {
+  #hud .place > svg {
+    display: none;
+  }
+}

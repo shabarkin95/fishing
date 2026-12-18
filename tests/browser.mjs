@@ -85,6 +85,21 @@ try {
         window.radioPlayer = this
       }
     }
+    const mediaSource = AudioContext.prototype.createMediaElementSource
+    AudioContext.prototype.createMediaElementSource = function (...args) {
+      window.radioContext = this
+      return mediaSource.apply(this, args)
+    }
+    const startBuffer = AudioBufferSourceNode.prototype.start
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      if (this.context === window.radioContext && this.buffer?.duration > 60) {
+        window.radioBuffer = this
+        this.addEventListener('ended', () => {
+          if (window.radioBuffer === this) window.radioBuffer = null
+        })
+      }
+      return startBuffer.apply(this, args)
+    }
     const connect = AudioNode.prototype.connect
     AudioNode.prototype.connect = function (...args) {
       if (this instanceof DynamicsCompressorNode && args[0] === this.context.destination) {
@@ -211,24 +226,29 @@ try {
   const radioButton = btn('radio')
   assert.equal(await radioButton.getAttribute('aria-pressed'), 'false')
   await radioButton.tap()
-  await p.waitForFunction(() => window.radioPlayer?.currentTime > 0.05)
   const played = new Set()
   for (let i = 0; i < 3; i++) {
     await p.waitForFunction(
-      () => window.radioPlayer?.duration >= 60 && window.radioPlayer?.currentTime > 0,
+      () =>
+        window.radioBuffer ||
+        (window.radioPlayer?.duration >= 60 && window.radioPlayer.currentTime > 0),
     )
-    const track = await p.evaluate(() => ({
-      url: window.radioPlayer.currentSrc,
-      duration: window.radioPlayer.duration,
-    }))
-    assert.ok(track.duration < 120)
-    assert.ok(!played.has(track.url))
-    played.add(track.url)
+    const track = await radioButton.getAttribute('title')
+    const duration = await p.evaluate(
+      () => window.radioBuffer?.buffer.duration ?? window.radioPlayer.duration,
+    )
+    assert.ok(duration >= 60 && duration < 120)
+    assert.ok(!played.has(track))
+    played.add(track)
     if (i < 2) {
       await p.evaluate(() => {
-        window.radioPlayer.currentTime = window.radioPlayer.duration - 0.06
+        if (window.radioBuffer) window.radioBuffer.stop()
+        else window.radioPlayer.currentTime = window.radioPlayer.duration - 0.06
       })
-      await p.waitForFunction((url) => window.radioPlayer.currentSrc !== url, track.url)
+      await p.waitForFunction(
+        (title) => document.querySelector('[data-id=radio]').title !== title,
+        track,
+      )
     }
   }
   await radioButton.tap()

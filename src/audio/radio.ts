@@ -14,6 +14,8 @@ export class Radio {
   private track?: (typeof tracks)[number]
   private queue: typeof tracks = []
   private attempt = 0
+  private buffered = false
+  private source?: AudioBufferSourceNode
 
   constructor(
     private settings: () => Game['settings'],
@@ -54,7 +56,7 @@ export class Radio {
       this.next()
       this.play(media)
     })
-    media.addEventListener('error', () => this.failed())
+    media.addEventListener('error', () => this.fallback(this.attempt))
     // Use a gain node so the volume slider works on iOS, where an audio
     // element's volume property does not control hardware playback.
     const AudioEngine =
@@ -86,7 +88,11 @@ export class Radio {
       if (this.queue[0] === this.track) this.queue.push(this.queue.shift()!)
     }
     this.track = this.queue.shift()!
-    this.media!.src = './assets/audio/radio/' + this.track.file + '.mp3'
+    if (!this.buffered) this.media!.src = this.url
+  }
+
+  private get url() {
+    return './assets/audio/radio/' + this.track!.file + '.mp3'
   }
 
   private play(media: HTMLAudioElement) {
@@ -94,15 +100,50 @@ export class Radio {
     this.volume()
     if (this.context?.state === 'suspended') void this.context.resume().catch(() => {})
     this.changed()
-    void media.play().catch(() => {
+    if (this.buffered) void this.playBuffer(attempt)
+    else void media.play().catch(() => this.fallback(attempt))
+  }
+
+  // Some WebKit builds can decode MP3 in Web Audio but reject the same
+  // file through the streaming media element.
+  private fallback(attempt: number) {
+    if (!this.enabled || this.buffered || attempt !== this.attempt) return
+    this.buffered = true
+    this.media?.pause()
+    void this.playBuffer(attempt)
+  }
+
+  private async playBuffer(attempt: number) {
+    const { context, gain } = this
+    if (!context || !gain) return this.failed()
+    try {
+      const response = await fetch(this.url)
+      if (!response.ok) throw Error('Radio track unavailable')
+      const buffer = await context.decodeAudioData(await response.arrayBuffer())
+      if (!this.enabled || attempt !== this.attempt) return
+      const source = (this.source = context.createBufferSource())
+      source.buffer = buffer
+      source.connect(gain)
+      source.onended = () => {
+        source.disconnect()
+        if (this.source !== source) return
+        this.source = undefined
+        this.next()
+        this.play(this.media!)
+      }
+      source.start()
+    } catch {
       if (attempt === this.attempt) this.failed()
-    })
+    }
   }
 
   private stop() {
     this.enabled = false
     this.attempt++
     this.media?.pause()
+    const source = this.source
+    this.source = undefined
+    source?.stop()
     this.changed()
   }
 
