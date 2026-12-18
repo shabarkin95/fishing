@@ -37,6 +37,17 @@ function wakeAudio() {
 for (const event of ['touchend', 'pointerup', 'click', 'keydown']) {
   document.addEventListener(event, wakeAudio, { capture: true, passive: true })
 }
+// iOS Safari can ignore the viewport's scaling limits. Keep normal
+// single-finger scrolling in the menus, and cancel multi-touch zoom.
+const blockZoom = (event: Event) => event.preventDefault()
+for (const type of ['gesturestart', 'gesturechange', 'gestureend']) {
+  document.addEventListener(type, blockZoom, { passive: false, capture: true })
+}
+const blockMultiTouch = (event: TouchEvent) => {
+  if (event.touches.length > 1 && event.cancelable) event.preventDefault()
+}
+document.addEventListener('touchstart', blockMultiTouch, { passive: false, capture: true })
+document.addEventListener('touchmove', blockMultiTouch, { passive: false, capture: true })
 window.addEventListener('pageshow', (e) => {
   if (e.persisted && audio.ctx) wakeAudio()
 })
@@ -218,7 +229,7 @@ function finishSmoke(id?: number | string, release = true) {
   }
 }
 root.addEventListener('contextmenu', (e) => {
-  if ((e.target as Element).closest('[data-id=smoke]')) e.preventDefault()
+  if ((e.target as Element).closest('[data-id=pull], [data-id=smoke]')) e.preventDefault()
 })
 // Some hybrid browsers deliver compatibility mouse events alone after touch.
 function pressReel(e: PointerEvent | MouseEvent) {

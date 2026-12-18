@@ -90,6 +90,30 @@ try {
   await p.goto(base)
   await p.waitForSelector('.loaded canvas')
   await p.locator('#intro').waitFor({ state: 'hidden' })
+  assert.equal(await p.title(), 'Русская рыбалка')
+  assert.equal(await p.locator('#panel-title').textContent(), 'Русская рыбалка')
+  const manifest = await (await ctx.request.get(base + 'manifest.webmanifest')).json()
+  assert.equal(manifest.name, 'Русская рыбалка')
+  assert.equal(manifest.short_name, 'Русская рыбалка')
+  const zoom = await p.evaluate(() => {
+    const lake = document.querySelector('#lake')
+    const touch = (count) => {
+      const event = new Event('touchmove', { bubbles: true, cancelable: true })
+      Object.defineProperty(event, 'touches', { value: Array(count) })
+      return lake.dispatchEvent(event)
+    }
+    const gesture = new Event('gesturestart', { bubbles: true, cancelable: true })
+    return {
+      oneFinger: touch(1),
+      twoFingers: touch(2),
+      safariGesture: lake.dispatchEvent(gesture),
+      viewport: document.querySelector('meta[name=viewport]').content,
+    }
+  })
+  assert.equal(zoom.oneFinger, true)
+  assert.equal(zoom.twoFingers, false)
+  assert.equal(zoom.safariGesture, false)
+  assert.match(zoom.viewport, /user-scalable=no/)
   await click('close')
   await phase('AIM')
   for (const [w, h] of [
@@ -163,7 +187,8 @@ try {
   await click('export')
   const chosen = JSON.parse(fs.readFileSync(await (await downloadAim).path(), 'utf8')).payload.rig
   assert.ok(Math.abs(chosen.x - (44 * 40) / 356) < 0.2)
-  assert.ok(Math.abs(chosen.y - (215 * 34) / (725 - 222 - 16.88)) < 0.2)
+  const nearBank = 844 - 844 * 0.042
+  assert.ok(Math.abs(chosen.y - ((nearBank - 510) * 34) / (nearBank - 222 - 16.88)) < 0.2)
   await click('close')
   await sound()
   await size(390, 844)
@@ -198,6 +223,14 @@ try {
   await phase('FIGHT')
   await p.waitForSelector('[data-id=pull].pressed')
   await p.waitForTimeout(900)
+  const heldBox = await btn('pull').boundingBox()
+  assert.ok(Math.abs(heldBox.width - box.width) < 0.1 && Math.abs(heldBox.height - box.height) < 0.1)
+  assert.equal(
+    await btn('pull').evaluate((el) =>
+      el.dispatchEvent(new Event('contextmenu', { bubbles: true, cancelable: true })),
+    ),
+    false,
+  )
   await shot('fight')
   await p.mouse.up()
   assert.equal(await p.locator('[data-id=pull].pressed').count(), 0)
@@ -224,6 +257,30 @@ try {
   assert.equal(await p.getByText('Продать за одну валюту').count(), 0)
   await p.locator('.return-fish').waitFor()
   await shot('catch')
+  for (const [width, height] of [
+    [568, 320],
+    [844, 390],
+  ]) {
+    await size(width, height)
+    const result = await p.locator('dialog[open]').evaluate((dialog) => {
+      const buttons = [...dialog.querySelectorAll('.catch-rewards button')]
+      const clip = dialog.getBoundingClientRect()
+      return {
+        scroll: dialog.scrollTop,
+        reachable: buttons.filter((button) => {
+          const r = button.getBoundingClientRect()
+          return (
+            r.top >= clip.top &&
+            r.bottom <= Math.min(clip.bottom, innerHeight) &&
+            button.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))
+          )
+        }).length,
+      }
+    })
+    assert.deepEqual(result, { scroll: 0, reachable: 2 }, width + '×' + height)
+    if (width === 844) await shot('catch-landscape')
+  }
+  await size(390, 844)
   const download = p.waitForEvent('download')
   await click('export')
   const file = await (await download).path()

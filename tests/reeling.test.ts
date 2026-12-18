@@ -76,12 +76,12 @@ describe('Вываживание и вода', () => {
   })
   it('начинает с рывка, отпускание даёт леску и плавно снижает нагрузку', () => {
     const s = hooked()
-    const start = distance(s.rig)
     for (let i = 0; i < 48; i++) tick(s, true)
     expect(s.phase).toBe('FIGHT')
     expect(s.rig.burst).toBeGreaterThan(1.5)
     expect(s.rig.tension).toBeGreaterThan(0.5)
     const { line, tension } = s.rig
+    const beforeRelease = distance(s.rig)
     tick(s, false)
     expect(s.rig.tension).toBeGreaterThan(tension * 0.8)
     for (let i = 0; i < 30; i++) tick(s, false)
@@ -89,7 +89,7 @@ describe('Вываживание и вода', () => {
     for (let i = 0; i < 18; i++) tick(s, false)
     expect(s.rig.tension).toBeLessThan(0.4)
     expect(s.rig.line).toBeGreaterThan(line)
-    expect(distance(s.rig)).toBeGreaterThan(start)
+    expect(distance(s.rig)).toBeGreaterThan(beforeRelease)
   })
   it('засчитывает улов только у кромки, на мелководье и при подмотке', () => {
     const near = { x: 0, y: landingDistance - 0.05, z: 0.08, tension: 0.5, vy: -0.5 }
@@ -105,17 +105,24 @@ describe('Вываживание и вода', () => {
       expect(s.stats.caught).toBe(position === near && pull ? 1 : 0)
     }
   })
-  it('тяжёлая рыба уходит от берега даже при намотке и сильнее смещается вбок', () => {
+  it('подмотка приближает рыбу во время рывка, но крупная идёт медленнее и сильнее уводит поплавок вбок', () => {
     const light = hooked(),
       heavy = hooked()
     light.plan!.catch.g = 85
     heavy.plan!.catch.g = 1500
     for (const s of [light, heavy]) {
-      Object.assign(s.rig, { x: 0, y: 14, z: 0.4 })
-      for (let i = 0; i < 30; i++) tick(s, true)
+      Object.assign(s.rig, { x: 0, y: 14, z: 0.4, vy: 2, next: 1.5, burst: 2, angle: 0.5 })
     }
-    expect(light.rig.y).toBeLessThan(14)
-    expect(heavy.rig.y).toBeGreaterThan(14.25)
+    const released = structuredClone(heavy)
+    for (let i = 0; i < 30; i++) {
+      const previousY = heavy.rig.y
+      tick(light, true)
+      tick(heavy, true)
+      tick(released, false)
+      expect(heavy.rig.y).toBeLessThan(previousY)
+    }
+    expect(heavy.rig.y).toBeGreaterThan(light.rig.y)
+    expect(released.rig.y).toBeGreaterThan(14.25)
     expect(Math.abs(heavy.rig.x)).toBeGreaterThan(Math.abs(light.rig.x) * 1.8)
     expect(heavy.rig.z).toBeGreaterThan(light.rig.z)
   })

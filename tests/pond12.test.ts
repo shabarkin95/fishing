@@ -59,7 +59,7 @@ describe('Пруд 0.1.2', () => {
     expect(large.length).toBeGreaterThan(2 * small.length)
     expect(large.flex).toBeGreaterThan(2 * small.flex)
   })
-  it('поплавок остаётся на воде у краёв и выходит обратно от берега при натяжении', () => {
+  it('поплавок остаётся на воде у краёв и приближается к берегу при подмотке', () => {
     for (const [x, y] of [
       [-20, 14],
       [20, 12],
@@ -75,7 +75,7 @@ describe('Пруд 0.1.2', () => {
     const s = bite(2400, 0, 3)
     hook(s)
     for (let i = 0; i < Math.round(0.49 / dt); i++) tick(s, true)
-    expect(s.rig.y).toBeGreaterThan(3.2)
+    expect(s.rig.y).toBeLessThan(3)
     expect(Math.abs(s.rig.x)).toBeGreaterThan(0.1)
     expect(s.rig.tension).toBeGreaterThan(0.35)
   })

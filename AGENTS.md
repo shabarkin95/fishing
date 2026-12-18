@@ -1,4 +1,4 @@
-# Инструкции Codex: проект «Рыбалка»
+# Инструкции Codex: проект «Русская рыбалка»
 
 Перед изменениями прочитай README.md, docs/01_GDD.md–07_DATA.md и открой art/concepts/approved_project_03.png. Сначала выполни `python tools/validate_data.py` и `python tools/simulate_economy.py --days 365 --runs 30`. Не считать черновую биологию проверенной и не считать симуляцию полноценной балансировкой.
 

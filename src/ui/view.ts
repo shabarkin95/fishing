@@ -232,7 +232,7 @@ export function panel(id: string, s: Game, tab: Tab, current: Snap, pending?: Sn
   switch (section) {
     case 'menu':
       return page(
-        'Рыбалка',
+        'Русская <em>рыбалка</em>',
         `${banner(j.place)}${balances(s)}${btn('close', s.phase === 'AIM' ? 'На рыбалку' : 'Продолжить', Play, 'gold wide')}${['FIGHT', 'SNAGGED'].includes(s.phase) ? btn('giveup', 'Отпустить рыбу', Fish, 'wide') : ''}<div class="grid menu-grid">${btn('shop', 'Магазин', Store)}${btn('inventory', 'Рюкзак', Backpack)}${btn('profile', 'Профиль', UserRound)}${btn('pond', 'Водоёмы', Waves)}${btn('catalog', 'Рыбы', BookOpen)}${btn('museum', 'Музей', Landmark)}${btn('tasks', 'Задания', ListChecks)}${btn('wheel', 'Колесо', Compass)}${btn('settings', 'Настройки', Settings)}${btn('help', 'Как играть', HelpCircle)}</div><small>Версия ${version} · Тестовая сборка</small>${materials}`,
       )
     case 'resume':
@@ -324,7 +324,7 @@ export function panel(id: string, s: Game, tab: Tab, current: Snap, pending?: Sn
               : 'Скидка 10%'
       return page(
         'Колесо удачи',
-        `<div class="spinner" style="--target:${4 * 360 - (j.prize < 0 ? 0 : j.prize * 40 + 20)}deg">${rewards.map((r, i) => `<b style="--i:${i}">${i + 1}</b>`).join('')}</div><div class="win">${j.prize < 0 ? 'Испытайте удачу' : 'Выпало · ' + prize(rewards[j.prize])}</div>${btn('spin', 'Вращать · ' + remaining + ' из 3', RotateCw, 'wide gold', !remaining || s.phase !== 'AIM')}${s.phase !== 'AIM' ? '<small>Между забросами</small>' : ''}<small>Обновление в ${new Date((utcDay() + 1) * 86400000).toLocaleTimeString('ru', { hour: '2-digit', minute: '2-digit' })} по местному времени</small><dl>${rewards.map((r, i) => '<dt>' + (i + 1) + ' · ' + prize(r) + '</dt><dd>' + r.p + '%</dd>').join('')}</dl><small>Сектора одинакового размера. Шансы указаны в таблице.</small>`,
+        `<div class="wheel-stage"><div class="spinner" style="--target:${4 * 360 - (j.prize < 0 ? 0 : j.prize * 40 + 20)}deg">${rewards.map((r, i) => `<b style="--i:${i}">${i + 1}</b>`).join('')}</div></div><div class="win">${j.prize < 0 ? 'Испытайте удачу' : 'Выпало · ' + prize(rewards[j.prize])}</div>${btn('spin', 'Вращать · ' + remaining + ' из 3', RotateCw, 'wide gold', !remaining || s.phase !== 'AIM')}${s.phase !== 'AIM' ? '<small>Между забросами</small>' : ''}<small>Обновление в ${new Date((utcDay() + 1) * 86400000).toLocaleTimeString('ru', { hour: '2-digit', minute: '2-digit' })} по местному времени</small><dl>${rewards.map((r, i) => '<dt>' + (i + 1) + ' · ' + prize(r) + '</dt><dd>' + r.p + '%</dd>').join('')}</dl><small>Сектора одинакового размера. Шансы указаны в таблице.</small>`,
       )
     }
     case 'shop':
@@ -333,9 +333,13 @@ export function panel(id: string, s: Game, tab: Tab, current: Snap, pending?: Sn
     case 'catch': {
       const c = s.plan!.catch,
         v = value(c)
+      const sales = canSell(c.fish)
+        ? '<div class="grid catch-rewards">' + btn('coins/' + c.id, coins(v), undefined, 'gold') + btn('starCents/' + c.id, stars(v)) + '</div>'
+        : ''
       return page(
         'Ваш улов',
-        `<div class="catch r${c.rarity}"><div class="rank"><span>${ic([Circle, Diamond, Star, Crown][c.rarity])}</span><b>${rarities[c.rarity]}</b></div>${s.record ? '<small>Личный рекорд!</small>' : ''}${card(c)}${j.reward ? '<b>Задание · ' + j.reward + '</b>' : ''}</div>${canSell(c.fish) ? '<div class="grid">' + btn('coins/' + c.id, coins(v), undefined, 'gold') + btn('starCents/' + c.id, stars(v)) + '</div>' : ''}${btn('release/' + c.id, 'Отпустить', Fish, 'wide return-fish')}<button data-id="export">Экспорт улова и профиля</button><small>Тестовая экономика · Размеры условные</small>`,
+        `<div class="catch r${c.rarity}"><div class="rank"><span>${ic([Circle, Diamond, Star, Crown][c.rarity])}</span><b>${rarities[c.rarity]}</b></div>${s.record ? '<small>Личный рекорд!</small>' : ''}${card(c)}${j.reward ? '<b>Задание · ' + j.reward + '</b>' : ''}</div>
+        <div class="catch-actions">${sales}${btn('release/' + c.id, 'Отпустить', Fish, 'wide return-fish')}<button data-id="export">Экспорт улова и профиля</button><small>Тестовая экономика · Размеры условные</small></div>`,
         true,
       )
     }

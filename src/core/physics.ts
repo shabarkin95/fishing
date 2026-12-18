@@ -89,8 +89,8 @@ export function fight(s: Game, pull: boolean) {
   r.tension = clamp(r.tension + dt * (pull ? winding : -release))
   r.weak = (['line', 'rod', 'reel'] as const)[limits.indexOf(limit)]
 
-  // The fish steers in world coordinates. Reeling pulls toward the rod,
-  // so an outward run can win even while the player is winding.
+  // During reeling, outward thrust slows shoreward progress. Along the
+  // bank the fish can still pull freely, and it can run out when released.
   const run = r.burst > 1.5
   const surge = 0.84 + 0.16 * Math.sin(r.elapsed * 7.3)
   const speed =
@@ -101,8 +101,11 @@ export function fight(s: Game, pull: boolean) {
       : 0
   const swimX = Math.sin(r.angle) * speed * 1.18
   const swimY = Math.cos(r.angle) * speed
+  const towardBank = tow * Math.max(ny, 0.45)
+  const targetY = tow > 0 ? Math.min(0, swimY) - towardBank / (1 + 0.65 * Math.max(0, swimY)) : swimY
   r.vx += ((stuck ? 0 : swimX - nx * tow) - r.vx) * dt * 6.8
-  r.vy += ((stuck ? 0 : swimY - ny * tow) - r.vy) * dt * 6.8
+  if (tow > 0) r.vy = Math.min(0, r.vy)
+  r.vy += ((stuck ? 0 : targetY) - r.vy) * dt * 6.8
   r.y = clamp(r.y + dt * r.vy, 0.08, pondLength)
   r.x = clamp(r.x + dt * r.vx, -shore(r.y), shore(r.y))
   r.z = clamp(r.z + dt * (Math.min(0.83, effort * 0.31) * clamp(r.y / 3) - tow * 0.54), 0.06, depth(r))
