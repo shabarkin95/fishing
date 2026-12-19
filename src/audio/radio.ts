@@ -4,6 +4,8 @@ const tracks = [
   { file: 'river', name: 'Тихая река' },
   { file: 'window', name: 'Свет в окне' },
   { file: 'light', name: 'Вечерние огни' },
+  { file: 'reeds', name: 'Шелест камышей' },
+  { file: 'wharf', name: 'Старый причал' },
 ]
 
 export class Radio {

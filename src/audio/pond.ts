@@ -1,5 +1,6 @@
 import profiles from '../../data/audio_profiles.json'
-import { clock, weather } from '../core/conditions'
+import { weather } from '../core/conditions'
+import { LakeAmbience } from './lakes'
 import { makeCough } from './cough'
 import type { Game } from '../core/model'
 import { makeSplash } from './splash'
@@ -9,10 +10,10 @@ export class PondAudio {
   master?: GainNode
   noise?: AudioBuffer
   water?: GainNode
-  bird = 2
-  bug = 9
+  private ambience = new LakeAmbience()
   drops: AudioBuffer[] = []
-  previous = 0
+  private winding = false
+  private nextClick = 0
   constructor(private get: () => Game) {}
   private joy?: Promise<AudioBuffer | null>
   private voice?: GainNode
@@ -107,6 +108,8 @@ export class PondAudio {
   }
   pause() {
     this.paused = true
+    this.reel(false)
+    this.ambience.stop()
     this.stopInhale()
     this.volume()
     if (!this.celebrating) void this.ctx?.suspend().catch(() => {})
@@ -152,6 +155,18 @@ export class PondAudio {
     src.start(t)
     src.stop(t + len)
   }
+  reel(pull: boolean) {
+    this.winding = pull
+    if (pull) this.reelClick()
+  }
+  private reelClick() {
+    const a = this.ctx
+    if (!a || this.paused) return
+    const s = this.get()
+    const starter = s.gear.reel === 'reel_01'
+    this.sound('gear', starter ? 1800 : 2400, 680, 0.058, 0.23 + s.rig.tension * 0.12, true)
+    this.nextClick = a.currentTime + (starter ? 0.137 : 0.114)
+  }
   step() {
     const s = this.get(),
       t = s.time
@@ -170,28 +185,9 @@ export class PondAudio {
       this.ctx.currentTime,
       0.12,
     )
-    if (clock(s).period !== 'night' && t > this.bird) {
-      this.bird =
-        t + mix.birdIntervalSec[0] + (mix.birdIntervalSec[1] - mix.birdIntervalSec[0]) * Math.random()
-      for (let i = 0; i < 3; i++)
-        this.sound(
-          'nature',
-          [2200, 1550, 1920, 1650, 2350][index] + i * 211,
-          3400 - i * 270,
-          0.19,
-          0.075,
-          false,
-          i * 0.235,
-        )
-    }
-    if (t > this.bug) {
-      this.bug = t + 20 + 70 * Math.random()
-      for (let i = 0; i < 6; i++) this.sound('insects', 5400, 5200, 0.08, 0.04, false, i * 0.12)
-    }
-    if (s.phase === 'FIGHT' && Math.abs(s.rig.spin - this.previous) > 0.46) {
-      this.previous = s.rig.spin
-      this.sound('gear', s.gear.reel === 'reel_01' ? 1800 : 2400, 680, 0.058, 0.27, true)
-    }
+    if (this.master && !this.paused && this.ctx.state === 'running')
+      this.ambience.step(s, this.ctx, this.master)
+    if (this.winding && s.phase === 'FIGHT' && this.ctx.currentTime >= this.nextClick) this.reelClick()
   }
   splash(level = 1) {
     const a = this.ctx
@@ -270,7 +266,6 @@ export class PondAudio {
     if (phase === 'CASTING') this.sound('gear', 2700, 850, 0.33, 0.23, true)
     if (phase === 'WAIT' && previous === 'CASTING') this.splash()
     if (phase === 'BITE') this.splash(0.55)
-    if (phase === 'FIGHT') this.sound('gear', 600, 1800, 0.13, 0.58, true)
     if (phase === 'AIM' && this.get().message.match(/Обрыв|сломалась/))
       this.sound('gear', 4500, 160, 0.2, 0.9, true)
   }

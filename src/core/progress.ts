@@ -5,7 +5,7 @@ import { questSpots } from './bites'
 
 export function travel(s: Game, id: string) {
   const lake = lakes.find((x) => x.id === id)
-  if (!lake || s.phase !== 'AIM') return false
+  if (!lake || s.phase !== 'AIM' || (id !== s.journal.place && s.shore.net.setAt !== null)) return false
   const p = s.journal
   if (!p.open.includes(id)) {
     const cost = lake.unlockStars * 100

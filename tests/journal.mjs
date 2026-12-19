@@ -221,6 +221,69 @@ try {
   await sandbox.locator('header [data-id="pond"]').click()
   assert.equal(await sandbox.locator('dialog [data-id^="travel/"]:enabled').count(), 5)
   assert.match(await btn('pond').innerText(), /Дон/)
+  await sandbox.locator('dialog [data-id="close"]').click()
+  await sandbox.setViewportSize({ width: 568, height: 320 })
+  const field = (id) => sandbox.locator('#hud [data-id="' + id + '"]')
+  const panel = (id) => sandbox.locator('#modal [data-id="' + id + '"]')
+  await field('shop').click()
+  await panel('tab/bait').click()
+  await panel('buy/bait_23').scrollIntoViewIfNeeded()
+  const scroll = sandbox.locator('#modal .partition-list')
+  const offset = await scroll.evaluate(el => el.scrollTop)
+  assert.ok(offset > 0)
+  const liveBait = sandbox.locator('.goods-card').filter({ has: sandbox.locator('[data-id="buy/bait_23"]') })
+  for (const stock of [51, 52]) {
+    await panel('buy/bait_23').click()
+    await liveBait.getByText('В наличии ' + stock).waitFor()
+    assert.ok(Math.abs((await scroll.evaluate(el => el.scrollTop)) - offset) <= 1)
+  }
+  await panel('inventory').click()
+  await panel('equip/bait_23').click()
+  await panel('equip/bait_23').getByText('Выбрано').waitFor()
+  assert.equal(await sandbox.locator('#toast.show').count(), 0)
+  await panel('close').click()
+  await field('net').click()
+  await sandbox.locator('.net-floats:visible').waitFor()
+  const netButton = await field('net').boundingBox()
+  assert.equal(netButton.width, 44)
+  assert.equal(netButton.y, (await field('bait').boundingBox()).y)
+  await sandbox.evaluate(async () => {
+    const db = await new Promise((resolve, reject) => {
+      const request = indexedDB.open('pond:' + location.pathname + ':test')
+      request.onsuccess = () => resolve(request.result)
+      request.onerror = reject
+    })
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction('snap', 'readwrite')
+      const store = tx.objectStore('snap')
+      const request = store.get('main')
+      request.onsuccess = () => {
+        const snap = request.result
+        snap.payload.time = snap.payload.shore.net.setAt + 180
+        snap.payload.shore.fly.next = snap.payload.time - 1
+        store.put(snap, 'main')
+      }
+      tx.oncomplete = resolve
+      tx.onabort = reject
+    })
+    db.close()
+  })
+  await sandbox.reload()
+  await sandbox.getByRole('button', { name: 'На рыбалку' }).click()
+  await sandbox.locator('.net-floats .submerged').last().waitFor()
+  assert.equal(await sandbox.locator('.net-floats .submerged').count(), 3)
+  await sandbox.screenshot({path: 'reports/shore-net.png'})
+  const fly = await field('fly').boundingBox()
+  await sandbox.touchscreen.tap(fly.x + fly.width / 2, fly.y + fly.height / 2)
+  await sandbox.getByText('Стрекоза · +0,20 ★').waitFor()
+  await field('net').click()
+  await sandbox.waitForFunction(() => document.querySelector('#toast.show')?.textContent.includes('Сеть · 9 шт.'))
+  await field('shop').click()
+  await panel('tab/repair').click()
+  assert.equal(await panel('fixnet').innerText(), '1')
+  await panel('fixnet').click()
+  await panel('fixnet').getByText('Исправно').waitFor()
+  console.log('Shop scroll, net wear and haul, dragonfly and three floats passed')
   await sandbox.close()
   const mobile = await b.newContext(devices['iPhone 13'])
   const phone = await mobile.newPage()

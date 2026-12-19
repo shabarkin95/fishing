@@ -1,9 +1,10 @@
-"""Render three original instrumental tracks for the in-game radio.
+"""Render five original instrumental tracks for the in-game radio.
 
 Requires NumPy and FFmpeg. Each score is in scale degrees. Chord voicings
 are intentionally close, with the bass playing the root in a lower octave.
 """
 from pathlib import Path
+import sys
 import subprocess
 
 import numpy as np
@@ -31,10 +32,21 @@ LIGHT = [
     (7, 7, 1.5), (9, 6, 0.75), (10, 7, 1.5), (12, 4, 1.8),
     (14.5, 2, 1.5),
 ]
+REEDS = [
+    (0, 4, 1.65), (2, 2, 0.6), (3, 4, 1.2), (5, 6, 0.55), (6.1, 7, 1.65),
+    (8.5, 9, 0.65), (9.5, 6, 1.2), (11.4, 5, 1.25), (13.5, 4, 0.8), (14.6, 2, 1.18),
+]
+WHARF = [
+    (0.75, 0, 1.1), (2.1, 2, 0.5), (3.15, 5, 1.25), (5, 6, 1.4),
+    (7.2, 5, 0.5), (8, 3, 1.2), (9.6, 2, 0.8), (11, 0, 1.15), (13.3, -1, 0.5),
+    (14, 0, 1.85),
+]
 SCORES = [
     ("river", 83, 62, MINOR, [0, 5, 2, 6, 0, 3, 5, 4], RIVER, 0),
     ("window", 92, 63, MAJOR, [0, 4, 5, 3, 1, 3, 0, 4], WINDOW, 1),
     ("light", 76, 59, MINOR, [0, 2, 3, 5, 0, 6, 5, 4], LIGHT, 2),
+    ("reeds", 87, 60, MAJOR, [0, 2, 5, 4, 2, 3, 1, 4], REEDS, 3),
+    ("wharf", 82, 61, MINOR, [0, 3, 5, 6, 2, 5, 3, 4], WHARF, 4),
 ]
 
 
@@ -125,7 +137,7 @@ def render(name, bpm, root, scale, progression, phrase, variant):
         outro = bar >= 28
         for offset, (tone, pan) in enumerate(zip(voicing, (-0.62, 0.50, -0.28, 0.32))):
             song.note("pad", tone + 12, beat + 0.045 * offset, 3.85, 0.037, pan)
-            if variant == 1:
+            if variant in (1, 3):
                 for hit in [0, 1.5, 2.75]:
                     song.note("keys", tone, beat + hit + offset * 0.026, 0.75, 0.070, pan)
             else:
@@ -157,4 +169,5 @@ def render(name, bpm, root, scale, progression, phrase, variant):
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     for score in SCORES:
-        render(*score)
+        if len(sys.argv) == 1 or score[0] in sys.argv[1:]:
+            render(*score)

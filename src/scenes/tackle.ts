@@ -113,12 +113,14 @@ export class Winding {
   private spin = 0
   private cast = -1
   angle = 0
+  spool = 0
   reach = 0
   speed = 0
   step(s: Game, pulling: boolean, delta: number) {
     const fight = ['FIGHT', 'SNAGGED', 'CAUGHT'].includes(s.phase)
     if (!fight || this.cast !== s.stats.casts) {
       this.spin = s.rig.spin
+      this.spool = s.rig.spin
       this.angle = 0.2
       this.cast = s.stats.casts
       this.reach = 0
@@ -126,9 +128,11 @@ export class Winding {
     const motion = s.rig.spin - this.spin
     this.spin = s.rig.spin
     // The spool can unwind under drag without kicking the crank backwards.
-    if (pulling && s.phase === 'FIGHT') this.angle += Math.max(delta * 2.25, motion)
-    this.speed = clamp(this.speed + ((pulling ? 1 : 0) - this.speed) * Math.min(1, delta * 14))
-    this.reach = fight ? clamp(s.rig.elapsed / 0.26) : 0
+    const winding = pulling && s.phase === 'FIGHT'
+    this.spool += winding ? Math.max(delta * 3.2, motion) : motion
+    if (winding) this.angle += Math.max(delta * 4.5, motion)
+    this.speed = winding ? 1 : clamp(this.speed * (1 - delta * 10))
+    this.reach = fight ? (winding ? 1 : Math.max(this.reach, clamp(s.rig.elapsed / 0.19))) : 0
   }
 }
 // Keep each hand rigid. Extend only the fabric below the cuff so that
@@ -295,7 +299,16 @@ export function tackle(
     feather ? 0.48 : s.gear.float === 'float_03' ? 1.18 : s.gear.float === 'float_04' ? 0.7 : 1,
     feather ? 1.45 : 1,
   )
-  disc(c, 0, -5, 8, 12, gradient(c, -7, 0, 8, 0, ['#91b0ae', '#fff2d5', '#e3d5ad', '#536c6d']), dark, 1.15)
+  disc(
+    c,
+    0,
+    -5,
+    8,
+    12,
+    gradient(c, -7, 0, 8, 0, ['#91b0ae', '#fff2d5', '#e3d5ad', '#536c6d']),
+    dark,
+    1.15,
+  )
   c.beginPath()
   c.ellipse(0, -5, 8, 12, 0, Math.PI, tau)
   c.fillStyle = gradient(
@@ -376,7 +389,7 @@ export function tackle(
     c.fillStyle = gradient(c, -12, 0, 12, 0, ['#916031', '#ffdc99', '#975022'])
     c.fillRect(-12, 20, 24, 29)
   }
-  const pin = reel(c, r.spin + (flying ? s.timer * 23 : 0), winding.angle, s.gear.reel)
+  const pin = reel(c, winding.spool + (flying ? s.timer * 23 : 0), winding.angle, s.gear.reel)
   c.restore()
   // The axis returned by getTransform is in device pixels.
   const axis = c.getTransform().inverse().transformPoint(pin)

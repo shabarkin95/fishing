@@ -11,7 +11,17 @@ import { Profile, pack, unpack, validate, type Snap } from './storage/profile'
 import { startLake } from './scenes/LakeScene'
 import { Breath } from './scenes/smoke'
 import { horizonAt, projection } from './scenes/projection'
-import { hud, live, panel, wheelLabel, wheelNotice, type Tab } from './ui/view'
+import {
+  hud,
+  live,
+  liveShore,
+  panel,
+  syncFieldBalance,
+  wheelLabel,
+  wheelNotice,
+  type Tab,
+} from './ui/view'
+import { advanceFly, deployNet, liftNet, netHealth, repairNet, strikeFly } from './core/shore'
 import { PondAudio } from './audio/pond'
 import { Radio } from './audio/radio'
 import * as pwa from './pwa/install'
@@ -77,8 +87,8 @@ function toggleHud() {
   }
   void commit()
 }
-function toast(msg: string) {
-  if (!current && s.settings.immersive) return
+function toast(msg: string, fieldReward = false) {
+  if (!current && s.settings.immersive && !fieldReward) return
   const t = get('#toast')
   t.textContent = msg
   t.showPopover?.()
@@ -108,13 +118,17 @@ async function commit(imported?: Snap) {
   }
 }
 function release() {
+  if (pull) audio.reel(false)
   pull = false
   owner = null
   root.querySelector('[data-id=pull].pressed')?.classList.remove('pressed')
 }
-function open(id: string) {
+function open(id: string, keepScroll = false) {
   finishSmoke(undefined, false)
   if (failed) return
+  const positions = [modal, ...modal.querySelectorAll<HTMLElement>('.body, .partition-list')].map(
+    (el) => (keepScroll && id === current ? el.scrollTop : 0),
+  )
   release()
   current = id
   if (!id) {
@@ -135,7 +149,11 @@ function open(id: string) {
         if (current && !modal.open && !failed && !portraitPhone()) modal.showModal()
       })
   }
-  modal.scrollTop = 0
+  for (const [i, el] of [
+    modal,
+    ...modal.querySelectorAll<HTMLElement>('.body, .partition-list'),
+  ].entries())
+    el.scrollTop = positions[i] ?? 0
   audio.pause()
 }
 function render() {
@@ -144,6 +162,7 @@ function render() {
   root.classList.toggle('quiet', s.settings.immersive)
   root.dataset.phase = s.phase
   live(s)
+  liveShore(root, s)
 }
 function changed(previous: Game['phase']) {
   breath.finish(s)
@@ -180,12 +199,14 @@ function step(ms: number) {
     autosave += dt
     if (s.phase !== prev) break
   }
+  advanceFly(s)
   if (prev !== s.phase) changed(prev)
   else if (autosave >= 1.35) {
     autosave = 0
     void commit()
   }
   live(s)
+  liveShore(root, s)
   audio.step()
   return true
 }
@@ -227,6 +248,7 @@ function pulling(source: number | string) {
   owner = source
   pull = true
   root.querySelector('[data-id=pull]')?.classList.add('pressed')
+  audio.reel(true)
 }
 function startSmoke(id: number | string) {
   if (!s || current || !ready || breath.active) return
@@ -393,6 +415,48 @@ async function action(command: string) {
     case 'hide':
       toggleHud()
       return
+    case 'net': {
+      if (current) return
+      if (s.shore.net.setAt !== null) {
+        const result = liftNet(s)
+        if (!result) return
+        audio.splash(0.55)
+        const rare = result.haul.filter((fish) => fish.rarity === 1).length
+        toast(
+          result.haul.length
+            ? 'Сеть · ' + result.haul.length + ' шт.' + (rare ? ' · редких ' + rare : '') + ' · +' + result.coins + ' мон.'
+            : 'Сеть пока пуста',
+          true,
+        )
+      } else if (netHealth(s) <= 0) {
+        tab = 'repair'
+        open('shop')
+        return
+      } else {
+        if (!deployNet(s)) return
+        audio.splash(0.68)
+      }
+      liveShore(root, s)
+      syncFieldBalance(root, s)
+      void commit()
+      return
+    }
+    case 'fly':
+      if (current || !strikeFly(s)) return
+      toast('Стрекоза · +0,20 ★', true)
+      liveShore(root, s)
+      syncFieldBalance(root, s)
+      void commit()
+      return
+    case 'fixnet':
+      if (current !== 'shop' && current !== 'inventory') return
+      if (repairNet(s)) {
+        ready = false
+        await commit()
+        ready = true
+        open(current, true)
+      }
+      return
     case 'smoke':
       if (!s.cigarettes && !s.puffs) {
         tab = 'extras'
@@ -404,7 +468,7 @@ async function action(command: string) {
         ready = false
         await commit()
         ready = true
-        open('shop')
+        open('shop', true)
       }
       return
     case 'cast':
@@ -463,8 +527,8 @@ async function action(command: string) {
         ready = false
         await commit()
         ready = true
-        open(current)
-        if (id !== 'buy') toast({ equip: 'Снасть выбрана', fix: 'Снасть отремонтирована' }[id])
+        open(current, true)
+        if (id === 'fix') toast('Снасть отремонтирована')
       }
       return
     }

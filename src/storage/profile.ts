@@ -3,9 +3,10 @@ import { pearls } from '../data/pearls'
 import { version } from '../../package.json'
 import { z } from 'zod'
 import { eco, lakes, item, items, kinds, species } from '../data/catalog'
-import { type Game, journal, initial, initialConditions, water } from '../core/model'
+import { type Game, journal, initial, initialConditions, initialShore, water } from '../core/model'
 import { valid } from '../core/fishing'
 import { wheelWindowMs } from '../core/progress'
+import { netLife } from '../core/shore'
 const uint = z.int().nonnegative(),
   positive = z.number().nonnegative(),
   frac = positive.max(1)
@@ -74,6 +75,16 @@ const book = z
   })
 const payload = z.strictObject({
   journal: book.optional(),
+  shore: z
+    .strictObject({
+      net: z.strictObject({
+        used: positive.max(netLife),
+        setAt: positive.nullable(),
+        seed: uint.max(4294967295),
+      }),
+      fly: z.strictObject({ next: positive, seed: uint.max(4294967295) }),
+    })
+    .optional(),
   conditions: z
     .strictObject({
       clock: z.enum(['auto', ...periods]),
@@ -154,6 +165,8 @@ export function validate(data: unknown) {
   }
   s.journal ??= journal(s.seed)
   s.conditions ??= initialConditions(s.seed)
+  s.shore ??= initialShore(s.seed, s.time)
+  if (s.shore.net.setAt !== null && s.shore.net.setAt > s.time) bad()
   const j = s.journal
   if (
     !j.open.includes('loc_01') ||

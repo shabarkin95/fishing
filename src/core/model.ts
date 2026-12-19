@@ -35,6 +35,10 @@ export const rig = () => ({
   snag: false,
   weak: 'line' as Kind,
 })
+export const initialShore = (seed: number, time = 0) => ({
+  net: { used: 0, setAt: null as number | null, seed: (seed ^ 0x7d1263c3) >>> 0 },
+  fly: { next: time + 120 + ((seed >>> 0) % 18001) / 100, seed: (seed ^ 0x9425b1d3) >>> 0 },
+})
 export function journal(seed: number) {
   return {
     seed: (seed ^ 0x372af6) >>> 0,
@@ -57,6 +61,7 @@ export function initial(seed: number) {
   return {
     journal: journal(seed),
     conditions: initialConditions(seed),
+    shore: initialShore(seed),
     seed: seed >>> 0,
     phase: 'AIM' as Phase,
     timer: 0,

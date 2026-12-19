@@ -7,6 +7,7 @@ import { type Game, clamp } from '../core/model'
 import { projection, horizonAt, pixelRatio } from './projection'
 import { tackle, Winding } from './tackle'
 import type { Breath } from './smoke'
+import { drawNet } from './net'
 export function startLake(
   state: () => Game,
   advance: (ms: number) => boolean,
@@ -22,6 +23,7 @@ export function startLake(
     h = 0
     painted = false
     last = 0
+    lastPull = false
     appearance = ''
     surface = new Surface(sound)
     winding = new Winding()
@@ -54,7 +56,8 @@ export function startLake(
     }
     update(now: number, ms: number) {
       const s = state(),
-        play = advance(ms)
+        play = advance(ms),
+        held = pulling()
       const w = host.clientWidth,
         h = host.clientHeight,
         dpr = pixelRatio(
@@ -73,7 +76,13 @@ export function startLake(
         s.conditions.seed,
       ].join('/')
       const changed = appearance !== this.appearance
-      if (!w || !h || (!changed && !resize && (!play || now - this.last < (s.settings.eco ? 31 : 14))))
+      if (
+        !w ||
+        !h ||
+        (!changed &&
+          !resize &&
+          (!play || (held === this.lastPull && now - this.last < (s.settings.eco ? 31 : 14))))
+      )
         return
       this.appearance = appearance
       if (resize) {
@@ -85,11 +94,12 @@ export function startLake(
       const delta = Math.min(0.1, (now - this.last) / 1000)
       this.slow = clamp(this.slow + (delta > 0.025 ? 1 : -0.25), 0, 60)
       this.last = now
+      this.lastPull = held
       if (s.phase === 'WAIT' && s.stats.casts !== this.previous) {
         this.previous = s.stats.casts
         this.landedAt = s.time - s.timer
       }
-      this.winding.step(s, pulling(), delta)
+      this.winding.step(s, held, delta)
       const t = s.settings.reduce ? 0 : s.time
       // Render directly to the physical canvas. World projection stays in CSS pixels.
       const c = this.game.context as CanvasRenderingContext2D
@@ -172,6 +182,7 @@ export function startLake(
       }
       const { project } = projection(w, h)
       this.surface.draw(c, s, project)
+      drawNet(c, s, project, t)
       const x = w * ((t * 0.023 + 0.57) % 1.25) - 30
       for (let i = 0; i < 3; i++) {
         const y = h * 0.16 + i * 7 + Math.sin(t + i) * 4,

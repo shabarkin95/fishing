@@ -92,6 +92,8 @@ try {
     }
     const startBuffer = AudioBufferSourceNode.prototype.start
     AudioBufferSourceNode.prototype.start = function (...args) {
+      if (window.reelProbe && this.buffer?.duration === 5 && this.context !== window.radioContext)
+        window.reelProbe.push({ scheduled: args[0], contextTime: this.context.currentTime })
       if (this.context === window.radioContext && this.buffer?.duration > 60) {
         window.radioBuffer = this
         this.addEventListener('ended', () => {
@@ -236,7 +238,7 @@ try {
   assert.equal(await radioButton.getAttribute('aria-pressed'), 'false')
   await radioButton.tap()
   const played = new Set()
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < 5; i++) {
     await p.waitForFunction(
       () =>
         window.radioBuffer ||
@@ -249,7 +251,7 @@ try {
     assert.ok(duration >= 60 && duration < 120)
     assert.ok(!played.has(track))
     played.add(track)
-    if (i < 2) {
+    if (i < 4) {
       await p.evaluate(() => {
         if (window.radioBuffer) window.radioBuffer.stop()
         else window.radioPlayer.currentTime = window.radioPlayer.duration - 0.06
@@ -296,7 +298,7 @@ try {
   await btn('hide').tap()
   assert.deepEqual(
     await p.locator('#hud button:visible').evaluateAll((bs) => bs.map((b) => b.dataset.id).sort()),
-    ['bait', 'cast', 'pull', 'smoke'],
+    ['bait', 'cast', 'net', 'pull', 'smoke'],
   )
   await shot('quiet')
   await p.touchscreen.tap(304, 85)
@@ -320,9 +322,14 @@ try {
   assert.equal(await p.locator('[data-id=hook]').count(), 0)
   const box = await btn('pull').boundingBox()
   await p.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  await p.evaluate(() => {
+    window.addEventListener('pointerdown', () => { window.reelProbe = [] }, { capture: true, once: true })
+  })
   await p.mouse.down()
   await phase('FIGHT')
   await p.waitForSelector('[data-id=pull].pressed')
+  const firstRatchet = await p.evaluate(() => window.reelProbe?.[0])
+  assert.ok(firstRatchet && Math.abs(firstRatchet.scheduled - firstRatchet.contextTime) < 0.02)
   await p.waitForTimeout(900)
   const heldBox = await btn('pull').boundingBox()
   assert.ok(Math.abs(heldBox.width - box.width) < 0.1 && Math.abs(heldBox.height - box.height) < 0.1)
