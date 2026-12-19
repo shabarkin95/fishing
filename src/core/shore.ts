@@ -1,5 +1,6 @@
 import { canSell, fish, lakes } from '../data/catalog'
 import { log } from './economy'
+import { tournamentCatch } from './tournament'
 import { clamp, random, type Game } from './model'
 
 export const netLife = 7200
@@ -70,6 +71,7 @@ export function liftNet(s: Game) {
   const coins = haul.reduce((sum, f) => sum + f.coins, haul.length === netCapacity ? 5 : 0)
   s.coins += coins
   s.stats.coins += coins
+  for (const fish of haul) tournamentCatch(s, fish.g)
   log(s, 'net/lift/' + haul.length)
   return { haul, coins }
 }

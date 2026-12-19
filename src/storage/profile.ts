@@ -3,10 +3,19 @@ import { pearls } from '../data/pearls'
 import { version } from '../../package.json'
 import { z } from 'zod'
 import { eco, lakes, item, items, kinds, species } from '../data/catalog'
-import { type Game, journal, initial, initialConditions, initialShore, water } from '../core/model'
+import {
+  type Game,
+  journal,
+  initial,
+  initialConditions,
+  initialShore,
+  initialTournament,
+  water,
+} from '../core/model'
 import { valid } from '../core/fishing'
 import { wheelWindowMs } from '../core/progress'
 import { netLife } from '../core/shore'
+import { botNames } from '../core/tournament'
 const uint = z.int().nonnegative(),
   positive = z.number().nonnegative(),
   frac = positive.max(1)
@@ -32,6 +41,53 @@ const options = z
   )
   .extend({ radio: uint.max(100).default(template.settings.radio) })
 const place = z.string().refine((id) => lakes.some((l) => l.id === id))
+const level = z.union([z.literal(0), z.literal(1), z.literal(2)])
+const botId = uint.max(botNames.length - 1)
+const score = z.strictObject({ grams: uint, count: uint, biggest: uint.max(25000) })
+const tournament = z
+  .strictObject({
+    nextAt: positive,
+    round: z
+      .strictObject({
+        start: positive,
+        end: positive,
+        level,
+        place,
+        fee: uint,
+        seed: uint.max(4294967295),
+        player: score,
+        bots: z
+          .array(
+            z.strictObject({
+              id: botId,
+              fish: z.array(z.strictObject({ at: positive, g: uint.positive().max(25000) })).max(150),
+            }),
+          )
+          .length(botNames.length),
+      })
+      .nullable(),
+    result: z
+      .strictObject({
+        status: z.enum(['finished', 'forfeit']),
+        level,
+        place,
+        fee: uint,
+        rows: z
+          .array(
+            score.extend({
+              id: z
+                .int()
+                .min(-1)
+                .max(botNames.length - 1),
+              rank: uint.max(10),
+              prize: uint,
+            }),
+          )
+          .max(10),
+      })
+      .nullable(),
+  })
+  .default(initialTournament)
 const trophy = specimen.extend({
   date: uint.max(8640000000000000),
   seconds: uint,
@@ -75,6 +131,7 @@ const book = z
   })
 const payload = z.strictObject({
   journal: book.optional(),
+  tournament,
   shore: z
     .strictObject({
       net: z.strictObject({
@@ -177,6 +234,24 @@ export function validate(data: unknown) {
   if (s.reelOverloads?.times.some((time, i, times) => time > s.time || (i > 0 && times[i - 1] > time)))
     bad()
   const j = s.journal
+  const round = s.tournament.round
+  const result = s.tournament.result
+  if (
+    round &&
+    (round.place !== j.place ||
+      round.start > s.time ||
+      round.end <= round.start ||
+      new Set(round.bots.map(({ id }) => id)).size !== botNames.length ||
+      round.bots.some(({ fish }) => fish.some(({ at }) => at > round.end - round.start + 1e-8)))
+  )
+    bad()
+  if (
+    result &&
+    (result.status === 'finished'
+      ? new Set(result.rows.map(({ id }) => id)).size !== botNames.length + 1
+      : result.rows.length !== 0)
+  )
+    bad()
   if (
     !j.open.includes('loc_01') ||
     !j.open.includes(j.place) ||

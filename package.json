@@ -1,6 +1,6 @@
 {
   "name": "fishing-pond",
-  "version": "0.2.0-beta.12",
+  "version": "0.2.0-beta.13",
   "description": "",
   "scripts": {
     "dev": "vite",
@@ -13,7 +13,8 @@
     "art": "node scripts/art.mjs",
     "preview": "vite preview",
     "route": "tsx scripts/route.ts",
-    "journal": "node tests/journal.mjs"
+    "journal": "node tests/journal.mjs",
+    "test:tournament": "node tests/tournament-browser.mjs"
   },
   "keywords": [],
   "author": "",

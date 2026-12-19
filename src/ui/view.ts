@@ -71,6 +71,16 @@ import {
 } from '../core/economy'
 import { range } from '../core/fishing'
 import { questSpots } from '../core/bites'
+import {
+  botNames,
+  canEnter,
+  levels,
+  recommendedClass,
+  standings,
+  tournamentTime,
+  type Level,
+} from '../core/tournament'
+
 import { netCount, netCapacity, netHealth, netRepairCost, flyPosition } from '../core/shore'
 import dragonfly from './dragonfly.svg?raw'
 import type { Snap } from '../storage/profile'
@@ -124,7 +134,7 @@ export function hud(s: Game) {
     fight = ['BITE', 'FIGHT', 'SNAGGED'].includes(p),
     bite = p === 'BITE',
     b = s.gear.bait
-  return `<header><output class="field-clock" aria-live="off"></output><button class="place" data-id="pond">${ic(MapPin)}<span>${lakeName(s.journal.place)}<small id="clock"></small></span></button>${balances(s)}${circle('radio', 'Радио', RadioIcon)}${circle('full', 'Полный экран', Maximize)}${circle('menu', 'Пауза', Pause)}${circle('hide', 'Скрыть интерфейс · Коснитесь неба, чтобы вернуть', EyeOff)}</header>
+  return `<header><output class="field-clock" aria-live="off"></output><button class="place" data-id="pond">${ic(MapPin)}<span>${lakeName(s.journal.place)}<small id="clock"></small></span></button>${balances(s)}${circle('radio', 'Радио', RadioIcon)}${circle('full', 'Полный экран', Maximize)}${circle('menu', 'Пауза', Pause)}${circle('hide', 'Скрыть интерфейс · Коснитесь неба, чтобы вернуть', EyeOff)}<button class="tournament-clock" data-id="tournament" aria-label="Таблица турнира" hidden>${ic(Clock3)}<span>Турнир <b role="timer"></b></span></button></header>
  ${fight ? `<aside class="fight"><div class="meter-label">Катушка</div><div class="meter-line"><div class="track"><i></i></div><b id="load"></b></div><div class="meter-label">Вываживание</div><div class="meter-line"><progress max="1" aria-label="Вываживание"></progress><b id="tired"></b></div></aside>` : ''}
  <div class="gear">${canSmoke(s) ? `<button data-id="smoke" aria-label="Сигареты" title="Сигареты · Удерживайте для затяжки" style="--left:${(s.puffs / drawsPerStick) * 100}%">${ic(Cigarette)}<small>${s.cigarettes || s.puffs ? s.cigarettes : '+'}</small></button>` : ''}${circle('inventory', 'Рюкзак', Backpack)}${circle('shop', 'Магазин', ShoppingBasket)}</div>
  <button class="bait" data-id="bait" aria-label="Наживка · ${item(b).name}"><i>${thumbnail(b)}</i><span>${b === 'free' ? '∞' : s.stock[b]}</span></button>
@@ -179,6 +189,14 @@ export function live(s: Game) {
       ic(period === 'night' ? Moon : Sun) + '<span>' + stamp + ' · ' + periodNames[period] + '</span>'
     display.title = skyNames[sky]
   }
+  const timer = document.querySelector<HTMLElement>('.tournament-clock')!
+  const round = s.tournament.round
+  timer.hidden = !round
+  if (round) {
+    const label = tournamentTime(round.end - s.time)
+    const time = timer.querySelector('b')!
+    if (time.textContent !== label) time.textContent = label
+  }
   if (!['BITE', 'FIGHT', 'SNAGGED'].includes(s.phase)) return
   const r = s.rig,
     pct = (v: number) => Math.floor(v * 100) + '%'
@@ -221,6 +239,9 @@ const sectionIcons: Record<string, IconNode> = {
   profile: UserRound,
   confirm: Upload,
   conditions: Sun,
+  tournament: Trophy,
+  'tournament-results': Trophy,
+  'tournament-leave': Trophy,
   settings: Settings,
   install: Download,
   help: HelpCircle,
@@ -318,11 +339,13 @@ export function panel(id: string, s: Game, tab: Tab, current: Snap, pending?: Sn
     : ''
   const page = (name: string, html: string, locked = false) =>
     `<div class="heading">${['menu', 'resume', 'catch'].includes(id) ? '' : circle('menu', 'Меню', ArrowLeft)}<h2 id="panel-title">${ic(sectionIcons[section] ?? HelpCircle)}<span>${name}</span></h2>${locked ? '' : circle('close', 'Закрыть', X)}</div><section class="body">${html}</section>`
+  const tournamentTable = (rows: ReturnType<typeof standings>, final: boolean) =>
+    `<table class="tournament-table"><thead><tr><th scope="col">Место</th><th scope="col">Участник</th><th scope="col">Рыб</th><th scope="col">Вес</th>${final ? '<th scope="col">Приз</th>' : ''}</tr></thead><tbody>${rows.map((entry, index) => `<tr ${entry.id === -1 ? 'class="your-score"' : ''}><td>${entry.rank || index + 1}</td><th scope="row">${entry.id === -1 ? 'Вы' : botNames[entry.id]}${entry.rank ? '' : '<small>Вне зачёта</small>'}</th><td>${entry.count}</td><td>${entry.grams ? gram(entry.grams) : '0 г'}</td>${final ? `<td>${entry.prize ? coins(entry.prize) : '—'}</td>` : ''}</tr>`).join('')}</tbody></table>`
   switch (section) {
     case 'menu':
       return page(
         'Русская <em>рыбалка</em>',
-        `<div class="menu-start">${banner(j.place)}${testMode ? '<p class="test-profile">Тестовый профиль · Все доступные водоёмы и снасти открыты</p>' : ''}${balances(s)}${btn('close', s.phase === 'AIM' ? 'На рыбалку' : 'Продолжить', Play, 'gold wide')}${['FIGHT', 'SNAGGED'].includes(s.phase) ? btn('giveup', 'Отпустить рыбу', Fish, 'wide') : ''}</div><div class="menu-options"><div class="grid menu-grid">${btn('shop', 'Магазин', Store)}${btn('inventory', 'Рюкзак', Backpack)}${btn('profile', 'Профиль', UserRound)}${btn('pond', 'Водоёмы', Waves)}${btn('catalog', 'Рыбы', BookOpen)}${btn('museum', 'Музей', Landmark)}${btn('tasks', 'Задания', ListChecks)}${btn('wheel', 'Колесо', Compass)}${btn('conditions', 'Время и погода', Sun)}${btn('settings', 'Настройки', Settings)}${btn('help', 'Как играть', HelpCircle)}</div><small>Версия ${version} · Тестовая сборка</small>${materials}</div>`,
+        `<div class="menu-start">${banner(j.place)}${testMode ? '<p class="test-profile">Тестовый профиль · Все доступные водоёмы и снасти открыты</p>' : ''}${balances(s)}${btn('close', s.phase === 'AIM' ? 'На рыбалку' : 'Продолжить', Play, 'gold wide')}${['FIGHT', 'SNAGGED'].includes(s.phase) ? btn('giveup', 'Отпустить рыбу', Fish, 'wide') : ''}</div><div class="menu-options"><div class="grid menu-grid">${btn('shop', 'Магазин', Store)}${btn('inventory', 'Рюкзак', Backpack)}${btn('profile', 'Профиль', UserRound)}${btn('pond', 'Водоёмы', Waves)}${btn('catalog', 'Рыбы', BookOpen)}${btn('museum', 'Музей', Landmark)}${btn('tasks', 'Задания', ListChecks)}${btn('tournament', 'Турнир', Trophy, s.tournament.round ? 'tournament-active' : '')}${btn('wheel', 'Колесо', Compass)}${btn('conditions', 'Время и погода', Sun)}${btn('settings', 'Настройки', Settings)}${btn('help', 'Как играть', HelpCircle)}</div><small>Версия ${version} · Тестовая сборка</small>${materials}</div>`,
       )
     case 'resume':
       return page(
@@ -374,6 +397,57 @@ export function panel(id: string, s: Game, tab: Tab, current: Snap, pending?: Sn
               ? '<small>Переезд доступен между забросами.</small>'
               : ''),
       )
+    case 'tournament': {
+      const round = s.tournament.round
+      if (round)
+        return page(
+          'Турнир',
+          `<div class="tournament-summary"><b>${levels[round.level].title} · ${lakeName(round.place)}</b><b>Осталось ${tournamentTime(round.end - s.time)}</b></div>${tournamentTable(standings(s), false)}<div class="tournament-actions">${btn('close', 'Продолжить', Play, 'gold')}${btn('tournament-leave', 'Покинуть турнир', X)}</div>`,
+        )
+      const place = j.open.includes(detail) ? detail : j.place
+      const wait = s.tournament.nextAt - s.time
+      const lock =
+        s.phase !== 'AIM'
+          ? 'Старт возможен между забросами.'
+          : s.shore.net.setAt !== null
+            ? 'Перед стартом поднимите сеть.'
+            : s.health[s.gear.reel] === 0
+              ? 'Перед стартом почините или замените катушку.'
+              : wait > 0
+                ? 'До следующего старта ' + tournamentTime(wait) + ' активной рыбалки.'
+                : ''
+      return page(
+        'Турнир',
+        `<div class="tournament-summary"><label>Водоём <select id="tournament-water" aria-label="Водоём турнира">${j.open.map((id) => `<option value="${id}" ${place === id ? 'selected' : ''}>${lakeName(id)}</option>`).join('')}</select></label>${balances(s)}</div>
+        <p>Вы и девять соперников · 5 минут активной рыбалки</p>${lock ? '<p>' + lock + '</p>' : ''}
+        <div class="tournament-levels">${levels
+          .map((tier, i) => {
+            const grade = recommendedClass(tier, place)
+            return `<article><strong>${tier.title}</strong><small>Снасти от ${[0, '0,5', 2, 5, 10][grade]} кг</small><small>Зачёт от ${tier.fish} рыб · ${gram(tier.grams)}</small><small>Призы ${tier.split.map((pct) => (tier.fee * pct) / 10).join(' / ')} мон.</small>${btn('join-tournament/' + i + '/' + place, 'Вступить · ' + coins(tier.fee), undefined, 'gold', !canEnter(s, i as Level, place))}</article>`
+          })
+          .join('')}</div>
+        <small>При выходе из игры, перезагрузке или переезде взнос сгорает.</small>
+        ${s.tournament.result ? btn('tournament-results', 'Последний результат', Trophy, 'wide') : ''}`,
+      )
+    }
+    case 'tournament-leave':
+      return page(
+        'Покинуть турнир?',
+        '<p>Взнос сгорит. Участие завершится.</p>' +
+          btn('forfeit-tournament', 'Покинуть', X, 'wide') +
+          btn('tournament', 'Вернуться', undefined, 'wide gold'),
+      )
+    case 'tournament-results': {
+      const r = s.tournament.result
+      if (!r) return page('Турнир', btn('tournament', 'К турниру', Trophy, 'wide'))
+      const player = r.rows.find(({ id }) => id === -1)
+      return page(
+        r.status === 'forfeit' ? 'Участие завершено' : 'Итоги турнира',
+        `<div class="tournament-summary"><b>${levels[r.level].title} · ${lakeName(r.place)}</b>${player?.prize ? '<b>Ваш приз · ' + coins(player.prize) + '</b>' : ''}</div>
+        ${r.status === 'forfeit' ? '<p>Взнос сгорел · ' + coins(r.fee) + '</p>' : tournamentTable(r.rows, true)}
+        <div class="tournament-actions">${btn('close', 'На рыбалку', Play, 'gold')}${btn('tournament', 'К турниру', Trophy)}</div>`,
+      )
+    }
     case 'catalog': {
       return page(
         'Энциклопедия',
@@ -430,9 +504,9 @@ export function panel(id: string, s: Game, tab: Tab, current: Snap, pending?: Sn
       return page(
         'Время и погода',
         `<div class="conditions-grid">
-          <fieldset class="settings-group"><legend>${ic(Clock3)}Время суток</legend><div class="choice-grid">${(['auto', ...periods] as const).map((mode) => btn('clock/' + mode, periodNames[mode], undefined, s.conditions.clock === mode ? 'active' : '')).join('')}</div></fieldset>
-          <fieldset class="settings-group"><legend>${ic(Sun)}Погода</legend><div class="choice-grid">${(['auto', ...skies] as const).map((mode) => btn('sky/' + mode, skyNames[mode], undefined, s.conditions.sky === mode ? 'active' : '')).join('')}</div></fieldset>
-        </div><small>Меняется независимо. Особенности клёва каждого вида есть в энциклопедии.</small>`,
+          <fieldset class="settings-group" ${s.tournament.round ? 'disabled' : ''}><legend>${ic(Clock3)}Время суток</legend><div class="choice-grid">${(['auto', ...periods] as const).map((mode) => btn('clock/' + mode, periodNames[mode], undefined, s.conditions.clock === mode ? 'active' : '')).join('')}</div></fieldset>
+          <fieldset class="settings-group" ${s.tournament.round ? 'disabled' : ''}><legend>${ic(Sun)}Погода</legend><div class="choice-grid">${(['auto', ...skies] as const).map((mode) => btn('sky/' + mode, skyNames[mode], undefined, s.conditions.sky === mode ? 'active' : '')).join('')}</div></fieldset>
+        </div><small>${s.tournament.round ? 'Время и погода заблокированы до конца турнира.' : 'Меняется независимо. Особенности клёва каждого вида есть в энциклопедии.'}</small>`,
       )
     case 'wheel': {
       const remaining = left(s),
@@ -521,7 +595,7 @@ export function panel(id: string, s: Game, tab: Tab, current: Snap, pending?: Sn
                 .map((c) => `<li>${species(c.fish).name} · ${gram(c.g)} · ${lakeName(c.place)}</li>`)
                 .join('')}</ul></details>`
             : ''
-        }<small>На устройстве · ${date(current.savedAt)}</small><div class="grid">${btn('export', 'Экспорт', Download)}${btn('import', 'Импорт', Upload)}</div>${btn('backup', 'Резервная копия', Clock3, 'wide')}`,
+        }<small>На устройстве · ${date(current.savedAt)}</small><div class="grid">${btn('export', 'Экспорт', Download)}${btn('import', 'Импорт', Upload, '', !!s.tournament.round)}</div>${btn('backup', 'Резервная копия', Clock3, 'wide', !!s.tournament.round)}`,
       )
     case 'confirm':
       return page(

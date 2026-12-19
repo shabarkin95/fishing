@@ -22,6 +22,14 @@ import {
   type Tab,
 } from './ui/view'
 import { advanceFly, deployNet, liftNet, netHealth, repairNet, strikeFly } from './core/shore'
+import {
+  canEnter,
+  enterTournament,
+  finishTournament,
+  forfeitTournament,
+  isLevel,
+} from './core/tournament'
+import { prepareBots } from './core/tournament-bots'
 import { PondAudio } from './audio/pond'
 import { Radio } from './audio/radio'
 import * as pwa from './pwa/install'
@@ -43,7 +51,9 @@ let s: Game,
   ready = true,
   elapsed = 0,
   autosave = 0,
-  timeout = 0
+  timeout = 0,
+  tournamentAfterCatch = false,
+  leftTournament = false
 const audio = new PondAudio(() => s)
 const radio = new Radio(
   () => s.settings,
@@ -75,7 +85,13 @@ const blockMultiTouch = (event: TouchEvent) => {
 document.addEventListener('touchstart', blockMultiTouch, { passive: false, capture: true })
 document.addEventListener('touchmove', blockMultiTouch, { passive: false, capture: true })
 window.addEventListener('pageshow', (e) => {
-  if (e.persisted && audio.ctx) wakeAudio()
+  if (!e.persisted || !s || failed) return
+  if (leftTournament) {
+    leftTournament = false
+    render()
+    if (s.phase !== 'CAUGHT') open('tournament-results')
+  }
+  if (audio.ctx) wakeAudio()
 })
 function toggleHud() {
   finishSmoke(undefined, false)
@@ -200,6 +216,18 @@ function step(ms: number) {
     if (s.phase !== prev) break
   }
   advanceFly(s)
+  if (finishTournament(s)) {
+    if (s.phase === 'CAUGHT') tournamentAfterCatch = true
+    else {
+      render()
+      ready = false
+      open('tournament-results')
+      void commit().then(() => {
+        ready = true
+      })
+      return false
+    }
+  }
   if (prev !== s.phase) changed(prev)
   else if (autosave >= 1.35) {
     autosave = 0
@@ -307,7 +335,10 @@ window.addEventListener('blur', () => {
   release()
   finishSmoke(undefined, false)
 })
-window.addEventListener('pagehide', pause)
+window.addEventListener('pagehide', () => {
+  if (s && !failed) leftTournament = forfeitTournament(s)
+  pause()
+})
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) pause()
 })
@@ -406,12 +437,35 @@ async function action(command: string) {
       ready = false
       await commit()
       ready = true
-      open('')
-      toast(s.message)
+      const results = tournamentAfterCatch
+      tournamentAfterCatch = false
+      open(results ? 'tournament-results' : '')
+      if (!results) toast(s.message)
     }
     return
   }
   switch (id) {
+    case 'join-tournament': {
+      const level = Number(key)
+      const place = command.split('/')[2]
+      if (!isLevel(level) || !canEnter(s, level, place) || !current.startsWith('tournament')) return
+      const seed = (s.seed ^ Math.imul(Math.floor(s.time * 1000), 0x726ab3a5)) >>> 0
+      ready = false
+      const bots = prepareBots(s, level, place, seed)
+      enterTournament(s, level, place, seed, bots)
+      await commit()
+      ready = true
+      open('')
+      return
+    }
+    case 'forfeit-tournament':
+      if (current !== 'tournament-leave' || !forfeitTournament(s)) return
+      ready = false
+      await commit()
+      ready = true
+      render()
+      open('tournament-results')
+      return
     case 'hide':
       toggleHud()
       return
@@ -509,7 +563,7 @@ async function action(command: string) {
       return
     case 'clock':
     case 'sky': {
-      if (current !== 'conditions') return
+      if (current !== 'conditions' || s.tournament.round) return
       if (id === 'clock' && (key === 'auto' || periods.some((mode) => mode === key)))
         s.conditions.clock = key as typeof s.conditions.clock
       if (id === 'sky' && (key === 'auto' || skies.some((mode) => mode === key)))
@@ -553,6 +607,7 @@ async function action(command: string) {
       return
     }
     case 'import': {
+      if (s.tournament.round) return
       const input = document.createElement('input')
       input.type = 'file'
       input.accept = '.json,application/json'
@@ -563,20 +618,23 @@ async function action(command: string) {
       return
     }
     case 'backup':
+      if (s.tournament.round) return
       pending = (await save.read('backup')) ?? (await save.read('previous'))
       if (pending) open('confirm')
       else toast('Копий пока нет')
       return
     case 'replace':
-      if (pending) {
+      if (pending && !s.tournament.round) {
         ready = false
         s = validate(pending.payload)
+        const left = forfeitTournament(s)
+        tournamentAfterCatch = false
         await commit(pending)
         ready = true
         pending = undefined
         elapsed = 0
         render()
-        open(s.phase === 'CAUGHT' ? 'catch' : 'resume')
+        open(s.phase === 'CAUGHT' ? 'catch' : left ? 'tournament-results' : 'resume')
       }
       return
     case 'catalog':
@@ -585,9 +643,15 @@ async function action(command: string) {
     case 'travel':
       if (s.journal.place !== key) {
         if (!travel(s, key)) return
+        const left = forfeitTournament(s)
         ready = false
         await commit()
         ready = true
+        if (left) {
+          render()
+          open('tournament-results')
+          return
+        }
       }
       open('')
       return
@@ -657,8 +721,18 @@ async function start() {
   try {
     await landscapeReady
     s = await save.open()
+    const left = forfeitTournament(s)
+    if (left) await commit()
+    if (failed) return
     render()
-    const entry = s.phase === 'CAUGHT' ? 'catch' : s.phase === 'AIM' ? 'menu' : 'resume'
+    const entry =
+      s.phase === 'CAUGHT'
+        ? 'catch'
+        : left
+          ? 'tournament-results'
+          : s.phase === 'AIM'
+            ? 'menu'
+            : 'resume'
     open(entry)
     pwa.register()
     startLake(
@@ -705,4 +779,9 @@ modal.addEventListener('input', () => {
     if (!el.hidden) visible++
   })
   modal.querySelector<HTMLElement>('#none')!.hidden = visible > 0
+})
+modal.addEventListener('change', (event) => {
+  const field = event.target as HTMLSelectElement
+  if (field.id === 'tournament-water' && current.split('/')[0] === 'tournament')
+    open('tournament/' + field.value)
 })

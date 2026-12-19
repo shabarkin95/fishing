@@ -663,3 +663,100 @@
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
+
+#hud .tournament-clock {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 6px);
+  display: inline-flex;
+  gap: 5px;
+  min-height: 36px;
+  padding: 5px 9px;
+  border-color: #b994536f;
+  border-radius: 20px;
+  color: #ffe4a0;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  background: var(--glass);
+}
+#hud .tournament-clock svg {
+  width: 15px;
+  height: 15px;
+}
+#hud .tournament-clock[hidden] {
+  display: none;
+}
+#hud.quiet > header:has(.tournament-clock:not([hidden])) {
+  display: flex;
+}
+#hud.quiet header:has(.tournament-clock:not([hidden])) > :not(.tournament-clock) {
+  visibility: hidden;
+  pointer-events: none;
+}
+#modal .tournament-summary,
+#modal .tournament-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+#modal .tournament-summary select {
+  max-width: 100%;
+  margin-inline-start: 4px;
+  padding: 7px;
+  min-height: 40px;
+  font: inherit;
+  color: var(--ink);
+  background: #fffaf0;
+  border: 1px solid #9cbbb8;
+  border-radius: 9px;
+}
+#modal .tournament-levels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 7px;
+  margin-bottom: 8px;
+}
+#modal .tournament-levels article {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+  align-content: start;
+  margin: 0;
+  padding: 7px;
+}
+#modal .tournament-levels button {
+  margin-top: 4px;
+  white-space: normal;
+}
+#modal .tournament-table {
+  width: 100%;
+  border-spacing: 0;
+  margin-block: 8px;
+  font-size: inherit;
+}
+#modal .tournament-table :is(th, td) {
+  padding: 5px 6px;
+  text-align: center;
+  border-bottom: 1px solid #c8bda2a6;
+}
+#modal .tournament-table tbody th {
+  text-align: left;
+}
+#modal .tournament-table .your-score {
+  background: #f1dfab;
+}
+#modal .tournament-table th small {
+  display: block;
+  margin: 0;
+}
+#modal .tournament-table td .coin {
+  width: 15px;
+  height: 15px;
+  margin-right: 3px;
+  vertical-align: middle;
+}
+#modal .tournament-table td {
+  font-variant-numeric: tabular-nums;
+}

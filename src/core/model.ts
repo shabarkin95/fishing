@@ -1,5 +1,6 @@
 import { eco, items, type Kind } from '../data/catalog'
 import type { Conditions } from './conditions'
+import type { TournamentState } from './tournament'
 export const initialConditions = (seed: number): Conditions => ({
   clock: 'auto',
   sky: 'auto',
@@ -46,6 +47,7 @@ const starterStock: Record<string, number> = {
   bait_03: eco.starterWorms,
   free: 0,
 }
+export const initialTournament = (): TournamentState => ({ nextAt: 0, round: null, result: null })
 export function journal(seed: number) {
   return {
     seed: (seed ^ 0x372af6) >>> 0,
@@ -69,6 +71,7 @@ export function initial(seed: number) {
     journal: { ...journal(seed), kits: 1 },
     conditions: initialConditions(seed),
     shore: initialShore(seed),
+    tournament: initialTournament(),
     seed: seed >>> 0,
     phase: 'AIM' as Phase,
     timer: 0,

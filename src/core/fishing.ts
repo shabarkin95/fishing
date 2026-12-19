@@ -5,6 +5,7 @@ import { eco, item, items, fish, baitAffinity, lengths } from '../data/catalog'
 import { registerCatch } from './progress'
 import { log, rescue } from './economy'
 import { fight, takeBait } from './physics'
+import { tournamentCatch } from './tournament'
 import { weights } from './bites'
 export { weights } from './bites'
 
@@ -127,7 +128,10 @@ function finish(
   if (outcome === 'rod') s.health[s.gear.rod] = 0
   if (outcome === 'reel') s.health[s.gear.reel] = 0
   if (outcome === 'rod' || outcome === 'line' || outcome === 'reel') s.stats.breaks++
-  if (outcome === 'caught') registerCatch(s, c)
+  if (outcome === 'caught') {
+    registerCatch(s, c)
+    tournamentCatch(s, c.g)
+  }
   rescue(s)
   if (outcome === 'caught') {
     s.stats.caught++
