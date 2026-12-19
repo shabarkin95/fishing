@@ -60,82 +60,107 @@
     "target": 5,
     "rewards": [
       {
-        "p": 50,
+        "p": 47,
         "currency": "coins",
-        "min": 10,
-        "max": 20
+        "min": 45,
+        "max": 65
       },
       {
         "p": 20,
         "currency": "coins",
-        "min": 21,
-        "max": 35
+        "min": 75,
+        "max": 110
       },
       {
-        "p": 20,
-        "currency": "starCents",
-        "min": 20,
-        "max": 35
+        "p": 3,
+        "currency": "coins",
+        "min": 180,
+        "max": 260
       },
       {
-        "p": 10,
+        "p": 23,
         "currency": "starCents",
-        "min": 36,
-        "max": 60
+        "min": 70,
+        "max": 110
+      },
+      {
+        "p": 6,
+        "currency": "starCents",
+        "min": 125,
+        "max": 170
+      },
+      {
+        "p": 1,
+        "currency": "starCents",
+        "min": 300,
+        "max": 400
       }
     ]
   },
   "wheel": {
-    "spinsPerUtcDay": 3,
+    "spinsPerWindow": 3,
+    "windowHours": 3,
+    "baitPack": {
+      "bait_01": 3,
+      "bait_03": 3,
+      "bait_08": 2
+    },
     "rewards": [
       {
         "p": 30,
         "type": "coins",
-        "amount": 15
+        "amount": 12
       },
       {
-        "p": 20,
+        "p": 18,
         "type": "coins",
-        "amount": 35
-      },
-      {
-        "p": 7,
-        "type": "coins",
-        "amount": 90
-      },
-      {
-        "p": 2,
-        "type": "coins",
-        "amount": 220
-      },
-      {
-        "p": 22,
-        "type": "starCents",
-        "amount": 20
-      },
-      {
-        "p": 10,
-        "type": "starCents",
-        "amount": 50
-      },
-      {
-        "p": 3,
-        "type": "starCents",
-        "amount": 150
+        "amount": 24
       },
       {
         "p": 5,
+        "type": "coins",
+        "amount": 60
+      },
+      {
+        "p": 1,
+        "type": "coins",
+        "amount": 175
+      },
+      {
+        "p": 18,
+        "type": "starCents",
+        "amount": 12
+      },
+      {
+        "p": 8,
+        "type": "starCents",
+        "amount": 30
+      },
+      {
+        "p": 2,
+        "type": "starCents",
+        "amount": 125
+      },
+      {
+        "p": 7,
         "type": "repairKit",
         "amount": 1
       },
       {
-        "p": 1,
+        "p": 6,
         "type": "coupon10pctCap100",
+        "amount": 1
+      },
+      {
+        "p": 5,
+        "type": "baitPack",
         "amount": 1
       }
     ]
   },
-  "repairFraction": 0.2,
+  "repairFraction": 0.04,
+  "repairMin": 10,
+  "repairMax": 120,
   "catchZoneM": 1.5,
   "dayLengthSec": 2400,
   "initialPondWeights": {

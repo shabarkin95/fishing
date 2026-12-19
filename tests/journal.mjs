@@ -30,6 +30,11 @@ try {
       await p.fill('#query', 'ерш')
       assert.equal(await p.locator('.entry:visible').count(), 1)
       await p.locator('summary:visible').click()
+      assert.equal(await p.locator('.bait-ranking:visible li').first().innerText(), 'Мотыль')
+    }
+    if (id === 'tasks') {
+      assert.match(await p.locator('.task-spots').first().innerText(), /Деревенский пруд · Опарыш/)
+      assert.match(await p.locator('#modal').innerText(), /Шанс 4%/)
     }
     await shot(id)
     if (id === 'wheel') {
@@ -37,6 +42,7 @@ try {
       await p.locator('.rolling').waitFor()
       await p.locator('.rolling').waitFor({ state: 'hidden' })
       assert.match(await btn('spin').innerText(), /2 из/)
+      assert.match(await p.locator('.wheel-notice').innerText(), /через/)
     }
     await click('menu')
   }
@@ -194,6 +200,14 @@ try {
   await sandbox.locator('[data-id="clock/night"]').click()
   await sandbox.locator('[data-id="sky/rain"]').click()
   assert.ok(await sandbox.locator('[data-id="clock/night"].active').count())
+  assert.equal(await sandbox.locator('[data-id="clock/night"] svg').count(), 0)
+  const nightCentered = await sandbox.locator('[data-id="clock/night"]').evaluate((button) => {
+    const text = document.createRange()
+    text.selectNodeContents(button)
+    const center = (rect) => rect.x + rect.width / 2
+    return Math.abs(center(text.getBoundingClientRect()) - center(button.getBoundingClientRect())) < 1
+  })
+  assert.equal(nightCentered, true)
   await sandbox.locator('#modal [data-id="menu"]').click()
   await sandbox.locator('#modal [data-id="profile"]').click()
   const changedDownload = sandbox.waitForEvent('download')

@@ -57,15 +57,22 @@ export function equip(s: Game, id: string) {
   s.message = ''
   return true
 }
-export const repairCost = (s: Game, id: string) =>
-  item(id).starter || s.journal.kits
-    ? 0
-    : Math.ceil(item(id).priceCoins * eco.repairFraction * (1 - s.health[id]))
+function repairQuote(s: Game, id: string) {
+  const fullPrice = Math.min(
+    eco.repairMax,
+    Math.max(eco.repairMin, item(id).priceCoins * eco.repairFraction),
+  )
+  const wear = 1 - s.health[id]
+  const price = wear > 0 ? Math.max(1, Math.ceil(fullPrice * wear - 1e-8)) : 0
+  const kit = s.journal.kits > 0 && (price >= eco.repairMin || price > s.coins)
+  return { price: kit ? 0 : price, kit }
+}
+export const repairCost = (s: Game, id: string) => repairQuote(s, id).price
 export function repair(s: Game, id: string) {
   if (s.phase !== 'AIM' || !s.stock[id] || !(s.health[id] < 1)) return false
-  const price = repairCost(s, id)
+  const { price, kit } = repairQuote(s, id)
   if (price > s.coins) return false
-  if (!item(id).starter && s.journal.kits) s.journal.kits--
+  if (kit) s.journal.kits--
   s.coins -= price
   s.health[id] = 1
   log(s, 'repair/' + id)
@@ -79,7 +86,7 @@ export function rescue(s: Game) {
     if (!next) {
       next = items.find((i) => i.type === type && i.starter)!
       s.stock[next.id] = 1
-      if (next.id in s.health) s.health[next.id] = 1
+      if (next.id in s.health) s.health[next.id] = 0.2
     }
     s.gear[type] = next.id
   }

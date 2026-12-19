@@ -11,8 +11,8 @@ gross=eco['tierTargetGrossCoins']; seconds=[35,43,56,70,90,120]; success=[.82,.7
 def play(minutes,days,seed):
  r=random.Random(seed);coins=eco['starterCoins'];stars=0;opened=1;gear=0;first_open=None;first_upgrade=None; milestones={};caught=0;failures=0
  for day in range(1,days+1):
-  # daily free wheel; non-currency rewards omitted
-  for _ in range(3):
+  # One daily session shorter than a wheel window. Non-currency rewards omitted.
+  for _ in range(eco['wheel']['spinsPerWindow']):
    w=r.choices(eco['wheel']['rewards'],[x['p'] for x in eco['wheel']['rewards']])[0]
    if w['type']=='coins':coins+=w['amount']
    if w['type']=='starCents':stars+=w['amount']
@@ -36,7 +36,7 @@ def play(minutes,days,seed):
    if coins>=max(10,costs[tier]*5) and r.random()<.35:stars+=value
    else:coins+=value
    if caught%15==0:
-    q=r.choices(eco['quest']['rewards'],[x['p'] for x in eco['quest']['rewards']])[0];v=r.randint(q['min'],q['max'])*min(30,tier+1)
+    q=r.choices(eco['quest']['rewards'],[x['p'] for x in eco['quest']['rewards']])[0];v=r.randint(q['min'],q['max'])
     if q['currency']=='coins':coins+=v
     else:stars+=v
  return dict(minutes=minutes,days=days,seed=seed,opened=opened,gearClass=gear+1,coins=coins,starCents=stars,caught=caught,failures=failures,firstOpen=first_open,firstUpgrade=first_upgrade,day10=milestones.get(10),day20=milestones.get(20),day30=milestones.get(30))

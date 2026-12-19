@@ -306,6 +306,7 @@ try {
   await shot('shop')
   await click('buy/bait_03')
   await p.waitForFunction(() => document.querySelector('dialog .balances').textContent.includes('40'))
+  assert.equal(await p.locator('#toast.show').count(), 0)
   await click('close')
   await btn('cast').tap()
   await phase('WAIT')
@@ -344,16 +345,25 @@ try {
     })
     if (step.phase === 'CAUGHT' || step.phase === 'AIM') break
     if (pressed && (step.value >= 78 || step.phase === 'SNAGGED')) {
-      await p.keyboard.up('Space')
+      await p.mouse.up()
       pressed = false
     } else if (!pressed && step.value < 41 && step.phase === 'FIGHT') {
-      await p.keyboard.down('Space')
+      await p.mouse.down()
       pressed = true
     }
     await p.waitForTimeout(80)
   }
-  await p.keyboard.up('Space')
   await p.waitForSelector('[data-id^="coins/"]')
+  assert.ok(pressed, 'the catch card opened while the reel was still held')
+  await p.mouse.up()
+  await phase('CAUGHT')
+  const heading = p.locator('#modal .heading')
+  const selection = await heading.evaluate((el) => ({
+    style: getComputedStyle(el).userSelect || getComputedStyle(el).webkitUserSelect,
+    blocked: !el.dispatchEvent(new Event('selectstart', { bubbles: true, cancelable: true })),
+    text: getSelection().toString(),
+  }))
+  assert.deepEqual(selection, { style: 'none', blocked: true, text: '' })
   assert.equal(await p.getByText('Продать за одну валюту').count(), 0)
   await p.locator('.return-fish').waitFor()
   await shot('catch')
@@ -387,6 +397,7 @@ try {
   const save = JSON.parse(fs.readFileSync(file, 'utf8'))
   assert.equal(save.payload.phase, 'CAUGHT')
   assert.equal(save.payload.stock.bait_03, 19)
+  assert.ok(save.payload.health.rod_01 < 1 && save.payload.health.reel_01 < 1)
   await p.reload()
   await p.waitForSelector('.loaded canvas')
   await p.locator('#intro').waitFor({ state: 'hidden' })

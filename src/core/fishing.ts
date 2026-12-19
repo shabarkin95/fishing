@@ -1,10 +1,12 @@
-import { biteActivity, clock, weather } from './conditions'
+import { biteActivity, clock } from './conditions'
 import { pearls } from '../data/pearls'
-import { clamp, depth, distance, dt, pick, random, rig, water, type Game, type Point } from './model'
-import { lakes, eco, item, fish, strengths, lengths } from '../data/catalog'
+import { clamp, distance, dt, pick, random, rig, water, type Game, type Point } from './model'
+import { eco, item, fish, baitAffinity, lengths } from '../data/catalog'
 import { registerCatch } from './progress'
 import { log, rescue } from './economy'
 import { fight, takeBait } from './physics'
+import { weights } from './bites'
+export { weights } from './bites'
 
 export const emptyWait = 10
 export const range = (s: Game) => Math.min(item(s.gear.rod).castM!, item(s.gear.reel).castM!)
@@ -14,49 +16,6 @@ export function aim(s: Game, p: Point) {
   s.rig = { ...rig(), ...p }
   s.message = ''
   return true
-}
-const forest: Record<string, number> = {
-  fish_001: 9,
-  fish_003: 12,
-  fish_004: 5,
-  fish_006: 15,
-  fish_007: 16,
-  fish_010: 10,
-  fish_011: 13,
-  fish_012: 8,
-  fish_013: 5,
-  fish_021: 2,
-  fish_064: 5,
-}
-const populations: Record<string, Record<string, number>> = {
-  loc_01: eco.initialPondWeights,
-  loc_02: forest,
-}
-for (const lake of lakes.slice(2)) {
-  const pool = fish.filter((f) => lake.speciesIds.includes(f.id))
-  const raw = pool.map((f) => 1 / Math.sqrt(f.maxWeightKg))
-  const total = raw.reduce((n, v) => n + v, 0)
-  populations[lake.id] = Object.fromEntries(pool.map((f, i) => [f.id, (100 * raw[i]) / total]))
-}
-export function weights(s: Game, b = s.gear.bait) {
-  const p = s.rig
-  const { index } = clock(s)
-  const { rain, wind, fog } = weather(s)
-  return fish.map((f) => {
-    const base = populations[s.journal.place][f.id] ?? 0,
-      a = strengths[f.id][b === 'free' ? 'bait_01' : b]
-    const zone = Math.abs(p.x) > 7 ? (f.behavior === 'bursts' ? 1.5 : 0.92) : 1
-    const bottom = clamp(1 + (depth(p) - 1.2) * (f.behavior === 'short' ? -0.24 : 0.12), 0.45, 1.4)
-    const climate = 1 - 0.12 * wind + 0.1 * fog + rain * (f.behavior === 'cautious' ? -0.12 : 0.13)
-    return (
-      ((base * a) / 100) *
-      zone *
-      bottom *
-      biteActivity(f.id, index) *
-      climate *
-      (b === 'free' ? 0.5 : 1)
-    )
-  })
 }
 // The percentile is uniform within the species' available weight range.
 // Centering its square keeps the average probabilities in economy.json.
@@ -72,8 +31,7 @@ export function rarityOdds(percentile: number) {
 }
 export function pearlChance(s: Game) {
   const trophy = pearls[s.journal.place]
-  const bait = s.gear.bait === 'free' ? 'bait_01' : s.gear.bait
-  if (!trophy || !strengths[trophy.fish][bait]) return 0
+  if (!trophy || !baitAffinity(trophy.fish, s.gear.bait)) return 0
   return Math.min(0.012, trophy.chance * biteActivity(trophy.fish, clock(s).index))
 }
 export function plan(s: Game) {

@@ -127,10 +127,10 @@ export function fight(s: Game, pull: boolean) {
   }
   const drain = (f.fatigueRate * clamp(r.tension * 2) * (0.67 + 0.8 * r.burst)) / endurance(kg)
   r.fatigue = clamp(r.fatigue + dt * (r.slack > 2 ? -0.01 : drain))
-  if (pull && r.tension > 0.8) {
-    const strain = limit * r.tension
-    s.health[rod] = clamp(s.health[rod] - (dt * 0.005 * strain) / limits[1])
-    s.health[reel] = clamp(s.health[reel] - (dt * 0.008 * strain) / limits[2])
+  if (pull) {
+    const strain = r.tension ** 2 + 3 * Math.max(0, r.tension - 0.8)
+    s.health[rod] = clamp(s.health[rod] - dt * (0.00038 + 0.0013 * strain * (limit / limits[1])))
+    s.health[reel] = clamp(s.health[reel] - dt * (0.00055 + 0.0018 * strain * (limit / limits[2])))
   }
   if (s.health[rod] === 0) return 'rod'
   if (s.health[reel] === 0) return 'reel'

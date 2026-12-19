@@ -2,9 +2,10 @@ import { periods, skies } from '../core/conditions'
 import { pearls } from '../data/pearls'
 import { version } from '../../package.json'
 import { z } from 'zod'
-import { lakes, item, items, kinds, species } from '../data/catalog'
+import { eco, lakes, item, items, kinds, species } from '../data/catalog'
 import { type Game, journal, initial, initialConditions, water } from '../core/model'
 import { valid } from '../core/fishing'
+import { wheelWindowMs } from '../core/progress'
 const uint = z.int().nonnegative(),
   positive = z.number().nonnegative(),
   frac = positive.max(1)
@@ -36,27 +37,41 @@ const trophy = specimen.extend({
   place,
   gear: exact(template.gear, z.string()),
 })
-const book = z.strictObject({
-  seed: uint.max(4294967295),
-  place,
-  open: z.array(place).min(1).max(lakes.length),
-  last: uint,
-  completed: uint,
-  reward: z
-    .string()
-    .max(100)
-    .regex(/^[^<>&]*$/),
-  day: uint,
-  spins: uint.max(3),
-  prize: z.int().min(-1).max(8),
-  kits: uint,
-  coupons: uint,
-  tasks: z
-    .array(z.object({ fish: z.string().refine((id) => !!species(id)), count: uint.max(4) }))
-    .length(3),
-  trophies: z.record(z.string(), trophy.extend({ rarity: uint.min(2).max(3) })),
-  pearls: z.record(place, trophy.extend({ pearl: z.literal(true) })).default({}),
-})
+const book = z
+  .strictObject({
+    seed: uint.max(4294967295),
+    place,
+    open: z.array(place).min(1).max(lakes.length),
+    last: uint,
+    completed: uint,
+    reward: z
+      .string()
+      .max(100)
+      .regex(/^[^<>&]*$/),
+    day: uint.max(100000000).optional(),
+    wheelResetAt: uint.max(8640000000000000).optional(),
+    spins: uint.max(eco.wheel.spinsPerWindow),
+    prize: z
+      .int()
+      .min(-1)
+      .max(eco.wheel.rewards.length - 1),
+    kits: uint,
+    coupons: uint,
+    tasks: z
+      .array(z.object({ fish: z.string().refine((id) => !!species(id)), count: uint.max(4) }))
+      .length(3),
+    trophies: z.record(z.string(), trophy.extend({ rarity: uint.min(2).max(3) })),
+    pearls: z.record(place, trophy.extend({ pearl: z.literal(true) })).default({}),
+  })
+  .transform(({ day, wheelResetAt, ...record }) => {
+    if (wheelResetAt !== undefined) return { ...record, wheelResetAt }
+    // Daily-wheel rewards are already in the balance. Retain the remaining
+    // attempts, for no longer than the new window, and discard the old sector.
+    const now = Date.now()
+    const midnight = ((day ?? 0) + 1) * 86400000
+    const deadline = record.spins && midnight > now ? Math.min(midnight, now + wheelWindowMs) : 0
+    return { ...record, prize: -1, spins: deadline ? record.spins : 0, wheelResetAt: deadline }
+  })
 const payload = z.strictObject({
   journal: book.optional(),
   conditions: z

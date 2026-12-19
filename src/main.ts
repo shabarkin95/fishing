@@ -1,5 +1,5 @@
 import { periods, skies } from './core/conditions'
-import { travel, spin, left } from './core/progress'
+import { travel, spin, left, wheelAngle } from './core/progress'
 import '@fontsource-variable/nunito'
 import '@fontsource-variable/comfortaa'
 import './ui/style.css'
@@ -11,7 +11,7 @@ import { Profile, pack, unpack, validate, type Snap } from './storage/profile'
 import { startLake } from './scenes/LakeScene'
 import { Breath } from './scenes/smoke'
 import { horizonAt, projection } from './scenes/projection'
-import { hud, live, panel, type Tab } from './ui/view'
+import { hud, live, panel, wheelLabel, wheelNotice, type Tab } from './ui/view'
 import { PondAudio } from './audio/pond'
 import { Radio } from './audio/radio'
 import * as pwa from './pwa/install'
@@ -293,6 +293,24 @@ modal.oncancel = (e) => {
   e.preventDefault()
   if (current !== 'catch') open('')
 }
+for (const type of ['selectstart', 'contextmenu']) {
+  modal.addEventListener(type, (e) => {
+    if (current === 'catch') e.preventDefault()
+  })
+}
+function syncWheel() {
+  if (current !== 'wheel' || !modal.open) return
+  const now = Date.now()
+  const button = modal.querySelector<HTMLButtonElement>('[data-id=spin]')!
+  const label = button.querySelector('span')!
+  const notice = modal.querySelector<HTMLElement>('.wheel-notice')!
+  const text = wheelLabel(s, now)
+  const hint = wheelNotice(s, now)
+  if (label.textContent !== text) label.textContent = text
+  if (notice.textContent !== hint) notice.textContent = hint
+  button.disabled = !left(s, now) || s.phase !== 'AIM' || !!modal.querySelector('.rolling')
+}
+window.setInterval(syncWheel, 1000)
 window.addEventListener('keydown', (e) => {
   if (!s || current || portraitPhone() || e.altKey || e.ctrlKey || e.metaKey || !ready) return
   const focus = (e.target as HTMLElement).closest('button')
@@ -446,7 +464,7 @@ async function action(command: string) {
         await commit()
         ready = true
         open(current)
-        toast({ buy: 'Покупка в рюкзаке', equip: 'Снасть выбрана', fix: 'Снасть отремонтирована' }[id])
+        if (id !== 'buy') toast({ equip: 'Снасть выбрана', fix: 'Снасть отремонтирована' }[id])
       }
       return
     }
@@ -508,13 +526,13 @@ async function action(command: string) {
       open('wheel')
       const body = modal.querySelector<HTMLElement>('.body')!
       if (!s.settings.reduce) {
-        body.style.setProperty('--from', (previous < 0 ? 0 : -previous * 40 - 20) + 'deg')
+        body.style.setProperty('--from', -wheelAngle(previous) + 'deg')
         body.classList.add('rolling')
         const button = body.querySelector<HTMLButtonElement>('[data-id=spin]')!
         button.disabled = true
         setTimeout(() => {
           body.classList.remove('rolling')
-          button.disabled = !left(s)
+          syncWheel()
         }, 1800)
       }
       return

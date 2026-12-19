@@ -1186,7 +1186,10 @@ article progress {
   border-radius: 50%;
   margin: 12px auto 16px;
   position: relative;
-  background: repeating-conic-gradient(#146387 0deg 40deg, #187d78 40deg 80deg, #674492 80deg 120deg);
+  background: repeating-conic-gradient(
+    #146387 0 var(--step),
+    #166f66 var(--step) calc(var(--step) * 2)
+  );
   transform: rotate(var(--target));
 }
 .spinner b {
@@ -1194,7 +1197,7 @@ article progress {
   inset: 5px;
   color: white;
   font-size: 19px;
-  transform: rotate(calc(var(--i) * 40deg + 20deg));
+  transform: rotate(calc((var(--i) + 0.5) * var(--step)));
 }
 .spinner::after {
   content: '★';

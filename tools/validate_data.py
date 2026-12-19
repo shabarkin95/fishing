@@ -21,6 +21,12 @@ for t in ('rod','reel','line','float'):assert sum(x['type']==t for x in e)==10
 for x in b:assert x['packQty']>0 and x['packPrice']>=0 and math.isclose(x['unitPrice'],x['packPrice']/x['packQty'])
 assert math.isclose(sum(ec['rarityProbabilities']),1)
 for rows in (ec['biteScenarios'],ec['quest']['rewards'],ec['wheel']['rewards']):assert sum(x['p'] for x in rows)==100
+assert ec['quest']['active']>0 and ec['quest']['target']>0
+assert all(x['currency'] in {'coins','starCents'} and 0<x['min']<=x['max'] for x in ec['quest']['rewards'])
+assert ec['wheel']['spinsPerWindow']>0 and ec['wheel']['windowHours']>0
+assert all(k in bi and v>0 for k,v in ec['wheel']['baitPack'].items())
+assert all(x['type'] in {'coins','starCents','repairKit','coupon10pctCap100','baitPack'} and x['amount']>0 for x in ec['wheel']['rewards'])
+assert 0<ec['repairFraction']<1 and 0<ec['repairMin']<=ec['repairMax']
 assert set(ec['initialPondWeights'])==set(l[0]['speciesIds']) and sum(ec['initialPondWeights'].values())==100
 assert all(not x['music'] for x in a)
 print('PASS: 100 fish candidates, 30 locations, 40 equipment items, 30 baits, 3000 unique affinity pairs, 30 audio profiles; references and weights valid.')

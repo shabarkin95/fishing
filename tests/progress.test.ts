@@ -1,10 +1,11 @@
-import { it, expect } from 'vitest'
+import { it, expect, vi } from 'vitest'
 import { initial } from '../src/core/model'
-import { left, registerCatch, spin, travel } from '../src/core/progress'
+import { left, registerCatch, spin, travel, wheelWindowMs } from '../src/core/progress'
 import { validate } from '../src/storage/profile'
-import { weights, plan } from '../src/core/fishing'
-import { fish, lakes } from '../src/data/catalog'
-import { buy, repair, priceFor } from '../src/core/economy'
+import { weights, plan, cast, hook, tick } from '../src/core/fishing'
+import { questSpots } from '../src/core/bites'
+import { eco, fish, lakes, baitAffinity, rankedBaits } from '../src/data/catalog'
+import { buy, repair, priceFor, repairCost } from '../src/core/economy'
 
 it('перенос старого профиля и платный переход только один раз', () => {
   const { journal, ...old } = initial(44)
@@ -36,17 +37,94 @@ it('пятый улов даёт одну награду, обычная ред�
   expect(s.coins > 50 || s.starCents > 0).toBe(true)
   expect(validate(s)).toEqual(s)
 })
-it('три попытки по UTC, сохранение результата, защита от отката времени', () => {
+it('три попытки за три часа, сохранение результата и отсутствие досрочного сброса', () => {
   const s = initial(17),
-    day = 86400000
-  for (let i = 0; i < 3; i++) expect(spin(s, day)).toBe(true)
+    now = 86400000 - 60000
+  for (let i = 0; i < 3; i++) expect(spin(s, now + i * 1000)).toBe(true)
   const next = validate(s)
-  expect(spin(next, day)).toBe(false)
+  expect(spin(next, now + wheelWindowMs - 1)).toBe(false)
   expect(spin(next, 0)).toBe(false)
   expect(next).toEqual(s)
-  expect(left(next, day * 2)).toBe(3)
-  expect(spin(next, day * 2)).toBe(true)
-  expect(left(next, day * 2)).toBe(2)
+  expect(left(next, now + wheelWindowMs)).toBe(3)
+  expect(spin(next, now + wheelWindowMs)).toBe(true)
+  expect(left(next, now + wheelWindowMs)).toBe(2)
+})
+it('суточный профиль сохраняет валюты, предметы и потраченные попытки', () => {
+  vi.useFakeTimers()
+  try {
+    vi.setSystemTime(new Date('2026-07-26T14:30:00Z'))
+    const now = Date.now()
+    const s = initial(17)
+    const { wheelResetAt, ...journal } = s.journal
+    const restored = validate({
+      ...s,
+      coins: 515,
+      journal: { ...journal, day: Math.floor(now / 86400000), spins: 2, prize: 8, kits: 1 },
+    })
+    expect(restored.coins).toBe(515)
+    expect(restored.journal.kits).toBe(1)
+    expect(restored.journal.wheelResetAt).toBe(now + wheelWindowMs)
+    expect(restored.journal.prize).toBe(-1)
+    expect(left(restored)).toBe(1)
+    expect(validate(restored)).toEqual(restored)
+  } finally {
+    vi.useRealTimers()
+  }
+})
+it('набор наживок колеса начисляется один раз и переживает сохранение', () => {
+  for (let seed = 0; seed < 1000; seed++) {
+    const s = initial(seed)
+    spin(s, 1000)
+    if (eco.wheel.rewards[s.journal.prize].type !== 'baitPack') continue
+    const restored = validate(s)
+    expect(restored.stock.bait_01).toBe(3)
+    expect(restored.stock.bait_03).toBe(13)
+    expect(restored.stock.bait_08).toBe(2)
+    return
+  }
+  throw Error('Набор наживок не выпал')
+})
+it('наживки ранжированы по клёву, подсказки для задания ведут на доступный водоём', () => {
+  const s = initial(17)
+  s.journal.open.push('loc_02')
+  for (const f of fish) {
+    const ids = rankedBaits(f.id).map((b) => b.id)
+    const affinity = ids.map((id) => baitAffinity(f.id, id))
+    expect(affinity.length).toBeGreaterThan(0)
+    expect(affinity).toEqual([...affinity].sort((a, b) => b - a))
+    const spots = questSpots(s, f.id)
+    expect(spots.map(({ share }) => share)).toEqual(
+      spots.map(({ share }) => share).sort((a, b) => b - a),
+    )
+    for (const { lake, bait, share } of spots) {
+      expect(s.journal.open).toContain(lake.id)
+      expect(lake.speciesIds).toContain(f.id)
+      expect(ids).toContain(bait.id)
+      expect(bait.qty).toBeGreaterThan(1)
+      expect(share).toBeGreaterThan(0)
+    }
+  }
+})
+it('обе снасти изнашиваются на подмотке при малом натяжении и восстанавливаются за монеты', () => {
+  const s = initial(14)
+  cast(s)
+  s.phase = 'BITE'
+  hook(s)
+  for (let i = 0; i < 30; i++) tick(s, true)
+  expect(s.rig.tension).toBeLessThan(0.8)
+  expect(s.health.rod_01).toBeLessThan(1)
+  expect(s.health.reel_01).toBeLessThan(s.health.rod_01)
+  const hp = { ...s.health }
+  for (let i = 0; i < 30; i++) tick(s, false)
+  expect(s.health).toEqual(hp)
+  expect(repair(s, 'rod_01')).toBe(false)
+  s.phase = 'AIM'
+  expect(repairCost(s, 'rod_01')).toBe(1)
+  s.health.rod_01 = 0.5
+  expect(repairCost(s, 'rod_01')).toBe(5)
+  expect(repair(s, 'rod_01')).toBe(true)
+  expect(s.coins).toBe(45)
+  expect(s.health.rod_01).toBe(1)
 })
 it('купон и ремнабор расходуются только на успешную операцию', () => {
   const s = initial(21),

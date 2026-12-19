@@ -252,9 +252,9 @@ describe('Покупки и сохранения', () => {
     s.coins = 1200
     buy(s, 'rod_02')
     s.health.rod_02 = 0.5
-    expect(repairCost(s, 'rod_02')).toBe(90)
+    expect(repairCost(s, 'rod_02')).toBe(18)
     repair(s, 'rod_02')
-    expect(s.coins).toBe(210)
+    expect(s.coins).toBe(282)
     cast(s)
     expect(equip(s, 'rod_02')).toBe(false)
     s.phase = 'WAIT'

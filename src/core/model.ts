@@ -43,7 +43,7 @@ export function journal(seed: number) {
     last: 0,
     completed: 0,
     reward: '',
-    day: 0,
+    wheelResetAt: 0,
     spins: 0,
     prize: -1,
     kits: 0,

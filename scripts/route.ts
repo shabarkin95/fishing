@@ -1,6 +1,6 @@
 import { initial } from '../src/core/model'
 import { cast, tick, hook, cancel, emptyWait } from '../src/core/fishing'
-import { settle, buy, equip } from '../src/core/economy'
+import { settle, buy, equip, repair } from '../src/core/economy'
 import { travel } from '../src/core/progress'
 import { lakes } from '../src/data/catalog'
 import { validate } from '../src/storage/profile'
@@ -12,6 +12,7 @@ for (const lake of lakes) {
     stars: 0,
     broken: 0,
     quests: 0,
+    maintenance: 0,
   }))
   const runs = 20
   for (let run = 0; run < runs; run++) {
@@ -19,8 +20,14 @@ for (const lake of lakes) {
     s.starCents = lake.unlockStars * 100
     travel(s, lake.id)
     let t = 0
+    let maintenance = 0
     for (const result of results) {
       while (t < result.minutes * 60) {
+        for (const kind of ['rod', 'reel'] as const) {
+          const id = s.gear[kind]
+          const balance = s.coins
+          if (s.health[id] <= 0.8 && repair(s, id)) maintenance += balance - s.coins
+        }
         if (!s.stock.bait_03 && buy(s, 'bait_03')) equip(s, 'bait_03')
         if (!cast(s)) throw Error('Cast failed')
         const p = s.plan!
@@ -51,6 +58,7 @@ for (const lake of lakes) {
       result.stars += s.starCents / (100 * runs)
       result.broken += s.stats.breaks / runs
       result.quests += s.journal.completed / runs
+      result.maintenance += maintenance / runs
     }
   }
   console.log(

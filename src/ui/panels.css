@@ -73,6 +73,25 @@
   grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
   gap: 7px;
 }
+#modal .choice-grid button {
+  justify-content: center;
+  text-align: center;
+}
+#modal[data-section='catch'],
+#modal[data-section='catch'] * {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.bait-ranking,
+.task-spots {
+  margin: 4px 0 8px;
+  padding-inline-start: 1.25em;
+  text-align: left;
+}
+.task-spots {
+  font-size: 0.86em;
+}
 .trophy-heading {
   margin: 0 0 8px;
 }

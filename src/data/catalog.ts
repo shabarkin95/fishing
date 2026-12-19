@@ -97,6 +97,12 @@ export const strengths = Object.fromEntries(
     Object.fromEntries(affinity.filter((a) => a.fishId === f.id).map((a) => [a.baitId, a.affinity])),
   ]),
 )
+export const baitAffinity = (fishId: string, baitId: string) =>
+  strengths[fishId][baitId === 'free' ? 'bait_01' : baitId] ?? 0
+export const rankedBaits = (fishId: string) =>
+  items
+    .filter((i) => i.type === 'bait' && i.id !== 'free' && baitAffinity(fishId, i.id) > 0)
+    .sort((a, b) => baitAffinity(fishId, b.id) - baitAffinity(fishId, a.id))
 export const rarities = ['Обычная', 'Редкая', 'Эпическая', 'Легендарная']
 export const lengths: Record<string, number[]> = {
   fish_003: [9, 25],
