@@ -10,7 +10,7 @@ import { buy, repair, priceFor, repairCost } from '../src/core/economy'
 it('перенос старого профиля и платный переход только один раз', () => {
   const { journal, ...old } = initial(44)
   const s = validate(old)
-  expect(s.journal).toEqual(journal)
+  expect(s.journal).toEqual({ ...journal, kits: 0 })
   expect(travel(s, 'loc_02')).toBe(false)
   s.starCents = 1200
   expect(travel(s, 'loc_02')).toBe(true)
@@ -77,8 +77,8 @@ it('набор наживок колеса начисляется один ра�
     spin(s, 1000)
     if (eco.wheel.rewards[s.journal.prize].type !== 'baitPack') continue
     const restored = validate(s)
-    expect(restored.stock.bait_01).toBe(3)
-    expect(restored.stock.bait_03).toBe(13)
+    expect(restored.stock.bait_01).toBe(33)
+    expect(restored.stock.bait_03).toBe(23)
     expect(restored.stock.bait_08).toBe(2)
     return
   }
@@ -157,5 +157,7 @@ it('переходы по всем пяти водоёмам, состав ул�
     for (const id in storage)
       if (/^(rod|reel|float|line)_0[34]$|^bait_(02|05|08|09|10)$/.test(id)) delete storage[id]
   const { journal, ...old } = prev
-  expect(validate(old)).toEqual(initial(32))
+  const expected = initial(32)
+  expected.journal.kits = 0
+  expect(validate(old)).toEqual(expected)
 })

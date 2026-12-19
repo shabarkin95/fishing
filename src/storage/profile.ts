@@ -127,6 +127,13 @@ const payload = z.strictObject({
     .nullable(),
   message: z.string().max(100),
   record: z.boolean(),
+  reelOverloads: z
+    .strictObject({
+      reel: z.string().refine((id) => item(id)?.type === 'reel'),
+      times: z.array(positive).min(1).max(3),
+    })
+    .nullable()
+    .default(null),
   coins: uint,
   starCents: uint,
   cigarettes: uint.default(0),
@@ -167,6 +174,8 @@ export function validate(data: unknown) {
   s.conditions ??= initialConditions(s.seed)
   s.shore ??= initialShore(s.seed, s.time)
   if (s.shore.net.setAt !== null && s.shore.net.setAt > s.time) bad()
+  if (s.reelOverloads?.times.some((time, i, times) => time > s.time || (i > 0 && times[i - 1] > time)))
+    bad()
   const j = s.journal
   if (
     !j.open.includes('loc_01') ||
@@ -191,7 +200,12 @@ export function validate(data: unknown) {
   if (!water(s.rig) || (s.phase === 'AIM') !== !s.plan || (s.phase === 'AIM' && !valid(s, s.rig))) bad()
   for (const k of kinds) {
     const id = s.gear[k]
-    if (item(id)?.type !== k || !s.stock[id] || s.health[id] === 0) bad()
+    if (
+      item(id)?.type !== k ||
+      !s.stock[id] ||
+      (s.health[id] === 0 && !(k === 'reel' && s.phase === 'AIM'))
+    )
+      bad()
   }
   const count = Object.entries(s.records).reduce((n, [id, c]) => {
     if (id !== c.fish) bad()

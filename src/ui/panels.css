@@ -649,3 +649,17 @@
 #hud[data-phase='CAUGHT'] .net-tool {
   visibility: hidden;
 }
+
+#hud .fight .meter-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 4ch;
+  align-items: center;
+  gap: 7px;
+}
+#hud .fight .meter-line :is(.track, progress) {
+  margin: 3px 0 4px;
+}
+#hud .fight .meter-line b {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}

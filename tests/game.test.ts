@@ -58,7 +58,7 @@ describe('Пруд', () => {
     expect(pts.size).toBe(10)
     expect(aim(s, { x: 14, y: 1.7 })).toBe(false)
     expect(aim(s, { x: 0, y: 33 })).toBe(false)
-    expect(s.stock.bait_03).toBe(10)
+    expect(s.stock.bait_03).toBe(20)
   })
   it('одинаковое зерно сохраняет прогноз', () => {
     expect(plan(initial(123))).toEqual(plan(initial(123)))
@@ -237,10 +237,11 @@ describe('Покупки и сохранения', () => {
     s.coins = 15
     expect(buy(s, 'bait_03')).toBe(true)
     expect(s.coins).toBe(5)
-    expect(s.stock.bait_03).toBe(20)
+    expect(s.stock.bait_03).toBe(30)
     expect(buy(s, 'bait_03')).toBe(false)
     s.stock.line_01 = 0
     s.stock.bait_03 = 0
+    s.stock.bait_01 = 0
     rescue(s)
     rescue(s)
     expect(s.stock.line_01).toBe(1)
@@ -249,6 +250,7 @@ describe('Покупки и сохранения', () => {
   })
   it('ремонт и блокировка смены во время заброса', () => {
     const s = initial(3)
+    s.journal.kits = 0
     s.coins = 1200
     buy(s, 'rod_02')
     s.health.rod_02 = 0.5
@@ -266,7 +268,7 @@ describe('Покупки и сохранения', () => {
       const original = caught(),
         s = (await unpack(new Blob([await pack(snap(original))]))).payload,
         v = value(s.plan!.catch)
-      expect(s.stock.bait_03).toBe(9)
+      expect(s.stock.bait_03).toBe(19)
       expect(settle(s, payment, 1)).toBe(true)
       expect(settle(s, 'coins', 1)).toBe(false)
       expect(s.stats.caught).toBe(1)

@@ -15,6 +15,7 @@ export type Trophy = Catch & {
   gear: Record<Kind, string>
 }
 export type Phase = 'AIM' | 'CASTING' | 'WAIT' | 'NIBBLE' | 'BITE' | 'FIGHT' | 'SNAGGED' | 'CAUGHT'
+export type ReelOverloads = { reel: string; times: number[] }
 export const rig = () => ({
   x: 4.7,
   y: 10,
@@ -39,6 +40,12 @@ export const initialShore = (seed: number, time = 0) => ({
   net: { used: 0, setAt: null as number | null, seed: (seed ^ 0x7d1263c3) >>> 0 },
   fly: { next: time + 120 + ((seed >>> 0) % 18001) / 100, seed: (seed ^ 0x9425b1d3) >>> 0 },
 })
+const starterStock: Record<string, number> = {
+  line_01: 2,
+  bait_01: eco.starterBread,
+  bait_03: eco.starterWorms,
+  free: 0,
+}
 export function journal(seed: number) {
   return {
     seed: (seed ^ 0x372af6) >>> 0,
@@ -59,7 +66,7 @@ export function journal(seed: number) {
 }
 export function initial(seed: number) {
   return {
-    journal: journal(seed),
+    journal: { ...journal(seed), kits: 1 },
     conditions: initialConditions(seed),
     shore: initialShore(seed),
     seed: seed >>> 0,
@@ -70,6 +77,7 @@ export function initial(seed: number) {
     plan: null as null | { catch: Catch; wait: number; window: number; nibble: number; fake: boolean },
     message: '',
     record: false,
+    reelOverloads: null as ReelOverloads | null,
     coins: eco.starterCoins,
     starCents: 0,
     cigarettes: 0,
@@ -81,9 +89,7 @@ export function initial(seed: number) {
       float: 'float_01',
       bait: 'bait_03',
     } as Record<Kind, string>,
-    stock: Object.fromEntries(
-      items.map((i) => [i.id, i.starter ? 1 : i.id === 'bait_03' ? eco.starterBaitQty : 0]),
-    ),
+    stock: Object.fromEntries(items.map((i) => [i.id, starterStock[i.id] ?? Number(i.starter)])),
     health: Object.fromEntries(
       items.filter((i) => ['rod', 'reel'].includes(i.type)).map((i) => [i.id, 1]),
     ),

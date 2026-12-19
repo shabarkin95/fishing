@@ -12,6 +12,26 @@ import {
 import { item, species } from '../data/catalog'
 export const hazard = (p: number, seconds = dt) => 1 - (1 - p) ** seconds
 export const risk = (t: number) => (t >= 1 ? 0.2 : t >= 0.95 ? 0.05 : t >= 0.9 ? 0.005 : 0)
+const overloadWindow = 120
+const reelFailureChance = 0.04
+
+function overload(s: Game, load: number) {
+  const reel = s.gear.reel
+  const recent =
+    s.reelOverloads?.reel === reel
+      ? s.reelOverloads.times.filter((time) => s.time - time <= overloadWindow)
+      : []
+  const chance = recent.length === 3 ? reelFailureChance : 0
+  const roll = random(s)
+  if (roll < chance) {
+    s.reelOverloads = null
+    return 'reel'
+  }
+  s.reelOverloads = { reel, times: [...recent, s.time].slice(-3) }
+  const lineChance = clamp(risk(1) * (0.65 + load), 0.08, 0.65)
+  return roll < chance + (1 - chance) * lineChance ? 'line' : 'lost'
+}
+
 // Keep scaling stamina past one kilogram.
 export const endurance = (kg: number) => 1.35 + 1.65 * Math.sqrt(clamp((kg - 0.1) / 0.9, 0, 4))
 // Start the run while the float dives. The same velocity carries into the fight.
@@ -127,18 +147,17 @@ export function fight(s: Game, pull: boolean) {
   }
   const drain = (f.fatigueRate * clamp(r.tension * 2) * (0.67 + 0.8 * r.burst)) / endurance(kg)
   r.fatigue = clamp(r.fatigue + dt * (r.slack > 2 ? -0.01 : drain))
+  if (r.tension >= 1) return overload(s, load)
   if (pull) {
     const strain = r.tension ** 2 + 3 * Math.max(0, r.tension - 0.8)
     s.health[rod] = clamp(s.health[rod] - dt * (0.00038 + 0.0013 * strain * (limit / limits[1])))
-    s.health[reel] = clamp(s.health[reel] - dt * (0.00055 + 0.0018 * strain * (limit / limits[2])))
+    s.health[reel] = Math.max(
+      Math.min(s.health[reel], 0.01),
+      s.health[reel] - dt * (0.00055 + 0.0018 * strain * (limit / limits[2])),
+    )
   }
   if (s.health[rod] === 0) return 'rod'
-  if (s.health[reel] === 0) return 'reel'
   if (!pull && r.slack >= r.slackLimit) return 'lost'
-  if (r.tension >= 1) {
-    const breakChance = clamp(risk(1) * (0.65 + load), 0.08, 0.65)
-    return random(s) < breakChance ? 'line' : 'lost'
-  }
   if (pull && !stuck && r.y <= landingDistance && r.z <= 0.2 && r.vy <= 0 && r.tension >= 0.15)
     return 'caught'
 }

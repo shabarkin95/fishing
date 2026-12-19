@@ -125,7 +125,7 @@ export function hud(s: Game) {
     bite = p === 'BITE',
     b = s.gear.bait
   return `<header><output class="field-clock" aria-live="off"></output><button class="place" data-id="pond">${ic(MapPin)}<span>${lakeName(s.journal.place)}<small id="clock"></small></span></button>${balances(s)}${circle('radio', 'Радио', RadioIcon)}${circle('full', 'Полный экран', Maximize)}${circle('menu', 'Пауза', Pause)}${circle('hide', 'Скрыть интерфейс · Коснитесь неба, чтобы вернуть', EyeOff)}</header>
- ${fight ? `<aside class="fight"><div>Натяжение <b id="load"></b></div><div class="track"><i></i></div><div><span id="tired"></span></div><progress max="1"></progress></aside>` : ''}
+ ${fight ? `<aside class="fight"><div class="meter-label">Катушка</div><div class="meter-line"><div class="track"><i></i></div><b id="load"></b></div><div class="meter-label">Вываживание</div><div class="meter-line"><progress max="1" aria-label="Вываживание"></progress><b id="tired"></b></div></aside>` : ''}
  <div class="gear">${canSmoke(s) ? `<button data-id="smoke" aria-label="Сигареты" title="Сигареты · Удерживайте для затяжки" style="--left:${(s.puffs / drawsPerStick) * 100}%">${ic(Cigarette)}<small>${s.cigarettes || s.puffs ? s.cigarettes : '+'}</small></button>` : ''}${circle('inventory', 'Рюкзак', Backpack)}${circle('shop', 'Магазин', ShoppingBasket)}</div>
  <button class="bait" data-id="bait" aria-label="Наживка · ${item(b).name}"><i>${thumbnail(b)}</i><span>${b === 'free' ? '∞' : s.stock[b]}</span></button>
  <button class="round net-tool" data-id="net">${netIcon}</button>
@@ -181,20 +181,17 @@ export function live(s: Game) {
   }
   if (!['BITE', 'FIGHT', 'SNAGGED'].includes(s.phase)) return
   const r = s.rig,
-    pct = (v: number) => Math.round(v * 100) + '%'
+    pct = (v: number) => Math.floor(v * 100) + '%'
   const reel = document.querySelector<HTMLElement>('[data-id="pull"]')!
   reel.classList.toggle('strain', r.tension >= 0.78)
   reel.classList.toggle('critical', r.tension >= 0.9)
-  document.querySelector('#load')!.textContent =
-    (s.phase === 'SNAGGED' ? 'Зацеп' : pct(r.tension)) +
-    ' · ' +
-    { rod: 'удочка', reel: 'катушка', line: 'леска', float: '', bait: '' }[r.weak]
+  document.querySelector('#load')!.textContent = pct(r.tension)
   const fill = document.querySelector<HTMLElement>('.track i')!
   const t = Math.min(1, r.tension)
   const hue = t < 0.7 ? 129 - 90 * (t / 0.7) ** 10 : Math.max(2, 39 - 185 * (t - 0.7))
   fill.style.width = pct(t)
   fill.style.setProperty('--load-color', `hsl(${hue} 90% 56%)`)
-  document.querySelector('#tired')!.textContent = 'Усталость ' + pct(r.fatigue)
+  document.querySelector('#tired')!.textContent = pct(r.fatigue)
   document.querySelector<HTMLProgressElement>('#hud .fight progress')!.value = r.fatigue
 }
 export const tabs = [...kinds, 'repair', 'extras'] as const
@@ -277,7 +274,7 @@ function goods(s: Game, tab: Tab, shop: boolean) {
              : j.id === 'free'
                ? 'Без ограничений'
                : 'Упаковка × ' + j.qty
-     return `<article class="goods-card"><i class="product product-${i.type}">${thumbnail(id)}</i><section><strong>${i.name}</strong><small>${stat(i)}</small>${!sale && !on && tab !== 'bait' ? '<small>Сейчас ' + stat(item(s.gear[i.type])) + '</small>' : ''}<small>${hp != null ? 'Состояние ' + Math.floor(hp * 100) + '%' : id === 'free' ? '' : 'В наличии ' + owned}</small></section>
+     return `<article class="goods-card"><i class="product product-${i.type}">${thumbnail(id)}</i><section><strong>${i.name}</strong><small>${stat(i)}</small>${!sale && !on && tab !== 'bait' ? '<small>Сейчас ' + stat(item(s.gear[i.type])) + '</small>' : ''}<small>${hp != null ? 'Состояние ' + Math.floor(hp * 100) + '%' : id === 'free' ? '' : i.type === 'line' ? 'Запасных ' + (owned - Number(on)) : 'В наличии ' + owned}</small></section>
  ${btn((sale ? 'fix' : shop ? 'buy' : 'equip') + '/' + id, sale ? (hp === 1 ? 'Исправно' : price ? coins(price) : 'Ремнабор') : shop ? (owned && !['line', 'bait'].includes(i.type) ? status : coins(price)) : on ? 'Выбрано' : 'Выбрать', undefined, 'gold goods-action', disabled)}</article>`
    })
    .join('')}
@@ -384,8 +381,8 @@ export function panel(id: string, s: Game, tab: Tab, current: Snap, pending?: Sn
           .map((f) => {
             const r = s.records[f.id],
               places = lakes.filter((l) => l.speciesIds.includes(f.id)),
-              [latin, info] = guide[f.id]
-            return `<details class="entry" data-name="${f.name} ${latin}" data-water="${places.map((l) => l.id).join(' ')}" data-known="${r ? 'yes' : 'no'}" data-grade="${r?.rarity ?? ''}" ${detail && !places.some((l) => l.id === detail) ? 'hidden' : ''}><summary>${art(f.id)}<span>${f.name}<small>${latin}</small></span></summary><p>${info}</p><b>${gram(f.minWeightKg * 1000)} – ${gram(f.maxWeightKg * 1000)} · ${lengths[f.id].join('–')} см</b><p>${places.map((l) => l.name).join(' · ')}</p><small>Наживки по убыванию привлекательности</small><ol class="bait-ranking">${rankedBaits(
+              [, info] = guide[f.id]
+            return `<details class="entry" data-name="${f.name}" data-water="${places.map((l) => l.id).join(' ')}" data-known="${r ? 'yes' : 'no'}" data-grade="${r?.rarity ?? ''}" ${detail && !places.some((l) => l.id === detail) ? 'hidden' : ''}><summary>${art(f.id)}<span>${f.name}</span></summary><p>${info}</p><b>${gram(f.minWeightKg * 1000)} – ${gram(f.maxWeightKg * 1000)} · ${lengths[f.id].join('–')} см</b><p>${places.map((l) => l.name).join(' · ')}</p><small>Наживки по убыванию привлекательности</small><ol class="bait-ranking">${rankedBaits(
               f.id,
             )
               .map((bait) => '<li>' + bait.name + '</li>')
@@ -562,7 +559,7 @@ export function panel(id: string, s: Game, tab: Tab, current: Snap, pending?: Sn
     default:
       return page(
         'Как играть',
-        '<ol><li>Выберите воду и нажмите «Заброс» или Enter. Во время ожидания можно выбрать новую точку или повторить заброс.</li><li>Когда поплавок нырнёт, зажмите «Тянуть», пробел или R. Рыба зацепится сразу.</li><li>Тяните в зелёной зоне. При оранжевой или красной подсветке отпустите кнопку и дождитесь снижения натяжения. При 100% рыба срывается, возможен обрыв лески. Короткая пауза безопасна. Если не подматывать 8–14 секунд, рыба может сойти.</li><li>При зацепе ослабьте леску. Дотяните поплавок до самой кромки берега, чтобы забрать улов.</li></ol><p>Забросьте сеть кнопкой рядом с наживкой. Достать её можно той же кнопкой. Каждый утонувший поплавок означает ещё три рыбы. Коснитесь стрекозы, пока она летит над водой, чтобы получить 0,20 ★.</p><p>Кнопка с перечёркнутым глазом скрывает интерфейс. Коснитесь неба, чтобы вернуть его. Клавиша H переключает режим.</p><p>Стрелки — прицел, I — рюкзак, Esc — пауза. В настройках можно увеличить время на реакцию.</p>' +
+        '<ol><li>Выберите воду и нажмите «Заброс» или Enter. Во время ожидания можно выбрать новую точку или повторить заброс.</li><li>Когда поплавок нырнёт, зажмите «Тянуть», пробел или R. Рыба зацепится сразу.</li><li>Тяните в зелёной зоне. При оранжевой или красной подсветке отпустите кнопку и дождитесь снижения натяжения. При 100% рыба срывается и может порвать леску. Катушка редко ломается при серии перегрузок. Короткая пауза безопасна. Если не подматывать 8–14 секунд, рыба может сойти.</li><li>При зацепе ослабьте леску. Дотяните поплавок до самой кромки берега, чтобы забрать улов.</li></ol><p>Забросьте сеть кнопкой рядом с наживкой. Достать её можно той же кнопкой. Каждый утонувший поплавок означает ещё три рыбы. Коснитесь стрекозы, пока она летит над водой, чтобы получить 0,20 ★.</p><p>Кнопка с перечёркнутым глазом скрывает интерфейс. Коснитесь неба, чтобы вернуть его. Клавиша H переключает режим.</p><p>Стрелки — прицел, I — рюкзак, Esc — пауза. В настройках можно увеличить время на реакцию.</p>' +
           btn('close', 'На рыбалку', Check, 'wide gold'),
       )
   }

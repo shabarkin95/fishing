@@ -84,6 +84,7 @@ export function rescue(s: Game) {
     if (s.stock[id] && s.health[id] !== 0) continue
     let next = items.find((i) => i.type === type && s.stock[i.id] && s.health[i.id] !== 0)
     if (!next) {
+      if (type === 'reel') continue
       next = items.find((i) => i.type === type && i.starter)!
       s.stock[next.id] = 1
       if (next.id in s.health) s.health[next.id] = 0.2

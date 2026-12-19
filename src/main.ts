@@ -478,6 +478,11 @@ async function action(command: string) {
       }
       return
     case 'cast':
+      if (s.health[s.gear.reel] === 0) {
+        tab = 'repair'
+        open('shop')
+        return
+      }
       if (['WAIT', 'NIBBLE'].includes(s.phase)) {
         const { x, y } = s.rig
         cancel(s)

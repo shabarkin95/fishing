@@ -3,7 +3,8 @@
   "status": "initial_hypothesis",
   "starCentsPerStar": 100,
   "starterCoins": 50,
-  "starterBaitQty": 10,
+  "starterWorms": 20,
+  "starterBread": 30,
   "weightBandProbabilities": [0.75, 0.2, 0.047, 0.003],
   "rarityProbabilities": [
     0.75,

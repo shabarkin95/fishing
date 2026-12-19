@@ -1,7 +1,7 @@
 import { biteActivity, clock } from './conditions'
 import { pearls } from '../data/pearls'
 import { clamp, distance, dt, pick, random, rig, water, type Game, type Point } from './model'
-import { eco, item, fish, baitAffinity, lengths } from '../data/catalog'
+import { eco, item, items, fish, baitAffinity, lengths } from '../data/catalog'
 import { registerCatch } from './progress'
 import { log, rescue } from './economy'
 import { fight, takeBait } from './physics'
@@ -97,7 +97,8 @@ export function plan(s: Game) {
   }
 }
 export function cast(s: Game) {
-  if (s.phase !== 'AIM' || !valid(s, s.rig) || !s.stock[s.gear.bait]) return false
+  if (s.phase !== 'AIM' || s.health[s.gear.reel] === 0 || !valid(s, s.rig) || !s.stock[s.gear.bait])
+    return false
   s.stats.casts++
   s.rig = { ...rig(), x: s.rig.x, y: s.rig.y }
   s.plan = plan(s)
@@ -112,6 +113,10 @@ function finish(
 ) {
   const c = s.plan!.catch,
     id = s.gear.bait
+  const emergencyLine =
+    outcome === 'line' &&
+    s.stock[s.gear.line] === 1 &&
+    !items.some((i) => i.type === 'line' && i.id !== s.gear.line && s.stock[i.id])
   if (
     id !== 'free' &&
     random(s) < (outcome === 'cancel' ? 0.05 : outcome === 'miss' ? 0.35 : outcome === 'empty' ? 0 : 1)
@@ -138,9 +143,14 @@ function finish(
   }
   if (!['cancel', 'empty'].includes(outcome)) s.stats.lost++
   s.message = {
-    line: 'Обрыв лески · Установлена запасная',
+    line: emergencyLine
+      ? 'Рыба сорвалась · Обрыв лески. Поставлена аварийная'
+      : 'Рыба сорвалась · Обрыв лески. Поставлена запасная',
     rod: 'Удочка сломалась · Снасть заменена',
-    reel: 'Катушка сломалась · Снасть заменена',
+    reel:
+      s.health[s.gear.reel] === 0
+        ? 'Рыба сорвалась · Катушка сломалась. Нужен ремонт'
+        : 'Рыба сорвалась · Катушка сломалась и заменена',
     lost: 'Рыба сорвалась',
     cancel: 'Снасть смотана',
     miss: 'Рыба ушла',

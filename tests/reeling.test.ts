@@ -215,12 +215,18 @@ it('чем крупнее рыба, тем раньше надо ослабля�
   expect(times[1]).toBeGreaterThan(times[2])
   expect(times[2]).toBeGreaterThan(times[3])
 })
-it('изношенная катушка ломается от перегрузки и заменяется', () => {
+it('поломанная при серии перегрузок катушка меняется на имеющуюся запасную', () => {
   const s = hooked()
   s.rig.tension = 1
-  s.health.reel_01 = 0.00001
+  s.rig.next = 2
+  s.time = 60
+  s.reelOverloads = { reel: 'reel_01', times: [15, 30, 45] }
+  s.seed = 7
+  s.stock.reel_02 = 1
   tick(s, true)
   expect(s.stats.breaks).toBe(1)
   expect(s.message).toMatch(/Катушка сломалась/)
+  expect(s.health.reel_01).toBe(0)
+  expect(s.gear.reel).toBe('reel_02')
   expect(s.health[s.gear.reel]).toBeGreaterThan(0)
 })

@@ -35,6 +35,8 @@ try {
   for (const id of ['catalog', 'tasks', 'museum', 'wheel']) {
     await click(id)
     if (id === 'catalog') {
+      await p.fill('#query', 'Gobio gobio')
+      assert.equal(await p.locator('.entry:visible').count(), 0)
       await p.fill('#query', 'ерш')
       assert.equal(await p.locator('.entry:visible').count(), 1)
       await p.locator('summary:visible').click()
