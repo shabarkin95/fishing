@@ -47,7 +47,7 @@ const starterStock: Record<string, number> = {
   bait_03: eco.starterWorms,
   free: 0,
 }
-export const initialTournament = (): TournamentState => ({ nextAt: 0, round: null, result: null })
+export const initialTournament = (): TournamentState => ({ nextEntryAt: 0, round: null, result: null })
 export function journal(seed: number) {
   return {
     seed: (seed ^ 0x372af6) >>> 0,

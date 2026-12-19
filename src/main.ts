@@ -28,6 +28,7 @@ import {
   finishTournament,
   forfeitTournament,
   isLevel,
+  tournamentTime,
 } from './core/tournament'
 import { prepareBots } from './core/tournament-bots'
 import { PondAudio } from './audio/pond'
@@ -363,7 +364,19 @@ function syncWheel() {
   if (notice.textContent !== hint) notice.textContent = hint
   button.disabled = !left(s, now) || s.phase !== 'AIM' || !!modal.querySelector('.rolling')
 }
-window.setInterval(syncWheel, 1000)
+window.setInterval(() => {
+  syncWheel()
+  const cooldown = modal.querySelector<HTMLElement>('.tournament-cooldown')
+  if (!cooldown || !modal.open) return
+  const remaining = (s.tournament.nextEntryAt - Date.now()) / 1000
+  cooldown.hidden = remaining <= 0
+  cooldown.querySelector('b')!.textContent = tournamentTime(remaining)
+  modal.querySelectorAll<HTMLButtonElement>('.tournament-join').forEach((button) => {
+    const [, tier, place] = button.dataset.id!.split('/')
+    const level = Number(tier)
+    button.disabled = !isLevel(level) || !canEnter(s, level, place)
+  })
+}, 1000)
 window.addEventListener('keydown', (e) => {
   if (!s || current || portraitPhone() || e.altKey || e.ctrlKey || e.metaKey || !ready) return
   const focus = (e.target as HTMLElement).closest('button')

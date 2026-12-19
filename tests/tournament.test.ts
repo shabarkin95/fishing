@@ -4,6 +4,7 @@ import { initial } from '../src/core/model'
 import { deployNet, liftNet } from '../src/core/shore'
 import {
   enterTournament,
+  canEnter,
   finishTournament,
   forfeitTournament,
   standings,
@@ -98,4 +99,18 @@ it('расписание ботов готовится заранее и их р
 it('старому сохранению добавляется пустой раздел турнира', () => {
   const { tournament, ...old } = initial(932)
   expect(validate(old).tournament).toEqual(tournament)
+})
+
+it('отсчитывает новый допуск от завершения по реальным часам после загрузки', () => {
+  for (const endRound of [finishTournament, forfeitTournament]) {
+    const s = initial(23)
+    s.coins = 500
+    enterTournament(s, 0, 'loc_01', 23, opponents)
+    s.time = tournamentDuration
+    const now = 1760000000000
+    expect(endRound(s, now)).toBe(true)
+    const restored = validate(s)
+    expect(canEnter(restored, 0, 'loc_01', now + 599999)).toBe(false)
+    expect(canEnter(restored, 0, 'loc_01', now + 600000)).toBe(true)
+  }
 })

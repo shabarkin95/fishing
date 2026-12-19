@@ -45,8 +45,8 @@ const level = z.union([z.literal(0), z.literal(1), z.literal(2)])
 const botId = uint.max(botNames.length - 1)
 const score = z.strictObject({ grams: uint, count: uint, biggest: uint.max(25000) })
 const tournament = z
-  .strictObject({
-    nextAt: positive,
+  .object({
+    nextEntryAt: uint.default(0),
     round: z
       .strictObject({
         start: positive,

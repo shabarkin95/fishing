@@ -19,6 +19,8 @@ export const botNames = [
   'Ирина Белова',
 ] as const
 
+export const entryCooldownMs = 10 * 60 * 1000
+
 export type Level = 0 | 1 | 2
 export type Tier = (typeof levels)[Level]
 export type Score = { grams: number; count: number; biggest: number }
@@ -42,7 +44,11 @@ export type TournamentResult = {
   fee: number
   rows: Standing[]
 }
-export type TournamentState = { nextAt: number; round: Round | null; result: TournamentResult | null }
+export type TournamentState = {
+  nextEntryAt: number
+  round: Round | null
+  result: TournamentResult | null
+}
 
 const emptyScore = (): Score => ({ grams: 0, count: 0, biggest: 0 })
 export const isLevel = (n: number): n is Level => n === 0 || n === 1 || n === 2
@@ -58,13 +64,13 @@ export const tournamentTime = (seconds: number) => {
   return Math.floor(remaining / 60) + ':' + String(remaining % 60).padStart(2, '0')
 }
 
-export function canEnter(s: Game, level: Level, place: string) {
+export function canEnter(s: Game, level: Level, place: string, now = Date.now()) {
   return (
     s.phase === 'AIM' &&
     s.shore.net.setAt === null &&
     s.health[s.gear.reel] > 0 &&
     !s.tournament.round &&
-    s.time >= s.tournament.nextAt &&
+    now >= s.tournament.nextEntryAt &&
     s.journal.open.includes(place) &&
     s.coins >= levels[level].fee
   )
@@ -81,7 +87,6 @@ export function enterTournament(
   const { fee } = levels[level]
   s.coins -= fee
   s.journal.place = place
-  s.tournament.nextAt = s.time + eco.dayLengthSec
   s.tournament.round = {
     start: s.time,
     end: s.time + tournamentDuration,
@@ -135,21 +140,23 @@ export function standings(s: Game, awards = false): Standing[] {
   })
 }
 
-export function finishTournament(s: Game) {
+export function finishTournament(s: Game, now = Date.now()) {
   const r = s.tournament.round
   if (!r || s.time + 1e-8 < r.end) return false
   const rows = standings(s, true)
   const prize = rows.find((row) => row.id === -1)!.prize
   s.coins += prize
   s.tournament.result = { status: 'finished', level: r.level, place: r.place, fee: r.fee, rows }
+  s.tournament.nextEntryAt = now + entryCooldownMs
   s.tournament.round = null
   return true
 }
 
-export function forfeitTournament(s: Game) {
+export function forfeitTournament(s: Game, now = Date.now()) {
   const r = s.tournament.round
   if (!r) return false
   s.tournament.result = { status: 'forfeit', level: r.level, place: r.place, fee: r.fee, rows: [] }
+  s.tournament.nextEntryAt = now + entryCooldownMs
   s.tournament.round = null
   return true
 }

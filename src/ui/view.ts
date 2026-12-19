@@ -405,7 +405,7 @@ export function panel(id: string, s: Game, tab: Tab, current: Snap, pending?: Sn
           `<div class="tournament-summary"><b>${levels[round.level].title} · ${lakeName(round.place)}</b><b>Осталось ${tournamentTime(round.end - s.time)}</b></div>${tournamentTable(standings(s), false)}<div class="tournament-actions">${btn('close', 'Продолжить', Play, 'gold')}${btn('tournament-leave', 'Покинуть турнир', X)}</div>`,
         )
       const place = j.open.includes(detail) ? detail : j.place
-      const wait = s.tournament.nextAt - s.time
+      const wait = (s.tournament.nextEntryAt - Date.now()) / 1000
       const lock =
         s.phase !== 'AIM'
           ? 'Старт возможен между забросами.'
@@ -413,17 +413,15 @@ export function panel(id: string, s: Game, tab: Tab, current: Snap, pending?: Sn
             ? 'Перед стартом поднимите сеть.'
             : s.health[s.gear.reel] === 0
               ? 'Перед стартом почините или замените катушку.'
-              : wait > 0
-                ? 'До следующего старта ' + tournamentTime(wait) + ' активной рыбалки.'
-                : ''
+              : ''
       return page(
         'Турнир',
         `<div class="tournament-summary"><label>Водоём <select id="tournament-water" aria-label="Водоём турнира">${j.open.map((id) => `<option value="${id}" ${place === id ? 'selected' : ''}>${lakeName(id)}</option>`).join('')}</select></label>${balances(s)}</div>
-        <p>Вы и девять соперников · 5 минут активной рыбалки</p>${lock ? '<p>' + lock + '</p>' : ''}
+        <p>Вы и девять соперников · 5 минут активной рыбалки</p>${lock ? '<p>' + lock + '</p>' : ''}<p class="tournament-cooldown" ${wait <= 0 ? 'hidden' : ''}>До следующего старта <b>${tournamentTime(wait)}</b></p>
         <div class="tournament-levels">${levels
           .map((tier, i) => {
             const grade = recommendedClass(tier, place)
-            return `<article><strong>${tier.title}</strong><small>Снасти от ${[0, '0,5', 2, 5, 10][grade]} кг</small><small>Зачёт от ${tier.fish} рыб · ${gram(tier.grams)}</small><small>Призы ${tier.split.map((pct) => (tier.fee * pct) / 10).join(' / ')} мон.</small>${btn('join-tournament/' + i + '/' + place, 'Вступить · ' + coins(tier.fee), undefined, 'gold', !canEnter(s, i as Level, place))}</article>`
+            return `<article><strong>${tier.title}</strong><small>Снасти от ${[0, '0,5', 2, 5, 10][grade]} кг</small><small>Зачёт от ${tier.fish} рыб · ${gram(tier.grams)}</small><small>Призы ${tier.split.map((pct) => (tier.fee * pct) / 10).join(' / ')} мон.</small>${btn('join-tournament/' + i + '/' + place, '<span>Вступить</span><span class="entry-price">' + coins(tier.fee) + '</span>', undefined, 'gold tournament-join', !canEnter(s, i as Level, place))}</article>`
           })
           .join('')}</div>
         <small>При выходе из игры, перезагрузке или переезде взнос сгорает.</small>

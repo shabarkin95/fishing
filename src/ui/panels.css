@@ -760,3 +760,28 @@
 #modal .tournament-table td {
   font-variant-numeric: tabular-nums;
 }
+
+#modal .tournament-levels .tournament-join {
+  width: 100%;
+  justify-content: center;
+  flex-wrap: wrap;
+  column-gap: 8px;
+  row-gap: 2px;
+}
+.tournament-join > span {
+  white-space: nowrap;
+}
+.tournament-join .entry-price {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+#modal .catch-actions {
+  display: grid;
+  align-content: space-evenly;
+  align-self: stretch;
+  gap: clamp(7px, 1.8dvh, 12px);
+}
+#modal .catch-actions :is(.catch-rewards, .wide, small) {
+  margin: 0;
+}
