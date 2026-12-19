@@ -91,8 +91,8 @@ export class NetWater {
 
     const bank = project({ x: 0, y: 0 }).y
     const metre = bank - project({ x: 0, y: 1 }).y
-    const compactClearance = w <= 650 && w >= h ? (bank - h + 102) / metre : 0
-    const points = [-11.2, -6.5, -1.8].map((x, i) =>
+    const compactClearance = w <= 700 && w >= h ? (bank - h + 102) / metre : 0
+    const points = [-8.4, -3.7, 1].map((x, i) =>
       project({
         x,
         y: Math.max(6.8 + i * 0.93, compactClearance + i * 0.56),
