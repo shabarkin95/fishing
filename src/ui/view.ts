@@ -76,8 +76,8 @@ export const btn = (id: string, label: string, icon?: IconNode, css = '', disabl
   `<button data-id="${id}" class="${css}" ${disabled ? 'disabled' : ''}>${icon ? ic(icon) : ''}${label}</button>`
 const circle = (id: string, label: string, icon: IconNode) =>
   `<button aria-label="${label}" title="${label}" data-id="${id}" class="round">${ic(icon)}</button>`
-const art = (id: string) =>
-  `<img class="specimen" src="./assets/fish/${id}.webp" alt="${species(id).name}">`
+const art = (id: string, collection?: string) =>
+  `<img class="specimen" src="./assets/${collection ? 'pearls/' + collection : 'fish/' + id}.webp" alt="${species(id).name}">`
 const balances = (s: Game) =>
   `<div class="balances"><span>${coins(s.coins)}</span><span>${stars(s.starCents)}</span></div>`
 const thumbnail = (id: string) =>
@@ -93,7 +93,7 @@ export function hud(s: Game) {
     fight = ['BITE', 'FIGHT', 'SNAGGED'].includes(p),
     bite = p === 'BITE',
     b = s.gear.bait
-  return `<header>${circle('radio', 'Радио', RadioIcon)}<output class="field-clock"></output><button class="place" data-id="pond">${ic(MapPin)}<span>${lakeName(s.journal.place)}<small id="clock"></small></span></button>${balances(s)}${circle('full', 'Полный экран', Maximize)}${circle('menu', 'Пауза', Pause)}${circle('hide', 'Скрыть интерфейс · Коснитесь неба, чтобы вернуть', EyeOff)}</header>
+  return `<header><output class="field-clock" aria-live="off"></output><button class="place" data-id="pond">${ic(MapPin)}<span>${lakeName(s.journal.place)}<small id="clock"></small></span></button>${balances(s)}${circle('radio', 'Радио', RadioIcon)}${circle('full', 'Полный экран', Maximize)}${circle('menu', 'Пауза', Pause)}${circle('hide', 'Скрыть интерфейс · Коснитесь неба, чтобы вернуть', EyeOff)}</header>
  ${fight ? `<aside class="fight"><div>Натяжение <b id="load"></b></div><div class="track"><i></i></div><div><span id="tired"></span></div><progress max="1"></progress></aside>` : ''}
  <div class="gear">${canSmoke(s) ? `<button data-id="smoke" aria-label="Сигареты" title="Сигареты · Удерживайте для затяжки" style="--left:${(s.puffs / drawsPerStick) * 100}%">${ic(Cigarette)}<small>${s.cigarettes || s.puffs ? s.cigarettes : '+'}</small></button>` : ''}${circle('inventory', 'Рюкзак', Backpack)}${circle('shop', 'Магазин', ShoppingBasket)}</div>
  <button class="bait" data-id="bait" aria-label="Наживка · ${item(b).name}"><i>${thumbnail(b)}</i><span>${b === 'free' ? '∞' : s.stock[b]}</span></button>
@@ -172,8 +172,8 @@ function goods(s: Game, tab: Tab, shop: boolean) {
     .sort((a, b) => a.kg - b.kg)
   const weak = limits[0]
   return `<div class="partition goods-shell"><aside class="partition-side"><div role="group" class="tabs goods-tabs" aria-label="Категории снастей">${tabs.map((t) => btn('tab/' + t, t === 'extras' ? 'Прочее' : labels[t], tabIcons[t], t === tab ? 'active' : '')).join('')}${btn(shop ? 'inventory' : 'shop', shop ? 'Рюкзак' : 'Магазин', shop ? Backpack : ShoppingBasket, 'tab-link')}</div>${balances(s)}<small>Оснастка · ${+weak.kg.toFixed(2)} кг · заброс до ${range(s)} м${weak.kg < limits[2].kg ? ' · ограничивает «' + weak.name + '»' : ''}</small>${s.journal.kits || s.journal.coupons ? '<small>Ремнаборы · ' + s.journal.kits + ' · Купоны · ' + s.journal.coupons + '<br>Применяются автоматически при платном ремонте и покупке снастей. Скидка 10%, до 100 монет.</small>' : ''}</aside><section class="partition-list" aria-label="Список снастей">
- ${tab === 'extras' ? `<article><i class="product pack"><b>20</b></i><section><strong>Сигареты</strong><small>Пачка × ${packSize} · В запасе ${s.cigarettes}</small><small>Осталось затяжек в начатой сигарете — ${s.puffs}</small></section>${shop ? btn('pack', coins(packPrice), undefined, 'gold', s.coins < packPrice || !canSmoke(s)) : ''}</article><p>Удерживайте кнопку с сигаретой на берегу или во время ожидания. Отпустите для выдоха. В одной сигарете ${drawsPerStick} затяжек.</p>` : ''}
- ${s.phase !== 'AIM' && tab !== 'extras' ? '<p>Смена снастей и покупки доступны между забросами.</p>' : ''}
+ ${tab === 'extras' ? `<article class="goods-card"><i class="product pack"><b>20</b></i><section><strong>Сигареты</strong><small>Пачка × ${packSize} · В запасе ${s.cigarettes}</small><small>Осталось затяжек в начатой сигарете — ${s.puffs}</small></section>${shop ? btn('pack', coins(packPrice), undefined, 'gold goods-action', s.coins < packPrice || !canSmoke(s)) : ''}</article><p class="goods-note">Удерживайте кнопку с сигаретой на берегу или во время ожидания. Отпустите для выдоха. В одной сигарете ${drawsPerStick} затяжек.</p>` : ''}
+ ${s.phase !== 'AIM' && tab !== 'extras' ? '<p class="goods-note">Смена снастей и покупки доступны между забросами.</p>' : ''}
  ${items
    .filter((i) =>
      sale
@@ -209,8 +209,8 @@ function goods(s: Game, tab: Tab, shop: boolean) {
              : j.id === 'free'
                ? 'Без ограничений'
                : 'Упаковка × ' + j.qty
-     return `<article><i class="product product-${i.type}">${thumbnail(id)}</i><section><strong>${i.name}</strong><small>${stat(i)}</small>${!sale && !on && tab !== 'bait' ? '<small>Сейчас ' + stat(item(s.gear[i.type])) + '</small>' : ''}<small>${hp != null ? 'Состояние ' + Math.floor(hp * 100) + '%' : id === 'free' ? '' : 'В наличии ' + owned}</small></section>
- ${btn((sale ? 'fix' : shop ? 'buy' : 'equip') + '/' + id, sale ? (hp === 1 ? 'Исправно' : price ? coins(price) : 'Починить') : shop ? (owned && !['line', 'bait'].includes(i.type) ? status : coins(price)) : on ? 'Выбрано' : 'Выбрать', undefined, 'gold', disabled)}</article>`
+     return `<article class="goods-card"><i class="product product-${i.type}">${thumbnail(id)}</i><section><strong>${i.name}</strong><small>${stat(i)}</small>${!sale && !on && tab !== 'bait' ? '<small>Сейчас ' + stat(item(s.gear[i.type])) + '</small>' : ''}<small>${hp != null ? 'Состояние ' + Math.floor(hp * 100) + '%' : id === 'free' ? '' : 'В наличии ' + owned}</small></section>
+ ${btn((sale ? 'fix' : shop ? 'buy' : 'equip') + '/' + id, sale ? (hp === 1 ? 'Исправно' : price ? coins(price) : 'Починить') : shop ? (owned && !['line', 'bait'].includes(i.type) ? status : coins(price)) : on ? 'Выбрано' : 'Выбрать', undefined, 'gold goods-action', disabled)}</article>`
    })
    .join('')}
  </section></div>`
@@ -248,8 +248,8 @@ export function panel(id: string, s: Game, tab: Tab, current: Snap, pending?: Sn
   const banner = (id: string) => '<div class="cover ' + id + '">' + lakeName(id) + '</div>'
   const st = s.stats,
     best = Object.values(s.records).sort((a, b) => b.g - a.g)[0]
-  const card = (c: Catch) =>
-    `${art(c.fish)}<h3>${species(c.fish).name}</h3><div class="metrics">${gram(c.g)} · ${c.cm} см</div>`
+  const card = (c: Catch, collection?: string) =>
+    `${art(c.fish, collection)}<h3>${species(c.fish).name}</h3><div class="metrics">${gram(c.g)} · ${c.cm} см</div>`
   const materials = document.querySelector('meta[name="review"]')
     ? '<a class="review" target="_blank" rel="noopener" href="./review/">Скачать проект и скриншоты</a>'
     : ''
@@ -335,15 +335,27 @@ export function panel(id: string, s: Game, tab: Tab, current: Snap, pending?: Sn
           )
           .join('')}</div><small>Награда · 10–35 монет или 0,20–0,60 ★</small>`,
       )
-    case 'museum': {
-      const trophies = Object.values(j.pearls)
+    case 'museum':
       return page(
         'Кабинет трофеев',
-        `<div class="trophy-heading"><h3>Жемчужины · ${trophies.length} / ${lakes.length}</h3><small>По одному особому экземпляру на водоём</small></div>
-        <div class="trophy-gallery">${trophies.map((c) => `<div class="catch pearl"><div class="rank">${pearlStatus}</div>${card(c)}<small>${lakeName(c.place)} · ${new Date(c.date).toLocaleDateString('ru')}</small></div>`).join('')}</div>
-        <details class="entry"><summary>Где искать</summary><ul class="pearl-list">${lakes.map((l) => `<li>${l.name} · ${species(pearls[l.id].fish).name}${j.pearls[l.id] ? ' ✓' : ''}</li>`).join('')}</ul></details>`,
+        `<div class="trophy-heading"><h3>Жемчужины · ${Object.keys(j.pearls).length} / ${lakes.length}</h3></div>
+        <section class="pearl-grid" aria-label="Справочник жемчужин">${lakes
+          .map((lake) => {
+            const info = pearls[lake.id]
+            const result = j.pearls[lake.id]
+            return `<article class="pearl-card" ${result ? 'data-collected' : ''}>
+            <div class="pearl-image">${art(info.fish, lake.id)}</div>
+            <div class="pearl-copy">
+              <strong>${species(info.fish).name}</strong>
+              <small>${lake.name}</small>
+              <p>${info.habitat}</p>
+              <small>Наживки · ${preferred(info.fish)}</small>
+              <span class="pearl-state">${result ? 'В коллекции · ' + gram(result.g) + ' · ' + new Date(result.date).toLocaleDateString('ru') : 'Ещё не поймана'}</span>
+            </div>
+          </article>`
+          })
+          .join('')}</section>`,
       )
-    }
     case 'conditions':
       return page(
         'Время и погода',
@@ -382,7 +394,7 @@ export function panel(id: string, s: Game, tab: Tab, current: Snap, pending?: Sn
         : ''
       return page(
         'Ваш улов',
-        `<div class="catch r${c.rarity} ${c.pearl ? 'pearl' : ''}"><div class="rank"><span>${ic(c.pearl ? Trophy : [Circle, Diamond, Star, Crown][c.rarity])}</span><b>${c.pearl ? pearlStatus : rarities[c.rarity]}</b></div>${s.record ? '<small>Личный рекорд!</small>' : ''}${card(c)}${j.reward ? '<b>Задание · ' + j.reward + '</b>' : ''}</div>
+        `<div class="catch r${c.rarity} ${c.pearl ? 'pearl' : ''}"><div class="rank"><span>${ic(c.pearl ? Trophy : [Circle, Diamond, Star, Crown][c.rarity])}</span><b>${c.pearl ? pearlStatus : rarities[c.rarity]}</b></div>${s.record ? '<small>Личный рекорд!</small>' : ''}${card(c, c.pearl ? j.place : undefined)}${j.reward ? '<b>Задание · ' + j.reward + '</b>' : ''}</div>
         <div class="catch-actions">${sales}${btn('release/' + c.id, 'Отпустить', Fish, 'wide return-fish')}<button data-id="export">Экспорт улова и профиля</button><small>Тестовая экономика · Размеры условные</small></div>`,
         true,
       )

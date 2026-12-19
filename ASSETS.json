@@ -956,5 +956,75 @@
     "version": 1,
     "license": "Original project artwork",
     "status": "review"
+  },
+  {
+    "id": "pearls/loc_01",
+    "file": "pearls/loc_01.webp",
+    "source": "ImageGen / pearls.png",
+    "width": 544,
+    "height": 347,
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "version": 1,
+    "license": "Original project artwork",
+    "status": "review"
+  },
+  {
+    "id": "pearls/loc_02",
+    "file": "pearls/loc_02.webp",
+    "source": "ImageGen / pearls.png",
+    "width": 631,
+    "height": 300,
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "version": 1,
+    "license": "Original project artwork",
+    "status": "review"
+  },
+  {
+    "id": "pearls/loc_03",
+    "file": "pearls/loc_03.webp",
+    "source": "ImageGen / pearls.png",
+    "width": 616,
+    "height": 333,
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "version": 1,
+    "license": "Original project artwork",
+    "status": "review"
+  },
+  {
+    "id": "pearls/loc_04",
+    "file": "pearls/loc_04.webp",
+    "source": "ImageGen / pearls.png",
+    "width": 646,
+    "height": 226,
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "version": 1,
+    "license": "Original project artwork",
+    "status": "review"
+  },
+  {
+    "id": "pearls/loc_05",
+    "file": "pearls/loc_05.webp",
+    "source": "ImageGen / pearls.png",
+    "width": 631,
+    "height": 285,
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "version": 1,
+    "license": "Original project artwork",
+    "status": "review"
   }
 ]

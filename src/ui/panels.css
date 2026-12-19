@@ -100,7 +100,7 @@
   font-size: 23px;
   line-height: 1;
 }
-@media (orientation: landscape) and (max-height: 580px) {
+@media (orientation: landscape) {
   #modal {
     width: min(
       990px,
@@ -124,7 +124,8 @@
     padding: 3px 1px;
   }
   #modal .heading h2 {
-    font-size: clamp(18px, 3.3vw, 23px);
+    font-size: 17px;
+    font-weight: 850;
   }
   #modal .body {
     flex: 0 1 auto;
@@ -132,10 +133,15 @@
     overflow: auto;
     padding: 9px;
     border-radius: 12px;
+    font-size: 14px;
+    font-weight: 550;
+    line-height: 1.32;
+    overflow-wrap: break-word;
   }
   #modal .body button {
     min-height: 44px;
     font-size: 14px;
+    font-weight: 750;
     padding: 5px 8px;
     line-height: 1.15;
   }
@@ -155,7 +161,7 @@
   }
   #modal .menu-grid button {
     justify-content: flex-start;
-    font-size: clamp(12px, 1.7vw, 15px);
+    font-size: 13px;
     min-height: 44px;
   }
   #modal .menu-grid button svg {
@@ -220,7 +226,7 @@
     gap: 4px;
   }
   #modal .goods-tabs button {
-    font-size: 12px;
+    font-size: 13px;
     padding: 4px 2px;
   }
   #modal .partition-list {
@@ -235,16 +241,51 @@
   #modal .partition-list .entry {
     margin: 0;
   }
-  #modal .partition-list article {
-    padding: 7px;
-    min-height: 66px;
+  #modal .goods-shell .partition-list {
+    grid-template-columns: repeat(auto-fit, minmax(min(224px, 100%), 1fr));
+    grid-auto-rows: max-content;
+    align-items: stretch;
   }
-  #modal .partition-list article .product {
-    width: 40px;
+  #modal .goods-card {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    grid-template-areas: 'photo text' 'photo action';
+    align-content: start;
+    align-items: start;
+    gap: 5px 8px;
+    min-width: 0;
+    padding: 8px;
   }
-  #modal .partition-list article button {
-    max-width: 80px;
-    overflow-wrap: anywhere;
+  #modal .goods-card .product {
+    grid-area: photo;
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+  }
+  #modal .goods-card section {
+    grid-area: text;
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+  #modal .goods-card section small {
+    margin: 2px 0;
+  }
+  #modal .goods-card .goods-action {
+    grid-area: action;
+    justify-self: end;
+    align-self: end;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
+  #modal .goods-card button .coin {
+    width: 18px;
+    height: 18px;
+  }
+  #modal .goods-note {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding: 5px;
   }
   #modal .catalog-shell .filters {
     display: grid;
@@ -252,8 +293,7 @@
   #modal .entry-grid .entry .specimen {
     height: 48px;
   }
-  #modal .water-gallery,
-  #modal .trophy-gallery {
+  #modal .water-gallery {
     display: grid;
     grid-auto-flow: column;
     grid-auto-columns: minmax(151px, 1fr);
@@ -263,16 +303,16 @@
     scroll-snap-type: x proximity;
     padding: 2px 2px 7px;
   }
-  #modal .water-card,
-  #modal .trophy-gallery .catch {
+  #modal .water-card {
     margin: 0;
     scroll-snap-align: start;
   }
   #modal .water-card .cover {
     height: 65px;
     padding: 6px 7px;
-    font-size: 17px;
-    line-height: 1.12;
+    font-size: 14px;
+    font-weight: 900;
+    line-height: 1.2;
   }
   #modal .water-card .lake-meta {
     margin: 4px 0;
@@ -345,33 +385,161 @@
     font-size: 13px;
   }
 }
-@media (max-height: 510px) and (orientation: landscape) {
+@media (max-height: 650px) and (orientation: landscape) {
+  #hud {
+    --utility-size: 44px;
+    --utility-gap: 7px;
+    --clock-width: 112px;
+    --utility-top: max(var(--edge), env(safe-area-inset-top));
+    --utility-left: max(var(--edge), env(safe-area-inset-left));
+    --utility-right: max(var(--edge), env(safe-area-inset-right));
+  }
+  #hud header,
+  #hud .gear {
+    align-items: center;
+    gap: var(--utility-gap);
+  }
+  #hud header :is(.place, .balances) {
+    display: none;
+  }
   #hud header [data-id='radio'] {
     margin-right: 0;
   }
+  #hud header .round,
+  #hud .gear .round,
+  #hud .gear [data-id='smoke'],
+  #hud .bait {
+    flex: none;
+    width: var(--utility-size);
+    height: var(--utility-size);
+    min-width: var(--utility-size);
+    min-height: var(--utility-size);
+    padding: 0;
+    border-radius: 50%;
+  }
+  #hud header svg,
+  #hud .gear svg {
+    width: 20px;
+    height: 20px;
+  }
   .field-clock {
     display: inline-flex;
+    box-sizing: border-box;
     align-items: center;
-    align-self: flex-start;
+    justify-content: center;
+    width: var(--clock-width);
+    height: var(--utility-size);
+    flex: none;
     margin-right: auto;
     gap: 5px;
-    padding: 8px 9px;
-    border-radius: 15px;
+    padding: 5px;
+    border-radius: 24px;
     background: var(--glass);
-    border: 1px solid #e8c58675;
-    font-size: 13px;
+    border: 1.5px solid #a6eafa73;
+    font-size: 12px;
     white-space: nowrap;
     color: var(--cream);
   }
-  .field-clock svg {
-    width: 17px;
-    height: 17px;
+  #hud .field-clock svg {
     color: #edbe67;
   }
-}
-@media (max-width: 1020px) and (max-height: 510px) and (orientation: landscape) {
   #hud .gear {
-    left: max(var(--edge), env(safe-area-inset-left));
-    top: calc(max(var(--edge), env(safe-area-inset-top)) + 53px);
+    left: calc(var(--utility-left) + var(--clock-width) + var(--utility-gap));
+    top: var(--utility-top);
+    right: auto;
+    bottom: auto;
+  }
+  #hud .gear [data-id='smoke'] {
+    position: fixed;
+    right: var(--utility-right);
+    bottom: calc(var(--bottom) + 100px);
+  }
+  #hud .bait {
+    bottom: calc(var(--bottom) + 100px);
+    right: calc(var(--utility-right) + var(--utility-size) + var(--utility-gap));
+  }
+  #hud .bait i {
+    width: 30px;
+    height: 30px;
+    border: 0;
+  }
+  #hud .bait > span {
+    display: grid;
+    position: absolute;
+    place-items: center;
+    right: -3px;
+    bottom: -3px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 3px;
+    background: #e6ad42;
+    color: #152f3e;
+    border: 1px solid #fff4d8;
+    border-radius: 9px;
+    font-size: 10px;
+    line-height: 1;
+  }
+}
+@media (max-height: 650px) and (max-width: 765px) and (orientation: landscape) {
+  #hud .fight {
+    top: calc(var(--utility-top) + var(--utility-size) + var(--utility-gap));
+  }
+}
+
+#modal .pearl-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(232px, 100%), 1fr));
+  align-items: stretch;
+  gap: 8px;
+}
+#modal .pearl-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  min-width: 0;
+  align-content: start;
+  margin: 0;
+  padding: 9px;
+}
+.pearl-image {
+  display: grid;
+  place-items: center;
+  height: 76px;
+  border-radius: 9px;
+  background: linear-gradient(160deg, #f8efd5, #e1efea);
+}
+.pearl-image .specimen {
+  width: 90%;
+  height: 66px;
+  margin: 0;
+}
+.pearl-copy p {
+  margin: 3px 0;
+}
+.pearl-copy small {
+  margin: 2px 0;
+}
+.pearl-state {
+  color: #445e61;
+  font-size: 13px;
+}
+[data-collected] .pearl-state {
+  color: #155650;
+  font-weight: 850;
+}
+@media (orientation: landscape) {
+  #modal .body :is(article, section, fieldset, dd) {
+    min-width: 0;
+  }
+  #modal .body :is(h3, legend, .metrics, .rank) {
+    font-size: 14px;
+    font-weight: 850;
+  }
+  #modal .body small {
+    font-size: 13px;
+    font-weight: 600;
+  }
+  #modal .body .settings-group label {
+    font-size: 13px;
   }
 }

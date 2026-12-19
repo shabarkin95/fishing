@@ -195,5 +195,23 @@ for (const [
     'ImageGen / upgrade.png',
   )
 }
+// Two columns, three rows, with the last slot intentionally empty.
+fs.mkdirSync(root + 'pearls/', { recursive: true })
+const pearlSheet = source + 'pearls.png'
+const { width: pearlWidth, height: pearlHeight } = await sharp(pearlSheet).metadata()
+for (let index = 0; index < 5; index++) {
+  const column = index % 2,
+    row = Math.floor(index / 2)
+  const left = Math.floor((column * pearlWidth) / 2)
+  const top = Math.floor((row * pearlHeight) / 3)
+  const width = Math.floor(((column + 1) * pearlWidth) / 2) - left
+  const height = Math.floor(((row + 1) * pearlHeight) / 3) - top
+  const tile = await sharp(pearlSheet).extract({ left, top, width, height }).png().toBuffer()
+  await save(
+    sharp(tile).trim({ threshold: 12 }).webp({ quality: 95 }),
+    'pearls/loc_0' + (index + 1) + '.webp',
+    'ImageGen / pearls.png',
+  )
+}
 fs.writeFileSync('ASSETS.json', JSON.stringify(registry, null, 2))
 fs.writeFileSync('art/registry.json', JSON.stringify(registry, null, 2))

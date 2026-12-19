@@ -204,6 +204,15 @@ try {
   const smoke = await btn('smoke').boundingBox()
   assert.ok(controls.x > 422 && controls.x + controls.width > 800)
   assert.ok(bait && smoke && bait.x + bait.width <= smoke.x && smoke.y < controls.y)
+  assert.deepEqual([bait.width, bait.height, smoke.width, smoke.height], [44, 44, 44, 44])
+  assert.equal(bait.y, smoke.y)
+  const clockBox = await p.locator('.field-clock').boundingBox()
+  for (const id of ['radio', 'full', 'menu', 'hide', 'inventory', 'shop']) {
+    const box = await btn(id).boundingBox()
+    assert.deepEqual([box.width, box.height], [44, 44], id)
+    assert.equal(box.y, clockBox.y, id)
+    assert.ok(id === 'inventory' || id === 'shop' ? box.x < 260 : box.x > 600, id)
+  }
   await click('bait')
   const baitPictures = p.locator('dialog[open] article .product-bait img')
   await baitPictures.first().waitFor()

@@ -84,10 +84,48 @@ try {
     ]) {
       await click(id)
       await checkPanel()
+      if (id === 'museum') {
+        assert.equal(await p.locator('.pearl-card').count(), 5)
+        await p.waitForFunction(() =>
+          [...document.querySelectorAll('.pearl-card img')].every((img) => img.naturalWidth >= 500),
+        )
+        assert.equal(await p.locator('.pearl-card[data-collected]').count(), 0)
+      }
       if (id === 'shop' || id === 'inventory') {
         for (const tab of ['rod', 'reel', 'line', 'float', 'bait', 'repair', 'extras']) {
           await click('tab/' + tab)
           await checkPanel()
+          if (width > height) {
+            const overflow = await p.locator('.goods-card').evaluateAll((cards) =>
+              cards.flatMap((card) => {
+                const outer = card.getBoundingClientRect()
+                const escaped = [...card.children].some((el) => {
+                  const r = el.getBoundingClientRect()
+                  return (
+                    r.width > 0 &&
+                    (r.left < outer.left ||
+                      r.right > outer.right ||
+                      r.top < outer.top ||
+                      r.bottom > outer.bottom)
+                  )
+                })
+                const copy = card.querySelector('section')
+                const narrow = copy.getBoundingClientRect().width < 125
+                const words = [...copy.querySelectorAll('strong, small')].some((line) => {
+                  const text = line.firstChild
+                  if (!text || text.nodeType !== Node.TEXT_NODE) return false
+                  return [...text.textContent.matchAll(/\p{L}{4,}/gu)].some((word) => {
+                    const range = document.createRange()
+                    range.setStart(text, word.index)
+                    range.setEnd(text, word.index + word[0].length)
+                    return range.getClientRects().length > 1
+                  })
+                })
+                return escaped || narrow || words ? [copy.textContent] : []
+              }),
+            )
+            assert.deepEqual(overflow, [], id + '/' + tab + ' ' + width)
+          }
         }
       }
       if (id === 'shop' || id === 'settings') await shot(id + '-' + width)
