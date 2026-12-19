@@ -7,7 +7,7 @@ import { type Game, clamp } from '../core/model'
 import { projection, horizonAt, pixelRatio } from './projection'
 import { tackle, Winding } from './tackle'
 import type { Breath } from './smoke'
-import { drawNet } from './net'
+import { NetWater } from './net'
 export function startLake(
   state: () => Game,
   advance: (ms: number) => boolean,
@@ -27,6 +27,7 @@ export function startLake(
     appearance = ''
     surface = new Surface(sound)
     winding = new Winding()
+    net = new NetWater()
     landedAt = -1
     previous = -1
     preload() {
@@ -182,7 +183,7 @@ export function startLake(
       }
       const { project } = projection(w, h)
       this.surface.draw(c, s, project)
-      drawNet(c, s, project, t)
+      this.net.draw(c, s, project, t, w, h)
       const x = w * ((t * 0.023 + 0.57) % 1.25) - 30
       for (let i = 0; i < 3; i++) {
         const y = h * 0.16 + i * 7 + Math.sin(t + i) * 4,

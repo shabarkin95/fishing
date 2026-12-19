@@ -14,12 +14,25 @@ function soak(s: Game) {
 export const netHealth = (s: Game) => Math.max(0, 1 - (s.shore.net.used + soak(s)) / netLife)
 export const netRepairCost = (s: Game) => Math.ceil((netFullRepair * s.shore.net.used) / netLife)
 
+const netArrival = (index: number, rolls: { seed: number }) => (index + 1) * 19 - 4 + random(rolls) * 13
+
 export function netCount(s: Game) {
   const elapsed = soak(s)
   const rolls = { seed: s.shore.net.seed }
   let count = 0
-  while (count < netCapacity && elapsed >= (count + 1) * 19 - 4 + random(rolls) * 13) count++
+  while (count < netCapacity && elapsed >= netArrival(count, rolls)) count++
   return count
+}
+
+export function netBuoyDepths(s: Game) {
+  const elapsed = soak(s)
+  const rolls = { seed: s.shore.net.seed }
+  const depths: number[] = []
+  for (let i = 0; i < netCapacity; i++) {
+    const arrival = netArrival(i, rolls)
+    if (i % 3 === 2) depths.push(clamp((elapsed - arrival) / 0.62))
+  }
+  return depths
 }
 
 export function deployNet(s: Game) {

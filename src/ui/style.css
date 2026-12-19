@@ -266,7 +266,7 @@ nav button,
 nav button {
   flex-direction: column;
   min-width: clamp(111px, 9vw, 158px);
-  height: clamp(82px, 11vh, 116px);
+  height: clamp(90px, calc(11vh + 8px), 124px);
   border-radius: 30px;
   font-size: clamp(17px, 1.35vw, 22px);
   gap: 4px;
@@ -402,6 +402,10 @@ h3 {
 .heading .round {
   height: 44px;
   width: 44px;
+}
+dialog .heading .round:focus-visible {
+  outline-width: 2px;
+  outline-offset: -4px;
 }
 .body {
   background: linear-gradient(120deg, #fff9eb, #f4ecd9);
@@ -660,7 +664,7 @@ li {
     gap: 9px;
   }
   nav button {
-    height: 86px;
+    height: 94px;
   }
 }
 @media (max-width: 650px) {
@@ -749,7 +753,7 @@ li {
     --bottom: max(env(safe-area-inset-bottom), 12px);
   }
   nav button {
-    height: 68px;
+    height: 76px;
     font-size: 14px;
     border-radius: 22px;
   }

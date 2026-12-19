@@ -213,5 +213,13 @@ for (let index = 0; index < 5; index++) {
     'ImageGen / pearls.png',
   )
 }
+await save(
+  sharp(source + 'net.png')
+    .trim({ threshold: 10 })
+    .resize(280, 280, { fit: 'inside' })
+    .webp({ quality: 95 }),
+  'equipment/net.webp',
+  'ImageGen / net.png',
+)
 fs.writeFileSync('ASSETS.json', JSON.stringify(registry, null, 2))
 fs.writeFileSync('art/registry.json', JSON.stringify(registry, null, 2))

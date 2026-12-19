@@ -400,7 +400,7 @@ async function action(command: string) {
   const [id, key] = command.split('/'),
     before = s.phase
   if (!current) audio.unlock()
-  if (!['pull', 'cast'].includes(id)) audio.sound('ui', 730, 400, 0.09, 0.11)
+  if (!['pull', 'cast', 'net'].includes(id)) audio.sound('ui', 730, 400, 0.09, 0.11)
   if (['coins', 'starCents', 'release'].includes(id)) {
     if (settle(s, id as 'coins' | 'starCents' | 'release', +key)) {
       ready = false
@@ -420,11 +420,17 @@ async function action(command: string) {
       if (s.shore.net.setAt !== null) {
         const result = liftNet(s)
         if (!result) return
-        audio.splash(0.55)
+        audio.netSplash(true)
         const rare = result.haul.filter((fish) => fish.rarity === 1).length
         toast(
           result.haul.length
-            ? 'Сеть · ' + result.haul.length + ' шт.' + (rare ? ' · редких ' + rare : '') + ' · +' + result.coins + ' мон.'
+            ? 'Сеть · ' +
+                result.haul.length +
+                ' шт.' +
+                (rare ? ' · редких ' + rare : '') +
+                ' · +' +
+                result.coins +
+                ' мон.'
             : 'Сеть пока пуста',
           true,
         )
@@ -434,7 +440,7 @@ async function action(command: string) {
         return
       } else {
         if (!deployNet(s)) return
-        audio.splash(0.68)
+        audio.netSplash(false)
       }
       liveShore(root, s)
       syncFieldBalance(root, s)

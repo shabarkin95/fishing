@@ -23,6 +23,14 @@ try {
   }
   await p.waitForSelector('.loaded canvas')
   await btn('shop').waitFor()
+  const close = p.locator('#modal[open] .heading [data-id="close"]')
+  await close.waitFor()
+  const closeRing = await close.evaluate((button) => {
+    button.focus()
+    const style = getComputedStyle(button)
+    return { width: button.getBoundingClientRect().width, offset: parseFloat(style.outlineOffset) }
+  })
+  assert.deepEqual(closeRing, { width: 44, offset: -4 })
   await shot('lodge')
   for (const id of ['catalog', 'tasks', 'museum', 'wheel']) {
     await click(id)
@@ -184,6 +192,15 @@ try {
   await p.waitForSelector('[data-phase=WAIT]')
   assert.deepEqual(failures, [])
   const sandbox = await context.newPage()
+  await sandbox.addInitScript(() => {
+    window.netSounds = []
+    const start = AudioBufferSourceNode.prototype.start
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      if ([0.89, 1.15, 1.06, 1.24].some((rate) => Math.abs(this.playbackRate.value - rate) < 0.0001))
+        window.netSounds.push(this.playbackRate.value.toFixed(2))
+      return start.apply(this, args)
+    }
+  })
   await sandbox.goto(host.resolvedUrls.local[0] + '?test=1')
   await sandbox.locator('dialog[open] .test-profile').waitFor()
   await sandbox.locator('dialog [data-id="profile"]').click()
@@ -229,13 +246,15 @@ try {
   await panel('tab/bait').click()
   await panel('buy/bait_23').scrollIntoViewIfNeeded()
   const scroll = sandbox.locator('#modal .partition-list')
-  const offset = await scroll.evaluate(el => el.scrollTop)
+  const offset = await scroll.evaluate((el) => el.scrollTop)
   assert.ok(offset > 0)
-  const liveBait = sandbox.locator('.goods-card').filter({ has: sandbox.locator('[data-id="buy/bait_23"]') })
+  const liveBait = sandbox
+    .locator('.goods-card')
+    .filter({ has: sandbox.locator('[data-id="buy/bait_23"]') })
   for (const stock of [51, 52]) {
     await panel('buy/bait_23').click()
     await liveBait.getByText('В наличии ' + stock).waitFor()
-    assert.ok(Math.abs((await scroll.evaluate(el => el.scrollTop)) - offset) <= 1)
+    assert.ok(Math.abs((await scroll.evaluate((el) => el.scrollTop)) - offset) <= 1)
   }
   await panel('inventory').click()
   await panel('equip/bait_23').click()
@@ -243,7 +262,12 @@ try {
   assert.equal(await sandbox.locator('#toast.show').count(), 0)
   await panel('close').click()
   await field('net').click()
-  await sandbox.locator('.net-floats:visible').waitFor()
+  await sandbox.waitForFunction(
+    () => window.netSounds.includes('0.89') && window.netSounds.includes('1.15'),
+  )
+  assert.equal(await field('net').getAttribute('aria-pressed'), 'true')
+  assert.equal(await sandbox.locator('.net-floats').count(), 0)
+  await sandbox.screenshot({ path: 'reports/shore-net-deployed.png' })
   const netButton = await field('net').boundingBox()
   assert.equal(netButton.width, 44)
   assert.equal(netButton.y, (await field('bait').boundingBox()).y)
@@ -270,16 +294,24 @@ try {
   })
   await sandbox.reload()
   await sandbox.getByRole('button', { name: 'На рыбалку' }).click()
-  await sandbox.locator('.net-floats .submerged').last().waitFor()
-  assert.equal(await sandbox.locator('.net-floats .submerged').count(), 3)
-  await sandbox.screenshot({path: 'reports/shore-net.png'})
+  await sandbox.locator('#hud .net-tool.full').waitFor()
+  assert.equal(await field('net').getAttribute('aria-description'), '9 из 9 рыб в сети')
+  await sandbox.screenshot({ path: 'reports/shore-net.png' })
   const fly = await field('fly').boundingBox()
   await sandbox.touchscreen.tap(fly.x + fly.width / 2, fly.y + fly.height / 2)
   await sandbox.getByText('Стрекоза · +0,20 ★').waitFor()
   await field('net').click()
-  await sandbox.waitForFunction(() => document.querySelector('#toast.show')?.textContent.includes('Сеть · 9 шт.'))
+  await sandbox.waitForFunction(
+    () => window.netSounds.includes('1.06') && window.netSounds.includes('1.24'),
+  )
+  await sandbox.waitForFunction(() =>
+    document.querySelector('#toast.show')?.textContent.includes('Сеть · 9 шт.'),
+  )
   await field('shop').click()
   await panel('tab/repair').click()
+  const netArt = sandbox.locator('.product-net img')
+  await netArt.waitFor()
+  await sandbox.waitForFunction(() => document.querySelector('.product-net img')?.naturalWidth >= 200)
   assert.equal(await panel('fixnet').innerText(), '1')
   await panel('fixnet').click()
   await panel('fixnet').getByText('Исправно').waitFor()

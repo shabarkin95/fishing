@@ -129,13 +129,11 @@ export function hud(s: Game) {
  <div class="gear">${canSmoke(s) ? `<button data-id="smoke" aria-label="Сигареты" title="Сигареты · Удерживайте для затяжки" style="--left:${(s.puffs / drawsPerStick) * 100}%">${ic(Cigarette)}<small>${s.cigarettes || s.puffs ? s.cigarettes : '+'}</small></button>` : ''}${circle('inventory', 'Рюкзак', Backpack)}${circle('shop', 'Магазин', ShoppingBasket)}</div>
  <button class="bait" data-id="bait" aria-label="Наживка · ${item(b).name}"><i>${thumbnail(b)}</i><span>${b === 'free' ? '∞' : s.stock[b]}</span></button>
  <button class="round net-tool" data-id="net">${netIcon}</button>
- <output class="net-floats" hidden><span></span><span></span><span></span></output>
  <button class="dragonfly" data-id="fly" aria-label="Прихлопнуть стрекозу" hidden>${dragonfly}</button>
  <nav>${btn('cast', 'Заброс', FishingRod, aim ? 'gold' : '', !['AIM', 'WAIT', 'NIBBLE'].includes(p))}${btn('pull', 'Тянуть', RotateCw, bite || fight ? 'gold' : '', !bite && p !== 'FIGHT')}</nav>`
 }
 export function liveShore(root: HTMLElement, s: Game) {
   const tool = root.querySelector<HTMLButtonElement>('.net-tool')!
-  const floats = root.querySelector<HTMLOutputElement>('.net-floats')!
   const set = s.shore.net.setAt !== null
   const count = set ? netCount(s) : 0
   const intact = netHealth(s) > 0
@@ -152,14 +150,10 @@ export function liveShore(root: HTMLElement, s: Game) {
     tool.setAttribute('aria-pressed', String(set))
   }
   tool.disabled = s.phase === 'CAUGHT' || (!set && !['AIM', 'WAIT'].includes(s.phase))
-  floats.hidden = !set
-  const progress = count + ' из ' + netCapacity + ' рыб в сети'
-  if (floats.title !== progress) {
-    floats.title = progress
-    floats.setAttribute('aria-label', progress)
-    floats.classList.toggle('full', count === netCapacity)
-    for (const [i, float] of [...floats.children].entries())
-      float.classList.toggle('submerged', count >= (i + 1) * 3)
+  const progress = set ? count + ' из ' + netCapacity + ' рыб в сети' : ''
+  if (tool.getAttribute('aria-description') !== progress) {
+    tool.setAttribute('aria-description', progress)
+    tool.classList.toggle('full', count === netCapacity)
   }
   const fly = root.querySelector<HTMLButtonElement>('.dragonfly')!
   const pos = flyPosition(s)
@@ -246,7 +240,7 @@ function goods(s: Game, tab: Tab, shop: boolean) {
   return `<div class="partition goods-shell"><aside class="partition-side"><div role="group" class="tabs goods-tabs" aria-label="Категории снастей">${tabs.map((t) => btn('tab/' + t, t === 'extras' ? 'Прочее' : labels[t], tabIcons[t], t === tab ? 'active' : '')).join('')}${btn(shop ? 'inventory' : 'shop', shop ? 'Рюкзак' : 'Магазин', shop ? Backpack : ShoppingBasket, 'tab-link')}</div>${balances(s)}<small>Оснастка · ${+weak.kg.toFixed(2)} кг · заброс до ${range(s)} м${weak.kg < limits[2].kg ? ' · ограничивает «' + weak.name + '»' : ''}</small>${s.journal.kits || s.journal.coupons ? '<small>Ремнаборы · ' + s.journal.kits + ' · Купоны · ' + s.journal.coupons + '<br>Ремнабор применяется от 10 монет или при нехватке средств. Купон даёт скидку 10%, до 100 монет.</small>' : ''}</aside><section class="partition-list" aria-label="Список снастей">
  ${tab === 'extras' ? `<article class="goods-card"><i class="product pack"><b>20</b></i><section><strong>Сигареты</strong><small>Пачка × ${packSize} · В запасе ${s.cigarettes}</small><small>Осталось затяжек в начатой сигарете — ${s.puffs}</small></section>${shop ? btn('pack', coins(packPrice), undefined, 'gold goods-action', s.coins < packPrice || !canSmoke(s)) : ''}</article><p class="goods-note">Удерживайте кнопку с сигаретой на берегу или во время ожидания. Отпустите для выдоха. В одной сигарете ${drawsPerStick} затяжек.</p>` : ''}
  ${sale ? '<p class="goods-note">Чем больше износ, тем дороже восстановление. Цена указана за полный ремонт.</p>' : ''}
- ${sale ? `<article class="goods-card"><i class="product net-product">${netIcon}</i><section><strong>Береговая сеть</strong><small>Состояние ${Math.floor(netHealth(s) * 100)}%</small>${s.shore.net.setAt !== null ? '<small>Сначала достаньте сеть</small>' : ''}</section>${btn('fixnet', netRepairCost(s) ? coins(netRepairCost(s)) : 'Исправно', undefined, 'gold goods-action', s.phase !== 'AIM' || s.shore.net.setAt !== null || !netRepairCost(s) || s.coins < netRepairCost(s))}</article>` : ''}
+ ${sale ? `<article class="goods-card"><i class="product product-net">${thumbnail('net')}</i><section><strong>Береговая сеть</strong><small>Состояние ${Math.floor(netHealth(s) * 100)}%</small>${s.shore.net.setAt !== null ? '<small>Сначала достаньте сеть</small>' : ''}</section>${btn('fixnet', netRepairCost(s) ? coins(netRepairCost(s)) : 'Исправно', undefined, 'gold goods-action', s.phase !== 'AIM' || s.shore.net.setAt !== null || !netRepairCost(s) || s.coins < netRepairCost(s))}</article>` : ''}
  ${s.phase !== 'AIM' && tab !== 'extras' ? '<p class="goods-note">Смена снастей и покупки доступны между забросами.</p>' : ''}
  ${items
    .filter((i) =>

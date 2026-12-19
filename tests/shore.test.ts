@@ -6,6 +6,7 @@ import {
   flyPosition,
   liftNet,
   netCount,
+  netBuoyDepths,
   netHealth,
   netLife,
   netRepairCost,
@@ -72,6 +73,20 @@ it('сеть можно поднять во время ловли, износ с
   expect(repairNet(s)).toBe(true)
   expect(s.coins).toBe(coins - 16)
   expect(netHealth(s)).toBe(1)
+})
+
+it('поплавки погружаются по одному при заполнении сети', () => {
+  const s = initial(23)
+  deployNet(s)
+  for (const [time, depths] of [
+    [0, [0, 0, 0]],
+    [85, [1, 0, 0]],
+    [145, [1, 1, 0]],
+    [181, [1, 1, 1]],
+  ] as const) {
+    s.time = time
+    expect(netBuoyDepths(s)).toEqual(depths)
+  }
 })
 
 it('старому сохранению добавляется сеть и новый таймер стрекозы', () => {

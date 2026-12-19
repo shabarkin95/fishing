@@ -1026,5 +1026,19 @@
     "version": 1,
     "license": "Original project artwork",
     "status": "review"
+  },
+  {
+    "id": "equipment/net",
+    "file": "equipment/net.webp",
+    "source": "ImageGen / net.png",
+    "width": 280,
+    "height": 193,
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "version": 1,
+    "license": "Original project artwork",
+    "status": "review"
   }
 ]

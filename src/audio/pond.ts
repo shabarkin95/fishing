@@ -190,17 +190,33 @@ export class PondAudio {
     if (this.winding && s.phase === 'FIGHT' && this.ctx.currentTime >= this.nextClick) this.reelClick()
   }
   splash(level = 1) {
+    this.playSplash(level, level === 1 ? 0 : 1, 0.93 + Math.random() * 0.15)
+  }
+  netSplash(lifting: boolean) {
+    if (lifting) {
+      this.playSplash(0.66, 1, 1.06)
+      this.playSplash(0.22, 0, 1.24, 0.22)
+    } else {
+      this.playSplash(0.81, 0, 0.89)
+      this.playSplash(0.21, 1, 1.15, 0.12)
+    }
+  }
+  private playSplash(level: number, sample: number, speed: number, delay = 0) {
     const a = this.ctx
     if (!a || !this.master || this.paused) return
     const src = a.createBufferSource(),
       gain = a.createGain()
     this.splashes.add(src)
-    src.onended = () => this.splashes.delete(src)
-    src.buffer = this.drops[level === 1 ? 0 : 1]
-    src.playbackRate.value = 0.93 + Math.random() * 0.15
+    src.onended = () => {
+      this.splashes.delete(src)
+      src.disconnect()
+      gain.disconnect()
+    }
+    src.buffer = this.drops[sample]
+    src.playbackRate.value = speed
     gain.gain.value = (1.22 * level * this.get().settings.water) / 100
     src.connect(gain).connect(this.master)
-    src.start()
+    src.start(a.currentTime + delay)
   }
   beginInhale() {
     this.stopInhale()
